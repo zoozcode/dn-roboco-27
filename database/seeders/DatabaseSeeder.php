@@ -23,7 +23,7 @@ class DatabaseSeeder extends Seeder
         //     'email' => 'test@example.com',
         // ]);
         User::factory()->create([
-            'name'=> 'admin',
+            'name'=> 'Admin',
             'email' => 'dinusrobotic@gmail.com',
             'password' => Hash::make('dnroboco27?'),
         ]);
