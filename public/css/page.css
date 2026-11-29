@@ -1,0 +1,393 @@
+/* DN Roboco 2027 — gaya tambahan di luar utility Tailwind */
+:focus-visible {
+    outline: 3px solid #0a0a0a;
+    outline-offset: 3px;
+}
+.on-dark :focus-visible {
+    outline-color: #ecd800;
+}
+.on-dark .panel :focus-visible {
+    outline-color: #0a0a0a;
+}
+
+/* ---------- Bentuk bersudut potong ---------- */
+.cut {
+    clip-path: polygon(
+        14px 0,
+        100% 0,
+        100% calc(100% - 14px),
+        calc(100% - 14px) 100%,
+        0 100%,
+        0 14px
+    );
+}
+.cut-lg {
+    clip-path: polygon(
+        30px 0,
+        100% 0,
+        100% calc(100% - 30px),
+        calc(100% - 30px) 100%,
+        0 100%,
+        0 30px
+    );
+}
+.cut:focus-visible,
+.on-dark .cut:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -6px;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 54px;
+    padding: 0 1.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition:
+        transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+        filter 0.3s;
+}
+.btn:hover {
+    transform: translateY(-3px);
+    filter: brightness(1.08);
+}
+
+/* ---------- Judul ---------- */
+.extrude {
+    color: #ecd800;
+    -webkit-text-stroke: 0.05em #0a0a0a;
+    paint-order: stroke fill;
+    text-shadow:
+        0 0.03em 0 #0a0a0a,
+        0 0.055em 0 #4f4f4f,
+        0 0.08em 0 #0a0a0a,
+        0 0.16em 0.22em rgba(10, 10, 10, 0.22);
+}
+.tag {
+    display: inline-block;
+    background: #ecd800;
+    color: #0a0a0a;
+    padding: 0.35rem 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+}
+
+/* ---------- Latar futuristik ---------- */
+.bg-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+.bg-tiles {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' fill='none' stroke='%230A0A0A' stroke-opacity='.09' stroke-width='1.5'%3E%3Cpath d='M16 4H60V48L48 60H4V16Z'/%3E%3Cpath d='M24 24h16v16H24z' stroke-opacity='.05'/%3E%3C/svg%3E");
+    animation: drift 24s linear infinite;
+}
+.bg-circuit {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' fill='none' stroke='%230A0A0A' stroke-opacity='.11' stroke-width='1.5'%3E%3Cpath d='M0 40h46l20 20v38M160 120h-38l-18-18H80M100 0v34l22 22h38M40 160v-30l-18-18H0'/%3E%3Ccircle cx='66' cy='103' r='5'/%3E%3Ccircle cx='75' cy='102' r='5'/%3E%3Ccircle cx='22' cy='40' r='3' fill='%230A0A0A' fill-opacity='.14'/%3E%3C/svg%3E");
+    animation: drift-lg 40s linear infinite;
+}
+.bg-hex {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' fill='none' stroke='%23B2B2B2' stroke-opacity='.16' stroke-width='1.5'%3E%3Cpath d='M28 0v16L0 32v33l28 16v16M28 16l28 16v33L28 81'/%3E%3C/svg%3E");
+    animation: drift-hex 30s linear infinite;
+}
+.bg-grid {
+    background-image:
+        linear-gradient(rgba(10, 10, 10, 0.06) 2px, transparent 2px),
+        linear-gradient(90deg, rgba(10, 10, 10, 0.06) 2px, transparent 2px);
+    background-size: 96px 96px;
+    background-position: center;
+}
+.floor {
+    position: absolute;
+    left: -50%;
+    right: -50%;
+    bottom: 0;
+    height: 70%;
+    transform: perspective(380px) rotateX(62deg);
+    transform-origin: bottom;
+    background-image:
+        linear-gradient(rgba(236, 216, 0, 0.35) 2px, transparent 2px),
+        linear-gradient(90deg, rgba(236, 216, 0, 0.35) 2px, transparent 2px);
+    background-size: 70px 70px;
+    -webkit-mask-image: linear-gradient(transparent, #000 70%);
+    mask-image: linear-gradient(transparent, #000 70%);
+    animation: floor 3s linear infinite;
+}
+.fade-center {
+    -webkit-mask-image: radial-gradient(
+        ellipse 60% 55% at 50% 45%,
+        rgba(0, 0, 0, 0.15),
+        #000 100%
+    );
+    mask-image: radial-gradient(
+        ellipse 60% 55% at 50% 45%,
+        rgba(0, 0, 0, 0.15),
+        #000 100%
+    );
+}
+
+/* Pembatas bertingkat di tepi atas tiap bagian */
+.edge {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% - 1px);
+    width: 100%;
+    height: clamp(44px, 7vw, 100px);
+    display: block;
+    pointer-events: none;
+    filter: drop-shadow(0 -8px 14px rgba(10, 10, 10, 0.08));
+}
+
+/* ---------- Gerak ---------- */
+@keyframes drift {
+    to {
+        background-position: 64px 64px;
+    }
+}
+@keyframes drift-lg {
+    to {
+        background-position: 160px 160px;
+    }
+}
+@keyframes drift-hex {
+    to {
+        background-position: 56px 97px;
+    }
+}
+@keyframes floor {
+    to {
+        background-position: 0 70px;
+    }
+}
+@keyframes hover-bot {
+    50% {
+        transform: translateY(-12px);
+    }
+}
+@keyframes blink {
+    50% {
+        opacity: 0.25;
+    }
+}
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(28px);
+    }
+}
+.rise {
+    animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.hover-bot {
+    animation: hover-bot 5s ease-in-out infinite;
+}
+.blink {
+    animation: blink 1.6s ease-in-out infinite;
+}
+.js .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition:
+        opacity 0.8s ease,
+        transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.js .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+.navlink {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+.navlink::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 6px;
+    height: 4px;
+    background: #ecd800;
+    transform: skewX(-35deg) scaleX(0);
+    transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.navlink:hover::after,
+.navlink[aria-current="true"]::after {
+    transform: skewX(-35deg) scaleX(1);
+}
+
+details summary::-webkit-details-marker {
+    display: none;
+}
+details[open] summary .plus {
+    transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto !important;
+    }
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+    .js .reveal {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* ---------- Media partner berjalan ---------- */
+.marquee {
+    display: flex;
+    gap: 1rem;
+    overflow: hidden;
+}
+
+.marquee-list {
+    display: flex;
+    flex-shrink: 0;
+    min-width: 100%;
+    justify-content: space-around;
+    gap: 1rem;
+    animation: marquee 20s linear infinite;
+}
+
+.marquee:hover .marquee-list {
+    animation-play-state: paused;
+}
+
+@keyframes marquee {
+    to {
+        transform: translateX(calc(-100% - 1rem));
+    }
+}
+
+/* Pengguna yang mematikan animasi melihat logo diam */
+@media (prefers-reduced-motion: reduce) {
+    .marquee .marquee-list {
+        flex-wrap: wrap;
+        flex-shrink: 1;
+    }
+    .marquee .marquee-list:nth-child(2) {
+        display: none;
+    }
+}
+
+/* Gambar media partner memenuhi kotak */
+.marquee li {
+    padding: 0;
+    overflow: hidden;
+}
+
+.marquee img {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    object-fit: cover;
+}
+
+.mp-marquee {
+    display: flex;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(
+        90deg,
+        transparent,
+        #000 10%,
+        #000 90%,
+        transparent
+    );
+    mask-image: linear-gradient(
+        90deg,
+        transparent,
+        #000 10%,
+        #000 90%,
+        transparent
+    );
+}
+.mp-list {
+    display: flex;
+    flex-shrink: 0;
+    gap: 24px;
+    margin: 0;
+    padding: 0 24px 0 0;
+    list-style: none;
+    animation: mp-jalan 30s linear infinite;
+}
+.mp-marquee:hover .mp-list {
+    animation-play-state: paused;
+}
+
+.mp-card {
+    --potong: polygon(
+        0 0,
+        calc(100% - 22px) 0,
+        100% 22px,
+        100% 100%,
+        22px 100%,
+        0 calc(100% - 22px)
+    );
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 208px;
+    height: 96px;
+    padding: 12px 16px;
+    background: #333; /* warna garis tepi */
+    clip-path: var(--potong);
+    transition: background 0.3s;
+}
+.mp-card::before {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    z-index: -1;
+    background: #ffffff; /* warna isi kartu */
+    clip-path: var(--potong);
+}
+.mp-card:hover {
+    background: #ecd800;
+}
+
+.mp-card img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 130px;
+    max-height: 40px;
+}
+.mp-card span {
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: #ff0000;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+@keyframes mp-jalan {
+    to {
+        transform: translateX(-100%);
+    }
+}

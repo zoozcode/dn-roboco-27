@@ -1,0 +1,41 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('registrasis', function (Blueprint $table) {
+            $table->id();
+            $table->string("nama_tim");
+            $table->enum("kategori", ["Robot Sumo", "Robot Soccer"]);
+
+            // anggota1
+            $table->string("anggota1");
+            $table->string("identitas1");
+            $table->string("foto1");
+
+            // anggota2
+            $table->string("anggota2");
+            $table->string("identitas2");
+            $table->string("foto2");
+
+            $table->string("bukti_pembayaran");
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('registrasis');
+    }
+};
