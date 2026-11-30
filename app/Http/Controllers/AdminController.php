@@ -10,65 +10,74 @@ use Illuminate\Support\Facades\Storage;
 
 class AdminController extends Controller
 {
-    function dashboard(){
+    function dashboard()
+    {
         $pengguna = auth()->user();
-          // --- DATA PENDAFTAR ---
-    $totalPendaftar = Registrasi::count();
-    $pendaftarHariIni = Registrasi::whereDate('created_at', today())->count();
-    $pendaftarKemarin = Registrasi::whereDate('created_at', today()->subDay())->count();
-    $persenPendaftar = $pendaftarKemarin > 0
-        ? round((($pendaftarHariIni - $pendaftarKemarin) / $pendaftarKemarin) * 100, 2)
-        : ($pendaftarHariIni > 0 ? 100 : 0);
+        // --- DATA PENDAFTAR ---
+        $totalPendaftar = Registrasi::count();
+        $pendaftarHariIni = Registrasi::whereDate('created_at', today())->count();
+        $pendaftarKemarin = Registrasi::whereDate('created_at', today()->subDay())->count();
+        $persenPendaftar = $pendaftarKemarin > 0
+            ? round((($pendaftarHariIni - $pendaftarKemarin) / $pendaftarKemarin) * 100, 2)
+            : ($pendaftarHariIni > 0 ? 100 : 0);
 
-         // --- DATA SPONSOR ---
-    $totalSponsor = Sponsor::count();
-    $sponsorHariIni = Sponsor::whereDate('created_at', today())->count();
-    $sponsorKemarin = Sponsor::whereDate('created_at', today()->subDay())->count();
-    $persenSponsor = $sponsorKemarin > 0
-        ? round((($sponsorHariIni - $sponsorKemarin) / $sponsorKemarin) * 100, 2)
-        : ($sponsorHariIni > 0 ? 100 : 0);
+        // --- DATA SPONSOR ---
+        $totalSponsor = Sponsor::count();
+        $sponsorHariIni = Sponsor::whereDate('created_at', today())->count();
+        $sponsorKemarin = Sponsor::whereDate('created_at', today()->subDay())->count();
+        $persenSponsor = $sponsorKemarin > 0
+            ? round((($sponsorHariIni - $sponsorKemarin) / $sponsorKemarin) * 100, 2)
+            : ($sponsorHariIni > 0 ? 100 : 0);
+
+
+            $keuangan = $totalPendaftar * 100000; // biaya registrasi per tim
+
 
         return view('Admin.dashboard', [
-        'pengguna'=>$pengguna,
-        'registrasi' => $totalPendaftar,
-        'pendaftarHariIni' => $pendaftarHariIni,
-        'persenPendaftar' => $persenPendaftar,
+            'pengguna' => $pengguna,
+            'registrasi' => $totalPendaftar,
+            'pendaftarHariIni' => $pendaftarHariIni,
+            'persenPendaftar' => $persenPendaftar,
 
-        'sponsor' => $totalSponsor,
-        'sponsorHariIni' => $sponsorHariIni,
-        'persenSponsor' => $persenSponsor,
-    ]);
+            'sponsor' => $totalSponsor,
+            'sponsorHariIni' => $sponsorHariIni,
+            'persenSponsor' => $persenSponsor,
+
+            'keuangan'=>$keuangan
+        ]);
     }
 
 
     function pendaftar(Request $request)
-{
-    $query = Registrasi::query();
+    {
+        $query = Registrasi::query();
 
-    // Pencarian: nama tim ATAU kategori (dibungkus dalam satu grup)
-    if ($request->filled('search')) {
-        $query->where(function ($q) use ($request) {
-            $q->where('nama_tim', 'like', '%' . $request->search . '%')
-              ->orWhere('kategori', 'like', '%' . $request->search . '%');
-        });
+        // Pencarian: nama tim ATAU kategori (dibungkus dalam satu grup)
+        if ($request->filled('search')) {
+            $query->where(function ($q) use ($request) {
+                $q->where('nama_tim', 'like', '%' . $request->search . '%')
+                    ->orWhere('kategori', 'like', '%' . $request->search . '%');
+            });
+        }
+
+        // Filter tombol Semua / Sumo / Soccer
+        if ($request->filled('kategori')) {
+            $query->where('kategori', $request->kategori);
+        }
+
+        $registrasi = $query->latest()->paginate(5)->withQueryString();
+
+        return view('Admin.pendaftar', ['registrasi' => $registrasi]);
     }
 
-    // Filter tombol Semua / Sumo / Soccer
-    if ($request->filled('kategori')) {
-        $query->where('kategori', $request->kategori);
+    function sponsor()
+    {
+        $sponsor = Sponsor::latest()->paginate(5);
+        return view("Admin.sponsor", ["sponsor" => $sponsor]);
     }
 
-    $registrasi = $query->latest()->paginate(5)->withQueryString();
-
-    return view('Admin.pendaftar', ['registrasi' => $registrasi]);
-}
-
-    function sponsor(){
-         $sponsor = Sponsor::latest()->paginate(5);
-        return view("Admin.sponsor", ["sponsor"=>$sponsor]);
-    }
-
-    function sponsorpost(Request $request){
+    function sponsorpost(Request $request)
+    {
         $validated = $request->validate([
             'foto_sponsor' => 'required|image|mimes:jpg,jpeg,png|max:2048',
         ]);
@@ -77,18 +86,17 @@ class AdminController extends Controller
             ->store('sponsor', 'public');
 
         Sponsor::create([
-            "foto_sponsor"=>$foto_sponsor
+            "foto_sponsor" => $foto_sponsor
         ]);
 
         return redirect("/sponsor")->with("success", "sponsor berhasil ditambahkan");
     }
 
     function sponsorhapus(Sponsor $sponsor)
-{
-    Storage::disk('public')->delete($sponsor->foto_sponsor);
-    $sponsor->delete();
+    {
+        Storage::disk('public')->delete($sponsor->foto_sponsor);
+        $sponsor->delete();
 
-    return redirect('/sponsor')->with('success', 'Sponsor berhasil dihapus.');
-}
-
+        return redirect('/sponsor')->with('success', 'Sponsor berhasil dihapus.');
+    }
 }

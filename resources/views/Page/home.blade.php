@@ -21,7 +21,22 @@
 </head>
 
 <body class="overflow-x-hidden bg-white font-sans text-ink antialiased">
+@if (session('success'))
+        <div id="alertSukses" role="alert"
+            class="fixed inset-x-4 top-24 z-[1000] mx-auto flex max-w-md items-start gap-3 border-4 border-ink bg-volt p-4 text-ink shadow-2xl">
+            <div class="min-w-0 flex-1">
+                <p class="font-display uppercase">Berhasil</p>
+                <p class="mt-1 leading-6">{{ session('success') }}</p>
+            </div>
+            <button type="button" aria-label="Tutup" onclick="this.parentElement.remove()"
+                class="flex h-11 w-11 shrink-0 items-center justify-center text-3xl leading-none">&times;</button>
+        </div>
 
+        <script>
+            // Hilang sendiri setelah 5 detik
+            setTimeout(() => document.getElementById('alertSukses')?.remove(), 5000);
+        </script>
+    @endif
     <a href="#main"
         class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-volt focus:px-4 focus:py-3 focus:font-bold">Lompat
         ke konten</a>
@@ -450,7 +465,7 @@
                     </li>
                     @endforeach
 
-                    
+
                 </ul>
 
                 <h3 class="mt-10 font-bold uppercase tracking-[.16em]">Media Partner</h3>

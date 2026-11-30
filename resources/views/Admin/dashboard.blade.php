@@ -11,9 +11,9 @@
     <section id="overview" class="grid grid-cols-1 xl:grid-cols-12 gap-6">
 
         <!-- LEFT -->
-        <div class="xl:col-span-7 space-y-6">
+        <div class="xl:col-span-12 space-y-6">
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
 
                 <!-- CUSTOMERS -->
                 <a href="/pendaftar">
@@ -74,12 +74,34 @@
 
                         </div>
                     </div>
+                 </a>
+
+                 {{-- keuangan --}}
+
+                    <div class="surface bg-white border border-gray-200 rounded-2xl p-6 hover:shadow-md smooth">
+
+                        <div class="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center mb-6">
+                            <i data-lucide="package" class="w-5 h-5 text-gray-700"></i>
+                        </div>
+
+                        <p class="text-sm text-gray-500 mb-3">keuangan</p>
+
+                        <div class="flex items-center justify-between gap-2">
+
+                            <h2 class="text-2xl font-semibold tracking-tight text-main">
+                                Rp {{ number_format($keuangan, 0, ',', '.') }}
+                            </h2>
+
+
+
+                        </div>
+                    </div>
+
 
             </div>
-            </a>
 
             <!-- MONTHLY SALES -->
-            <div id="analytics" class="surface bg-white border border-gray-200 rounded-2xl p-5 sm:p-6">
+            {{-- <div id="analytics" class="surface bg-white border border-gray-200 rounded-2xl p-5 sm:p-6">
 
                 <div class="flex items-center justify-between mb-7">
 
@@ -98,12 +120,12 @@
                     <canvas id="salesChart"></canvas>
                 </div>
 
-            </div>
+            </div> --}}
 
         </div>
 
         <!-- RIGHT -->
-        <div class="xl:col-span-5">
+        {{-- <div class="xl:col-span-5">
 
             <!-- MONTHLY TARGET -->
             <div class="surface bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 h-full flex flex-col">
@@ -187,7 +209,7 @@
 
             </div>
 
-        </div>
+        </div> --}}
 
 
 
@@ -195,7 +217,7 @@
     </section>
 
     <!-- EXTRA STATISTICS -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+    {{-- <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
 
         <!-- REVENUE -->
         <div class="surface bg-white border border-gray-200 rounded-2xl p-6">
@@ -248,5 +270,5 @@
 
         </div>
 
-    </section>
+    </section> --}}
 @endsection
