@@ -19,6 +19,8 @@ Route::middleware("auth")->group(function () {
     Route::get("/dashboard", [AdminController::class, "dashboard"]);
     Route::get("/pendaftar", [AdminController::class, "pendaftar"]);
     Route::get("/sponsor", [AdminController::class, "sponsor"]);
+    Route::post("/sponsor", [AdminController::class, "sponsorpost"]);
+    Route::delete('/sponsor/{sponsor}', [AdminController::class, 'sponsorhapus']);
 
 
     Route::get("/logout", [AuthentikasiController::class, "logout"]);

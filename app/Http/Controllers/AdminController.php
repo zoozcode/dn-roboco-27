@@ -5,12 +5,39 @@ namespace App\Http\Controllers;
 use auth;
 use Illuminate\Http\Request;
 use App\Models\Registrasi;
+use App\Models\Sponsor;
+use Illuminate\Support\Facades\Storage;
 
 class AdminController extends Controller
 {
     function dashboard(){
         $pengguna = auth()->user();
-        return view("admin.dashboard", ["pengguna"=>$pengguna]);
+          // --- DATA PENDAFTAR ---
+    $totalPendaftar = Registrasi::count();
+    $pendaftarHariIni = Registrasi::whereDate('created_at', today())->count();
+    $pendaftarKemarin = Registrasi::whereDate('created_at', today()->subDay())->count();
+    $persenPendaftar = $pendaftarKemarin > 0
+        ? round((($pendaftarHariIni - $pendaftarKemarin) / $pendaftarKemarin) * 100, 2)
+        : ($pendaftarHariIni > 0 ? 100 : 0);
+
+         // --- DATA SPONSOR ---
+    $totalSponsor = Sponsor::count();
+    $sponsorHariIni = Sponsor::whereDate('created_at', today())->count();
+    $sponsorKemarin = Sponsor::whereDate('created_at', today()->subDay())->count();
+    $persenSponsor = $sponsorKemarin > 0
+        ? round((($sponsorHariIni - $sponsorKemarin) / $sponsorKemarin) * 100, 2)
+        : ($sponsorHariIni > 0 ? 100 : 0);
+
+        return view('Admin.dashboard', [
+        'pengguna'=>$pengguna,
+        'registrasi' => $totalPendaftar,
+        'pendaftarHariIni' => $pendaftarHariIni,
+        'persenPendaftar' => $persenPendaftar,
+
+        'sponsor' => $totalSponsor,
+        'sponsorHariIni' => $sponsorHariIni,
+        'persenSponsor' => $persenSponsor,
+    ]);
     }
 
 
@@ -37,6 +64,31 @@ class AdminController extends Controller
 }
 
     function sponsor(){
-        return view("Admin.sponsor");
+         $sponsor = Sponsor::latest()->paginate(5);
+        return view("Admin.sponsor", ["sponsor"=>$sponsor]);
     }
+
+    function sponsorpost(Request $request){
+        $validated = $request->validate([
+            'foto_sponsor' => 'required|image|mimes:jpg,jpeg,png|max:2048',
+        ]);
+
+        $foto_sponsor = $request->file('foto_sponsor')
+            ->store('sponsor', 'public');
+
+        Sponsor::create([
+            "foto_sponsor"=>$foto_sponsor
+        ]);
+
+        return redirect("/sponsor")->with("success", "sponsor berhasil ditambahkan");
+    }
+
+    function sponsorhapus(Sponsor $sponsor)
+{
+    Storage::disk('public')->delete($sponsor->foto_sponsor);
+    $sponsor->delete();
+
+    return redirect('/sponsor')->with('success', 'Sponsor berhasil dihapus.');
+}
+
 }
