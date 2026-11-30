@@ -78,7 +78,7 @@ Buat database baru melalui MySQL atau phpMyAdmin, lalu konfigurasi file `.env`:
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_DATABASE=dn_roboco_27
+DB_DATABASE=dnroboco27
 DB_USERNAME=root
 DB_PASSWORD=
 ```
