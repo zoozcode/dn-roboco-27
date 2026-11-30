@@ -51,7 +51,7 @@
                     <div class="surface bg-white border border-gray-200 rounded-2xl p-6 hover:shadow-md smooth">
 
                         <div class="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center mb-6">
-                            <i data-lucide="package" class="w-5 h-5 text-gray-700"></i>
+                            <i data-lucide="heart-handshake" class="w-5 h-5 text-gray-700"></i>
                         </div>
 
                         <p class="text-sm text-gray-500 mb-3">Sponsor</p>

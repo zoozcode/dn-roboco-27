@@ -78,7 +78,7 @@
 
                     <a href="/pendaftar"
                         class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm sm:text-lg font-semibold smooth hover:bg-amber-500 hover:text-white {{ request()->is('pendaftar*') ? 'bg-amber-500 text-white' : '' }}">
-                        <i data-lucide="clipboard-pen" class="w-5 h-5 shrink-0"></i>
+                        <i data-lucide="users" class="w-5 h-5 shrink-0"></i>
                         <span class="sidebar-text whitespace-nowrap"> Pendaftar</span>
                     </a>
                     {{-- <a href="/kategori"
