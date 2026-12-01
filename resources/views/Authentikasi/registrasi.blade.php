@@ -57,6 +57,14 @@
                     <form action="/registrasipost" method="post" enctype="multipart/form-data"
                         class="panel cut-lg grid gap-5 bg-white p-6 text-ink sm:grid-cols-2 sm:p-10">
                         @csrf
+
+                        @if ($errors->any())
+                            <ul role="alert" class="border-l-4 border-red-600 bg-red-50 p-4 text-sm leading-6 text-red-700 sm:col-span-2">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        @endif
                         <label class="block font-bold sm:col-span-2">Nama tim
                             <input name="nama_tim" value="{{ old('nama_tim') }}" required autocomplete="off"
                                 class="mt-2 h-12 w-full border-2 border-graphite bg-white px-3 font-normal">
@@ -69,26 +77,23 @@
                             <div class="mt-2 grid gap-3 sm:grid-cols-2">
                                 <label
                                     class="flex min-h-[60px] cursor-pointer items-center gap-3 border-2 border-graphite bg-white px-4 transition hover:bg-mist has-[:checked]:border-ink has-[:checked]:bg-volt">
-                                    <input type="radio" name="kategori" id="sumo" value="Robot Sumo" required
+                                    <input type="radio" name="kategori" id="sumo" value="Robot Sumo" required @checked(old('kategori') === 'Robot Sumo')
                                         class="h-5 w-5 shrink-0 accent-black">
                                     <span class="font-bold">Robot Sumo</span>
                                 </label>
 
                                 <label
                                     class="flex min-h-[60px] cursor-pointer items-center gap-3 border-2 border-graphite bg-white px-4 transition hover:bg-mist has-[:checked]:border-ink has-[:checked]:bg-volt">
-                                    <input type="radio" name="kategori" id="soccer" value="Robot Soccer"
+                                    <input type="radio" name="kategori" id="soccer" value="Robot Soccer" @checked(old('kategori') === 'Robot Soccer')
                                         class="h-5 w-5 shrink-0 accent-black">
                                     <span class="font-bold">Robot Soccer</span>
                                 </label>
                             </div>
                         </fieldset>
 
-                        <label class="block font-bold">Nama Anggota 1
-                            <input name="anggota1" type="text" required autocomplete="text"
-                                class="mt-2 h-12 w-full border-2 border-graphite bg-white px-3 font-normal">
-                        </label>
-                        <label class="block font-bold">Nama Anggota 2
-                            <input name="anggota2" type="text" required autocomplete="text"
+                        <!-- ANGGOTA 1 -->
+                        <label class="block font-bold sm:col-span-2">Nama Anggota 1
+                            <input name="anggota1" type="text" value="{{ old('anggota1') }}" required autocomplete="off"
                                 class="mt-2 h-12 w-full border-2 border-graphite bg-white px-3 font-normal">
                         </label>
                         <label class="block font-bold">Kartu Identitas Anggota 1
@@ -99,6 +104,19 @@
                             <span class="mt-1 block text-sm font-normal text-graphite">JPG, PNG, atau PDF. Maksimal 2
                                 MB.</span>
                         </label>
+                        <label class="block font-bold">Pas Foto Anggota 1
+                            <input name="foto1" type="file" required accept=".jpg,.jpeg,.png"
+                                class="mt-2 block h-12 w-full cursor-pointer border-2 border-graphite bg-white p-1.5 text-sm font-normal
+               file:mr-3 file:h-8 file:cursor-pointer file:border-0 file:bg-ink file:px-4 file:font-bold file:text-volt
+               hover:file:bg-graphite">
+                            <span class="mt-1 block text-sm font-normal text-graphite">JPG, PNG. Maksimal 2 MB.</span>
+                        </label>
+
+                        <!-- ANGGOTA 2 -->
+                        <label class="block font-bold sm:col-span-2">Nama Anggota 2
+                            <input name="anggota2" type="text" value="{{ old('anggota2') }}" required autocomplete="off"
+                                class="mt-2 h-12 w-full border-2 border-graphite bg-white px-3 font-normal">
+                        </label>
                         <label class="block font-bold">Kartu Identitas Anggota 2
                             <input name="identitas2" type="file" required accept=".jpg,.jpeg,.png,.pdf"
                                 class="mt-2 block h-12 w-full cursor-pointer border-2 border-graphite bg-white p-1.5 text-sm font-normal
@@ -107,20 +125,38 @@
                             <span class="mt-1 block text-sm font-normal text-graphite">JPG, PNG, atau PDF. Maksimal 2
                                 MB.</span>
                         </label>
-                        <label class="block font-bold">Pas Foto Anggota 1
-                            <input name="foto1" type="file" required accept=".jpg,.jpeg,.png,.pdf"
-                                class="mt-2 block h-12 w-full cursor-pointer border-2 border-graphite bg-white p-1.5 text-sm font-normal
-               file:mr-3 file:h-8 file:cursor-pointer file:border-0 file:bg-ink file:px-4 file:font-bold file:text-volt
-               hover:file:bg-graphite">
-                            <span class="mt-1 block text-sm font-normal text-graphite">JPG, PNG. Maksimal 2 MB.</span>
-                        </label>
                         <label class="block font-bold">Pas Foto Anggota 2
-                            <input name="foto2" type="file" required accept=".jpg,.jpeg,.png,.pdf"
+                            <input name="foto2" type="file" required accept=".jpg,.jpeg,.png"
                                 class="mt-2 block h-12 w-full cursor-pointer border-2 border-graphite bg-white p-1.5 text-sm font-normal
                file:mr-3 file:h-8 file:cursor-pointer file:border-0 file:bg-ink file:px-4 file:font-bold file:text-volt
                hover:file:bg-graphite">
                             <span class="mt-1 block text-sm font-normal text-graphite">JPG, PNG. Maksimal 2 MB.</span>
                         </label>
+
+                        <!-- ANGGOTA 3: hanya untuk Robot Soccer -->
+                        <fieldset id="blokAnggota3" class="hidden min-w-0 sm:col-span-2" disabled>
+                            <div class="grid gap-5 sm:grid-cols-2">
+                                <label class="block font-bold sm:col-span-2">Nama Anggota 3
+                                    <input name="anggota3" type="text" value="{{ old('anggota3') }}" required autocomplete="off"
+                                        class="mt-2 h-12 w-full border-2 border-graphite bg-white px-3 font-normal">
+                                </label>
+                                <label class="block min-w-0 font-bold">Kartu Identitas Anggota 3
+                                    <input name="identitas3" type="file" required accept=".jpg,.jpeg,.png,.pdf"
+                                        class="mt-2 block h-12 w-full cursor-pointer border-2 border-graphite bg-white p-1.5 text-sm font-normal
+                                        file:mr-3 file:h-8 file:cursor-pointer file:border-0 file:bg-ink file:px-4 file:font-bold file:text-volt
+                                        hover:file:bg-graphite">
+                                    <span class="mt-1 block text-sm font-normal text-graphite">JPG, PNG, atau PDF. Maksimal 2 MB.</span>
+                                </label>
+                                <label class="block min-w-0 font-bold">Pas Foto Anggota 3
+                                    <input name="foto3" type="file" required accept=".jpg,.jpeg,.png"
+                                        class="mt-2 block h-12 w-full cursor-pointer border-2 border-graphite bg-white p-1.5 text-sm font-normal
+                                        file:mr-3 file:h-8 file:cursor-pointer file:border-0 file:bg-ink file:px-4 file:font-bold file:text-volt
+                                        hover:file:bg-graphite">
+                                    <span class="mt-1 block text-sm font-normal text-graphite">JPG, PNG. Maksimal 2 MB.</span>
+                                </label>
+                            </div>
+                        </fieldset>
+
                        <label class="block font-bold sm:col-span-2">Bukti Pembayaran
     <input name="bukti_pembayaran" type="file" required accept=".jpg,.jpeg,.png"
         class="mt-2 block h-12 w-full cursor-pointer border-2 border-graphite bg-white p-1.5 text-sm font-normal
@@ -146,6 +182,22 @@
 
     <script src="js/main.js"></script>
     <script src="js/register.js"></script>
+    <script>
+        // Anggota 3 hanya tampil dan wajib saat memilih Robot Soccer
+        (() => {
+            const blok = document.getElementById('blokAnggota3');
+            const radio = document.querySelectorAll('input[name="kategori"]');
+
+            function aturAnggota() {
+                const soccer = document.getElementById('soccer').checked;
+                blok.classList.toggle('hidden', !soccer);
+                blok.disabled = !soccer; // saat Sumo: tidak wajib dan tidak terkirim
+            }
+
+            radio.forEach(r => r.addEventListener('change', aturAnggota));
+            aturAnggota();
+        })();
+    </script>
 </body>
 
 </html>

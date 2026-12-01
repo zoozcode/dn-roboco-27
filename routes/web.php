@@ -35,3 +35,5 @@ Route::get("/", [PageController::class, "home"]);
 Route::fallback(function () {
     return response()->view('Errors.404', [], 404);
 });
+
+Route::get('/pendaftar/export', [AdminController::class, 'exportPendaftar']);

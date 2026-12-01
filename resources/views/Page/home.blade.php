@@ -21,7 +21,7 @@
 </head>
 
 <body class="overflow-x-hidden bg-white font-sans text-ink antialiased">
-@if (session('success'))
+    @if (session('success'))
         <div id="alertSukses" role="alert"
             class="fixed inset-x-4 top-24 z-[1000] mx-auto flex max-w-md items-start gap-3 border-4 border-ink bg-volt p-4 text-ink shadow-2xl">
             <div class="min-w-0 flex-1">
@@ -63,6 +63,7 @@
                 <a href="#category" data-nav class="navlink">Category</a>
                 <a href="#sponsor" data-nav class="navlink">Sponsor</a>
                 <a href="#faq" data-nav class="navlink">FAQ</a>
+                <a href="#pembayaran" data-nav class="navlink">Pembayaran</a>
                 <a href="#" data-nav class="navlink">Papan Liga</a>
             </nav>
 
@@ -104,15 +105,19 @@
                         class="flex min-h-[48px] items-center border-l-4 border-line px-4 transition aria-[current=true]:border-volt aria-[current=true]:bg-mist">Category</a>
                 </li>
                 <li><a href="#sponsor" data-nav
-                    class="flex min-h-[48px] items-center border-l-4 border-line px-4 transition aria-[current=true]:border-volt aria-[current=true]:bg-mist">Sponsor</a>
+                        class="flex min-h-[48px] items-center border-l-4 border-line px-4 transition aria-[current=true]:border-volt aria-[current=true]:bg-mist">Sponsor</a>
                 </li>
                 <li><a href="#faq" data-nav
-                    class="flex min-h-[48px] items-center border-l-4 border-line px-4 transition aria-[current=true]:border-volt aria-[current=true]:bg-mist">FAQ</a>
+                        class="flex min-h-[48px] items-center border-l-4 border-line px-4 transition aria-[current=true]:border-volt aria-[current=true]:bg-mist">FAQ</a>
+                </li>
+                <li><a href="#pembayaran" data-nav
+                        class="flex min-h-[48px] items-center border-l-4 border-line px-4 transition aria-[current=true]:border-volt aria-[current=true]:bg-mist">Pembayaran</a>
+                </li>
+                <li><a href="#" data-nav
+                        class="flex min-h-[48px] items-center border-l-4 border-line px-4 transition aria-[current=true]:border-volt aria-[current=true]:bg-mist">Papan
+                        Liga</a>
                 </li>
                 <li class="sm:hidden"><a href="/registrasi" class="btn cut w-full bg-volt">Register</a></li>
-                <li><a href="#" data-nav
-                        class="flex min-h-[48px] items-center border-l-4 border-line px-4 transition aria-[current=true]:border-volt aria-[current=true]:bg-mist">Papan Liga</a>
-                </li>
             </ul>
         </nav>
     </header>
@@ -151,7 +156,8 @@
                     <p id="countLabel"
                         class="flex items-center justify-center gap-3 text-xs font-bold uppercase tracking-wider sm:text-sm sm:tracking-[.16em]">
                         <span class="blink h-2.5 w-2.5 shrink-0 bg-volt ring-2 ring-ink"
-                            aria-hidden="true"></span>Menuju main event · 24 Januari 2027</p>
+                            aria-hidden="true"></span>Menuju main event · 24 Januari 2027
+                    </p>
                     <div id="countdown" role="timer" aria-labelledby="countLabel"
                         class="mt-4 grid grid-cols-4 gap-2 sm:gap-3">
                         <div class="cut bg-ink py-4 text-white"><span data-unit="d"
@@ -256,13 +262,11 @@
                             terhadap kondisi pertandingan. Kompetisi ini menguji kemampuan desain mekanik, kontrol, dan
                             taktik bertarung robot secara intens dan penuh aksi.</p>
                         <p class="mt-4 border-t-2 border-dashed border-line pt-4 text-sm font-medium">Jenjang:
-                            SMA/SMK<br>Biaya: RP. 50.000</p>
+                            SMA/SMK<br>Biaya: RP. 100.008</p>
                         <div class="flex gap-6">
 
-                            <a href="/registrasi"
-                                class="btn cut mt-5 !px-3 bg-volt text-sm">daftar</a>
-                            <a href="/"
-                                class="btn cut mt-5 !px-3  text-sm bg-black text-white">guidebook</a>
+                            <a href="/registrasi" class="btn cut mt-5 !px-3 bg-volt text-sm">daftar</a>
+                            <a href="/" class="btn cut mt-5 !px-3  text-sm bg-black text-white">guidebook</a>
                         </div>
                     </article>
 
@@ -275,18 +279,18 @@
                         <h3 class="mt-5 font-display text-2xl uppercase">Robot Soccer</h3>
                         <p class="mt-2 flex-1 leading-7 text-graphite">Soccer Robot Competition 1 kg adalah
                             pertandingan sepak bola robot di mana dua tim robot berukuran dan berbobot maksimal 1 kg
-                            beradu strategi untuk mencetak gol sebanyak mungkin. Peserta harus mengembangkan robot yang
-                            mampu menavigasi lapangan, mendeteksi bola, bekerja sama (jika menggunakan lebih dari satu
-                            robot per tim), dan mengambil keputusan cepat. Lomba ini menantang kreativitas peserta dalam
-                            hal sensor, kontrol, serta algoritma kecerdasan robot.</p>
+                            beradu strategi untuk mencetak gol sebanyak mungkin. Peserta harus merancang dan
+                            mengoperasikan robot kendali jarak jauh (remote control) yang mampu bermanuver di lapangan,
+                            menggiring serta menendang bola, bekerja sama antaranggota tim (jika menggunakan lebih dari
+                            satu robot per tim), dan beradaptasi dengan cepat selama pertandingan. Lomba ini menguji
+                            kreativitas serta keterampilan peserta dalam desain mekanik, sistem kendali (control),
+                            kelincahan manuver, serta strategi permainan tim.</p>
                         <p class="mt-4 border-t-2 border-dashed border-line pt-4 text-sm font-medium">Jenjang:
-                            SMA/SMK<br>Biaya: RP. 50.000</p>
+                            SMA/SMK<br>Biaya: RP. 100.008</p>
                         <div class="flex gap-6">
 
-                            <a href="/registrasi"
-                                class="btn cut mt-5 !px-3 bg-volt text-sm">daftar</a>
-                            <a href="/"
-                                class="btn cut mt-5 !px-3  text-sm bg-black text-white">guidebook</a>
+                            <a href="/registrasi" class="btn cut mt-5 !px-3 bg-volt text-sm">daftar</a>
+                            <a href="/" class="btn cut mt-5 !px-3  text-sm bg-black text-white">guidebook</a>
                         </div>
                     </article>
                 </div>
@@ -458,90 +462,114 @@
 
                 <h3 class="mt-12 font-bold uppercase tracking-[.16em]">Sponsor utama</h3>
                 <ul class="mt-4 grid gap-5 sm:grid-cols-4">
-                    @foreach ($sponsor as $spon)
+                    {{-- @foreach ($sponsor as $spon)
                         <li class="cut-lg bg-ink p-1">
-                            <div class="cut-lg flex h-36 items-center justify-center bg-white text-graphite"> <img src="{{ asset('storage/' . $spon->foto_sponsor) }}" alt="Partner 1" class="max-h-full max-w-full object-contain">
+                            <div class="cut-lg flex h-36 items-center justify-center bg-white text-graphite"> <img
+                                    src="{{ asset('storage/' . $spon->foto_sponsor) }}" alt="Partner 1"
+                                    class="max-h-full max-w-full object-contain">
+                            </div>
+                        </li>
+                    @endforeach --}}
+
+                    <li class="cut-lg bg-ink p-1">
+                        <div class="cut-lg flex h-36 items-center justify-center bg-white text-graphite">
+                            <p>open sponsor</p>
                         </div>
                     </li>
-                    @endforeach
+                    <li class="cut-lg bg-ink p-1">
+                        <div class="cut-lg flex h-36 items-center justify-center bg-white text-graphite">
+                            <p>open sponsor</p>
+                        </div>
+                    </li>
+                    <li class="cut-lg bg-ink p-1">
+                        <div class="cut-lg flex h-36 items-center justify-center bg-white text-graphite">
+                            <p>open sponsor</p>
+                        </div>
+                    </li>
+                    <li class="cut-lg bg-ink p-1">
+                        <div class="cut-lg flex h-36 items-center justify-center bg-white text-graphite">
+                            <p>open sponsor</p>
+                        </div>
+                    </li>
+
 
 
                 </ul>
 
                 <h3 class="mt-10 font-bold uppercase tracking-[.16em]">Media Partner</h3>
-<div class="mp-marquee mt-4">
-    <!-- Daftar asli -->
-    <ul class="mp-list">
-        <li class="mp-card">
-            <img src="/media-partner/dncc.png" alt="DNCC">
-            <span>DNCC</span>
-        </li>
-        <li class="mp-card">
-            <img src="/media-partner/doscom.png" alt="Doscom">
-            <span>Doscom</span>
-        </li>
-        <li class="mp-card">
-            <img src="/media-partner/hmtein.png" alt="HMTEIN">
-            <span>HMTEIN</span>
-        </li>
-        <li class="mp-card">
-            <img src="/media-partner/ichibot.png" alt="Ichibot">
-            <span>Ichibot</span>
-        </li>
-        <li class="mp-card">
-            <img src="/media-partner/info.png" alt="Info">
-            <span>Info</span>
-        </li>
-        <li class="mp-card">
-            <img src="/media-partner/kaka.png" alt="Kaka">
-            <span>Kaka</span>
-        </li>
-        <li class="mp-card">
-            <img src="/media-partner/lomba.png" alt="Lomba">
-            <span>Lomba</span>
-        </li>
-        <li class="mp-card">
-            <img src="/media-partner/tvku.png" alt="TVKU">
-            <span>TVKU</span>
-        </li>
-    </ul>
+                <div class="mp-marquee mt-4">
+                    <!-- Daftar asli -->
+                    <ul class="mp-list">
+                        <li class="mp-card">
+                            <img src="/media-partner/dncc.png" alt="DNCC">
+                            <span>DNCC</span>
+                        </li>
+                        <li class="mp-card">
+                            <img src="/media-partner/doscom.png" alt="Doscom">
+                            <span>Doscom</span>
+                        </li>
+                        <li class="mp-card">
+                            <img src="/media-partner/hmtein.png" alt="HMTEIN">
+                            <span>HMTEIN</span>
+                        </li>
+                        <li class="mp-card">
+                            <img src="/media-partner/ichibot.png" alt="Ichibot">
+                            <span>Ichibot</span>
+                        </li>
+                        <li class="mp-card">
+                            <img src="/media-partner/info.png" alt="Info">
+                            <span>Info</span>
+                        </li>
+                        <li class="mp-card">
+                            <img src="/media-partner/kaka.png" alt="Kaka">
+                            <span>Kaka</span>
+                        </li>
+                        <li class="mp-card">
+                            <img src="/media-partner/lomba.png" alt="Lomba">
+                            <span>Lomba</span>
+                        </li>
+                        <li class="mp-card">
+                            <img src="/media-partner/tvku.png" alt="TVKU">
+                            <span>TVKU</span>
+                        </li>
+                    </ul>
 
-    <!-- Salinan, agar sambungannya tidak putus -->
-    <ul class="mp-list" aria-hidden="true">
-        <li class="mp-card">
-            <img src="/media-partner/dncc.png" alt="">
-            <span>DNCC</span>
-        </li>
-        <li class="mp-card">
-            <img src="/media-partner/doscom.png" alt="">
-            <span>Doscom</span>
-        </li>
-        <li class="mp-card">
-            <img src="/media-partner/hmtein.png" alt="">
-            <span>HMTEIN</span>
-        </li>
-        <li class="mp-card">
-            <img src="/media-partner/ichibot.png" alt="">
-            <span>Ichibot</span>
-        </li>
-        <li class="mp-card">
-            <img src="/media-partner/info.png" alt="">
-            <span>Info</span>
-        </li>
-        <li class="mp-card">
-            <img src="/media-partner/kaka.png" alt="">
-            <span>Kaka</span>
-        </li>
-        <li class="mp-card">
-            <img src="/media-partner/lomba.png" alt="">
-            <span>Lomba</span>
-        </li>
-        <li class="mp-card">
-            <img src="/media-partner/tvku.png" alt="">
-            <span>TVKU</span>
-        </li>
-    </ul>
-</div>
+                    <!-- Salinan, agar sambungannya tidak putus -->
+                    <ul class="mp-list" aria-hidden="true">
+                        <li class="mp-card">
+                            <img src="/media-partner/dncc.png" alt="">
+                            <span>DNCC</span>
+                        </li>
+                        <li class="mp-card">
+                            <img src="/media-partner/doscom.png" alt="">
+                            <span>Doscom</span>
+                        </li>
+                        <li class="mp-card">
+                            <img src="/media-partner/hmtein.png" alt="">
+                            <span>HMTEIN</span>
+                        </li>
+                        <li class="mp-card">
+                            <img src="/media-partner/ichibot.png" alt="">
+                            <span>Ichibot</span>
+                        </li>
+                        <li class="mp-card">
+                            <img src="/media-partner/info.png" alt="">
+                            <span>Info</span>
+                        </li>
+                        <li class="mp-card">
+                            <img src="/media-partner/kaka.png" alt="">
+                            <span>Kaka</span>
+                        </li>
+                        <li class="mp-card">
+                            <img src="/media-partner/lomba.png" alt="">
+                            <span>Lomba</span>
+                        </li>
+                        <li class="mp-card">
+                            <img src="/media-partner/tvku.png" alt="">
+                            <span>TVKU</span>
+                        </li>
+                    </ul>
+                </div>
 
 
             </div>
@@ -568,207 +596,297 @@
                     <details class="cut bg-ink p-[3px]">
                         <summary
                             class="cut flex min-h-[68px] cursor-pointer list-none items-center justify-between gap-4 bg-white px-6 py-3 text-lg font-bold">
-                            Siapa yang boleh mengikuti DN ROBOCO 2027?<span class="plus font-display text-2xl transition"
-                                aria-hidden="true">+</span></summary>
-                        <p class="bg-mist px-6 py-5 leading-7">Warga Negara Indonesia dari kalangan umum, termasuk pelajar, mahasiswa, dan komunitas robotika.</p>
+                            Siapa yang boleh mengikuti DN ROBOCO 2027?<span
+                                class="plus font-display text-2xl transition" aria-hidden="true">+</span></summary>
+                        <p class="bg-mist px-6 py-5 leading-7">Warga Negara Indonesia dari kalangan umum, termasuk
+                            pelajar, mahasiswa, dan komunitas robotika.</p>
                     </details>
                     <details class="cut bg-ink p-[3px]">
                         <summary
                             class="cut flex min-h-[68px] cursor-pointer list-none items-center justify-between gap-4 bg-white px-6 py-3 text-lg font-bold">
-                           Berapa jumlah anggota dalam satu tim?<span class="plus font-display text-2xl transition"
+                            Berapa jumlah anggota dalam satu tim?<span class="plus font-display text-2xl transition"
                                 aria-hidden="true">+</span></summary>
                         <p class="bg-mist px-6 py-5 leading-7">Setiap tim maksimal terdiri dari 2 orang.</p>
                     </details>
                     <details class="cut bg-ink p-[3px]">
                         <summary
                             class="cut flex min-h-[68px] cursor-pointer list-none items-center justify-between gap-4 bg-white px-6 py-3 text-lg font-bold">
-                           Apakah robot disediakan panitia?<span
+                            Apakah robot disediakan panitia?<span class="plus font-display text-2xl transition"
+                                aria-hidden="true">+</span></summary>
+                        <p class="bg-mist px-6 py-5 leading-7">Tidak. Peserta harus membawa robot dan perlengkapan
+                            masing-masing, termasuk baterai dan alat kerja.</p>
+                    </details>
+                    <details class="cut bg-ink p-[3px]">
+                        <summary
+                            class="cut flex min-h-[68px] cursor-pointer list-none items-center justify-between gap-4 bg-white px-6 py-3 text-lg font-bold">
+                            Berapa batas ukuran, berat, dan baterai robot?<span
                                 class="plus font-display text-2xl transition" aria-hidden="true">+</span></summary>
-                        <p class="bg-mist px-6 py-5 leading-7">Tidak. Peserta harus membawa robot dan perlengkapan masing-masing, termasuk baterai dan alat kerja.</p>
+                        <p class="bg-mist px-6 py-5 leading-7">Maksimal 15cm x 15cm x 20cm, berat 1 kg, dan baterai
+                            maksimal 12.6V.</p>
                     </details>
                     <details class="cut bg-ink p-[3px]">
                         <summary
                             class="cut flex min-h-[68px] cursor-pointer list-none items-center justify-between gap-4 bg-white px-6 py-3 text-lg font-bold">
-                            Berapa batas ukuran, berat, dan baterai robot?<span class="plus font-display text-2xl transition"
+                            Apa controller yang boleh digunakan?<span class="plus font-display text-2xl transition"
                                 aria-hidden="true">+</span></summary>
-                        <p class="bg-mist px-6 py-5 leading-7">Maksimal 15cm x 15cm x 20cm, berat 1 kg, dan baterai maksimal 12.6V.</p>
-                    </details>
-                    <details class="cut bg-ink p-[3px]">
-                        <summary
-                            class="cut flex min-h-[68px] cursor-pointer list-none items-center justify-between gap-4 bg-white px-6 py-3 text-lg font-bold">
-                           Apa controller yang boleh digunakan?<span class="plus font-display text-2xl transition"
-                                aria-hidden="true">+</span></summary>
-                        <p class="bg-mist px-6 py-5 leading-7">Robot dapat dikendalikan menggunakan smartphone, joystick, atau controller sejenis.</p>
+                        <p class="bg-mist px-6 py-5 leading-7">Robot dapat dikendalikan menggunakan smartphone,
+                            joystick, atau controller sejenis.</p>
                     </details>
                     <details class="cut bg-ink p-[3px]">
                         <summary
                             class="cut flex min-h-[68px] cursor-pointer list-none items-center justify-between gap-4 bg-white px-6 py-3 text-lg font-bold">
                             Bagaimana format babak grup?<span class="plus font-display text-2xl transition"
                                 aria-hidden="true">+</span></summary>
-                        <p class="bg-mist px-6 py-5 leading-7">Sistem poin: Menang 3 poin, seri 1 poin, kalah 0. Tiga tim terbaik dari tiap grup maju ke playoff.</p>
+                        <p class="bg-mist px-6 py-5 leading-7">Sistem poin: Menang 3 poin, seri 1 poin, kalah 0. Tiga
+                            tim terbaik dari tiap grup maju ke playoff.</p>
                     </details>
                     <details class="cut bg-ink p-[3px]">
                         <summary
                             class="cut flex min-h-[68px] cursor-pointer list-none items-center justify-between gap-4 bg-white px-6 py-3 text-lg font-bold">
-                            Apa saja yang dapat menyebabkan diskualifikasi?<span class="plus font-display text-2xl transition"
-                                aria-hidden="true">+</span></summary>
-                        <p class="bg-mist px-6 py-5 leading-7">Tidak hadir saat dipanggil, merusak arena, membuat keributan, atau membawa jammer sinyal.</p>
+                            Apa saja yang dapat menyebabkan diskualifikasi?<span
+                                class="plus font-display text-2xl transition" aria-hidden="true">+</span></summary>
+                        <p class="bg-mist px-6 py-5 leading-7">Tidak hadir saat dipanggil, merusak arena, membuat
+                            keributan, atau membawa jammer sinyal.</p>
                     </details>
                     <details class="cut bg-ink p-[3px]">
                         <summary
                             class="cut flex min-h-[68px] cursor-pointer list-none items-center justify-between gap-4 bg-white px-6 py-3 text-lg font-bold">
                             Apakah peraturan bisa berubah?<span class="plus font-display text-2xl transition"
                                 aria-hidden="true">+</span></summary>
-                        <p class="bg-mist px-6 py-5 leading-7">Ya, peraturan dapat berubah hingga technical meeting dan akan dijelaskan oleh moderator.</p>
+                        <p class="bg-mist px-6 py-5 leading-7">Ya, peraturan dapat berubah hingga technical meeting dan
+                            akan dijelaskan oleh moderator.</p>
                     </details>
                 </div>
             </div>
         </section>
     </main>
 
+    <!-- ===== PEMBAYARAN ===== -->
+    <section id="pembayaran" class="relative scroll-mt-20 bg-white pb-40 pt-12 sm:pb-48">
+        <svg class="edge" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 40H100L170 6H390L450 34H610L680 62H890L950 18H1120L1190 50H1330L1390 24H1440V100H0Z"
+                fill="#ECD800" />
+            <path d="M0 60H110L180 26H380L440 54H600L670 82H900L960 38H1110L1180 70H1340L1400 44H1440V100H0Z"
+                fill="#fff" />
+        </svg>
+        <div class="bg-layer" aria-hidden="true">
+            <div class="bg-grid absolute inset-0"></div>
+        </div>
+
+        <div class="reveal relative mx-auto max-w-3xl px-5 sm:px-8">
+            <div class="text-center">
+                <span class="tag cut">Pembayaran</span>
+                <h2 class="mt-5 font-display text-3xl uppercase sm:text-5xl">Info rekening</h2>
+                <p class="mx-auto mt-4 max-w-md leading-7 text-graphite">Transfer biaya pendaftaran ke rekening
+                    berikut, lalu unggah bukti pembayaran di formulir pendaftaran.</p>
+            </div>
+
+            <div class="cut-lg mt-10 bg-ink p-1">
+                <dl class="cut-lg bg-white">
+                    <div class="flex flex-col gap-1 px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-10">
+                        <dt class="text-sm font-bold uppercase tracking-widest text-graphite">Nama bank</dt>
+                        <dd class="font-display text-2xl uppercase">Bank Jateng</dd>
+                    </div>
+
+                    <div class="bg-volt px-6 py-6 sm:px-10">
+                        <dt class="text-sm font-bold uppercase tracking-widest">No. rekening</dt>
+                        <dd class="mt-3 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                            <span id="noRekening"
+                                class="select-all whitespace-nowrap font-display text-[clamp(1.35rem,7.5vw,2.75rem)] leading-tight">3.099.07026.8</span>
+                            <button type="button" id="salinRekening" data-rekening="3099070268"
+                                class="btn cut shrink-0 bg-ink text-volt">Salin nomor</button>
+                        </dd>
+                    </div>
+
+                    <div class="flex flex-col gap-1 px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-10">
+                        <dt class="text-sm font-bold uppercase tracking-widest text-graphite">Atas nama</dt>
+                        <dd class="font-display text-xl uppercase sm:text-right sm:text-2xl">Kemahasiswaan Udinus</dd>
+                    </div>
+                </dl>
+            </div>
+
+            <p id="statusSalin" role="status" class="mt-4 min-h-[1.75rem] text-center font-bold"></p>
+
+            <div class="mt-4 text-center">
+                <a href="/registrasi" class="btn cut bg-ink text-white">Unggah bukti pembayaran</a>
+            </div>
+        </div>
+    </section>
+
     <!-- ===== FOOTER ===== -->
-   <footer class="on-dark relative bg-ink text-white">
-    <svg class="edge" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 80H260L330 46H520L570 62H870L920 46H1110L1180 80H1440V100H0Z" fill="#0A0A0A" />
-    </svg>
+    <footer class="on-dark relative bg-ink text-white">
+        <svg class="edge" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 80H260L330 46H520L570 62H870L920 46H1110L1180 80H1440V100H0Z" fill="#0A0A0A" />
+        </svg>
 
-    <div class="mx-auto grid max-w-7xl gap-10 px-5 pb-12 pt-8 sm:px-8 md:grid-cols-2 lg:grid-cols-12">
+        <div class="mx-auto grid max-w-7xl gap-10 px-5 pb-12 pt-8 sm:px-8 md:grid-cols-2 lg:grid-cols-12">
 
-        <!-- Brand & Contact -->
-        <div class="lg:col-span-4">
-            <div class="flex items-center gap-4">
-                <span class="cut flex h-14 w-20 items-center justify-center bg-white">
-                    <img src="image/logo_udinus.png" alt="" class="h-10 w-16 object-contain">
-                </span>
-                <span class="cut flex h-14 w-20 items-center justify-center bg-white">
-                    <img src="image/logo_unggul.png" alt="" class="h-10 w-16 object-contain">
-                </span>
-                <span class="cut flex h-14 w-20 items-center justify-center bg-white">
-                    <img src="image/logo_drc.png" alt="" class="h-10 w-16 object-contain">
-                </span>
-            </div>
-
-            <h2 class="mt-8 font-display text-lg uppercase text-volt">Contact</h2>
-            <address class="mt-3 space-y-1 not-italic">
-                <p class="flex items-start gap-3 py-2 leading-7 text-silver">
-                    <svg class="mt-1 h-5 w-5 shrink-0 text-volt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
-                    <span>Gedung I Universitas Dian Nuswantoro. Jl. Nakula I no 5-11
-, Bengkel Robot – Gedung I Lt. 4</span>
-                </p>
-                <a href="mailto:email@example.com" class="flex min-h-[44px] items-center gap-3 text-silver hover:text-volt">
-                    <svg class="h-5 w-5 shrink-0 text-volt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h18v14H3z"/><path d="M3 6l9 7 9-7"/></svg>
-                    <span class="break-all">dinusrobotic@gmail.com</span>
-                </a>
-                <a href="https://wa.me/62XXXXXXXXXXX" target="_blank" rel="noopener" class="flex min-h-[44px] items-center gap-3 text-silver hover:text-volt">
-                    <svg class="h-5 w-5 shrink-0 text-volt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 3h4l2 5-2.500 1.500a11 11 0 006 6L16 13l5 2v4a2 2 0 01-2 2A16 16 0 013 5a2 2 0 012-2z"/></svg>
-                    <span>+62 838-2611-9251</span>
-                </a>
-                <a href="https://www.instagram.com/" target="_blank" rel="noopener" class="flex min-h-[44px] items-center gap-3 text-silver hover:text-volt">
-                    <svg class="h-5 w-5 shrink-0 text-volt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.500 6.500h.01"/></svg>
-                    <span>dinus_robotic_club</span>
-                </a>
-            </address>
-        </div>
-
-        <!-- Menu -->
-        <nav aria-label="Menu footer" class="lg:col-span-4">
-            <h2 class="font-display text-lg uppercase text-volt">Menu</h2>
-            <ul class="mt-3 grid gap-x-6 font-bold uppercase tracking-wider">
-                <li><a href="#" class="flex min-h-[44px] items-center hover:text-volt">Home</a></li>
-                <li><a href="#about" class="flex min-h-[44px] items-center hover:text-volt">About</a></li>
-                <li><a href="#category" class="flex min-h-[44px] items-center hover:text-volt">Category</a></li>
-                <li><a href="#timeline" class="flex min-h-[44px] items-center hover:text-volt">Timeline</a></li>
-                <li><a href="#sponsor" class="flex min-h-[44px] items-center hover:text-volt">Sponsor</a></li>
-                <li><a href="#faq" class="flex min-h-[44px] items-center hover:text-volt">FAQ</a></li>
-            </ul>
-        </nav>
-
-        <!-- Maps -->
-        <div class="md:col-span-2 lg:col-span-4">
-            <h2 class="font-display text-lg uppercase text-volt">Lokasi</h2>
-            <div class="cut-lg mt-4 bg-volt p-1">
-                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3960.2373500249128!2d110.40684307379148!3d-6.981294668362423!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e708b4ea9efeffd%3A0x4b9fea91170c31f1!2sFakultas%20Teknik%20Udinus!5e0!3m2!1sid!2sid!4v1795877345798!5m2!1sid!2sid" class="cut-lg block h-64 w-full border-0 bg-mist lg:h-72"></iframe>
-            </div>
-
-        </div>
-    </div>
-
-    <!-- Bar bawah -->
-    <div class="border-t border-graphite">
-        <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-5 py-5 text-center sm:flex-row sm:px-8">
-            <p class="text-silver text-center w-full">© copyright<span> 2027</span> DN Roboco Competition</p>
-        </div>
-    </div>
-
-    <!-- ===== CONTACT US ===== -->
-<div id="contactWidget" class="fixed bottom-6 right-6 z-[999] flex flex-col items-end gap-4">
-
-    <!-- Pop-up -->
-    <div id="contactPopup" role="dialog" aria-labelledby="contactTitle"
-        class="hidden w-80 max-w-[calc(100vw-3rem)] bg-[#ecd800] p-0.5 drop-shadow-2xl [clip-path:polygon(20px_0,100%_0,100%_calc(100%-20px),calc(100%-20px)_100%,0_100%,0_20px)]">
-        <div class="bg-[#0a0a0a] text-white [clip-path:polygon(19px_0,100%_0,100%_calc(100%-19px),calc(100%-19px)_100%,0_100%,0_19px)]">
-
-            <!-- Judul -->
-            <div class="flex items-start justify-between gap-4 border-b border-white/10 p-5">
-                <div>
-                    <h2 id="contactTitle" class="text-lg font-bold uppercase tracking-widest text-[#ecd800]">Contact Us</h2>
-                    <p class="mt-1 text-xs text-neutral-400">Pilih panitia yang ingin dihubungi</p>
+            <!-- Brand & Contact -->
+            <div class="lg:col-span-4">
+                <div class="flex items-center gap-4">
+                    <span class="cut flex h-14 w-20 items-center justify-center bg-white">
+                        <img src="image/logo_udinus.png" alt="" class="h-10 w-16 object-contain">
+                    </span>
+                    <span class="cut flex h-14 w-20 items-center justify-center bg-white">
+                        <img src="image/logo_unggul.png" alt="" class="h-10 w-16 object-contain">
+                    </span>
+                    <span class="cut flex h-14 w-20 items-center justify-center bg-white">
+                        <img src="image/logo_drc.png" alt="" class="h-10 w-16 object-contain">
+                    </span>
                 </div>
-                <button type="button" id="contactClose" aria-label="Tutup"
-                    class="text-2xl leading-none text-neutral-400 transition hover:text-[#ecd800]">&times;</button>
+
+                <h2 class="mt-8 font-display text-lg uppercase text-volt">Contact</h2>
+                <address class="mt-3 space-y-1 not-italic">
+                    <p class="flex items-start gap-3 py-2 leading-7 text-silver">
+                        <svg class="mt-1 h-5 w-5 shrink-0 text-volt" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z" />
+                            <circle cx="12" cy="10" r="2.5" />
+                        </svg>
+                        <span>Gedung I Universitas Dian Nuswantoro. Jl. Nakula I no 5-11
+                            , Bengkel Robot – Gedung I Lt. 4</span>
+                    </p>
+                    <a href="mailto:email@example.com"
+                        class="flex min-h-[44px] items-center gap-3 text-silver hover:text-volt">
+                        <svg class="h-5 w-5 shrink-0 text-volt" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M3 5h18v14H3z" />
+                            <path d="M3 6l9 7 9-7" />
+                        </svg>
+                        <span class="break-all">dinusrobotic@gmail.com</span>
+                    </a>
+                    <a href="https://wa.me/62XXXXXXXXXXX" target="_blank" rel="noopener"
+                        class="flex min-h-[44px] items-center gap-3 text-silver hover:text-volt">
+                        <svg class="h-5 w-5 shrink-0 text-volt" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path
+                                d="M5 3h4l2 5-2.500 1.500a11 11 0 006 6L16 13l5 2v4a2 2 0 01-2 2A16 16 0 013 5a2 2 0 012-2z" />
+                        </svg>
+                        <span>+62 838-2611-9251</span>
+                    </a>
+                    <a href="https://www.instagram.com/" target="_blank" rel="noopener"
+                        class="flex min-h-[44px] items-center gap-3 text-silver hover:text-volt">
+                        <svg class="h-5 w-5 shrink-0 text-volt" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <rect x="3" y="3" width="18" height="18" rx="5" />
+                            <circle cx="12" cy="12" r="4" />
+                            <path d="M17.500 6.500h.01" />
+                        </svg>
+                        <span>dinus_robotic_club</span>
+                    </a>
+                </address>
             </div>
 
-            <!-- Daftar kontak -->
-            <ul class="max-h-[50vh] space-y-3 overflow-y-auto p-4">
-                <li>
-                    <a href="https://wa.me/62XXXXXXXXXXX" target="_blank" rel="noopener noreferrer"
-                        class="group flex items-center gap-3 border border-white/10 bg-white/5 p-3 transition hover:border-[#ecd800]">
-                        <span class="flex h-11 w-11 shrink-0 items-center justify-center bg-[#ecd800] font-bold text-black">1</span>
-                        <span class="min-w-0 flex-1">
-                            <span class="block truncate text-sm font-bold">Nama Kontak 1</span>
-                            <span class="block text-xs text-neutral-400">Informasi Pendaftaran</span>
-                        </span>
-                        <span class="text-[#ecd800] transition group-hover:translate-x-1">&rarr;</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="https://wa.me/62XXXXXXXXXXX" target="_blank" rel="noopener noreferrer"
-                        class="group flex items-center gap-3 border border-white/10 bg-white/5 p-3 transition hover:border-[#ecd800]">
-                        <span class="flex h-11 w-11 shrink-0 items-center justify-center bg-[#ecd800] font-bold text-black">2</span>
-                        <span class="min-w-0 flex-1">
-                            <span class="block truncate text-sm font-bold">Nama Kontak 2</span>
-                            <span class="block text-xs text-neutral-400">Lomba Robot Sumo</span>
-                        </span>
-                        <span class="text-[#ecd800] transition group-hover:translate-x-1">&rarr;</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="https://wa.me/62XXXXXXXXXXX" target="_blank" rel="noopener noreferrer"
-                        class="group flex items-center gap-3 border border-white/10 bg-white/5 p-3 transition hover:border-[#ecd800]">
-                        <span class="flex h-11 w-11 shrink-0 items-center justify-center bg-[#ecd800] font-bold text-black">3</span>
-                        <span class="min-w-0 flex-1">
-                            <span class="block truncate text-sm font-bold">Nama Kontak 3</span>
-                            <span class="block text-xs text-neutral-400">Lomba Robot Soccer</span>
-                        </span>
-                        <span class="text-[#ecd800] transition group-hover:translate-x-1">&rarr;</span>
-                    </a>
-                </li>
-            </ul>
+            <!-- Menu -->
+            <nav aria-label="Menu footer" class="lg:col-span-4">
+                <h2 class="font-display text-lg uppercase text-volt">Menu</h2>
+                <ul class="mt-3 grid gap-x-6 font-bold uppercase tracking-wider">
+                    <li><a href="#" class="flex min-h-[44px] items-center hover:text-volt">Home</a></li>
+                    <li><a href="#about" class="flex min-h-[44px] items-center hover:text-volt">About</a></li>
+                    <li><a href="#category" class="flex min-h-[44px] items-center hover:text-volt">Category</a></li>
+                    <li><a href="#timeline" class="flex min-h-[44px] items-center hover:text-volt">Timeline</a></li>
+                    <li><a href="#sponsor" class="flex min-h-[44px] items-center hover:text-volt">Sponsor</a></li>
+                    <li><a href="#faq" class="flex min-h-[44px] items-center hover:text-volt">FAQ</a></li>
+                </ul>
+            </nav>
+
+            <!-- Maps -->
+            <div class="md:col-span-2 lg:col-span-4">
+                <h2 class="font-display text-lg uppercase text-volt">Lokasi</h2>
+                <div class="cut-lg mt-4 bg-volt p-1">
+                    <iframe
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3960.2373500249128!2d110.40684307379148!3d-6.981294668362423!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e708b4ea9efeffd%3A0x4b9fea91170c31f1!2sFakultas%20Teknik%20Udinus!5e0!3m2!1sid!2sid!4v1795877345798!5m2!1sid!2sid"
+                        class="cut-lg block h-64 w-full border-0 bg-mist lg:h-72"></iframe>
+                </div>
+
+            </div>
         </div>
-    </div>
 
-    <!-- Tombol -->
-    <!-- Tombol -->
-<button type="button" id="contactToggle" aria-label="Contact Us" aria-expanded="false" aria-controls="contactPopup"
-    class="flex h-14 w-14 items-center justify-center gap-3 bg-[#ecd800] text-sm font-bold uppercase tracking-widest text-black transition hover:bg-[#fff3a3] [clip-path:polygon(14px_0,100%_0,100%_calc(100%-14px),calc(100%-14px)_100%,0_100%,0_14px)] sm:w-auto sm:px-6">
-    <svg class="h-6 w-6 shrink-0 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-    </svg>
-    <span class="hidden sm:inline">Contact Us</span>
-</button>
-</div>
+        <!-- Bar bawah -->
+        <div class="border-t border-graphite">
+            <div
+                class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-5 py-5 text-center sm:flex-row sm:px-8">
+                <p class="text-silver text-center w-full">© copyright<span> 2027</span> DN Roboco Competition</p>
+            </div>
+        </div>
 
-</footer>
+        <!-- ===== CONTACT US ===== -->
+        <div id="contactWidget" class="fixed bottom-6 right-6 z-[999] flex flex-col items-end gap-4">
+
+            <!-- Pop-up -->
+            <div id="contactPopup" role="dialog" aria-labelledby="contactTitle"
+                class="hidden w-80 max-w-[calc(100vw-3rem)] bg-[#ecd800] p-0.5 drop-shadow-2xl [clip-path:polygon(20px_0,100%_0,100%_calc(100%-20px),calc(100%-20px)_100%,0_100%,0_20px)]">
+                <div
+                    class="bg-[#0a0a0a] text-white [clip-path:polygon(19px_0,100%_0,100%_calc(100%-19px),calc(100%-19px)_100%,0_100%,0_19px)]">
+
+                    <!-- Judul -->
+                    <div class="flex items-start justify-between gap-4 border-b border-white/10 p-5">
+                        <div>
+                            <h2 id="contactTitle" class="text-lg font-bold uppercase tracking-widest text-[#ecd800]">
+                                Contact Us</h2>
+                            <p class="mt-1 text-xs text-neutral-400">Pilih panitia yang ingin dihubungi</p>
+                        </div>
+                        <button type="button" id="contactClose" aria-label="Tutup"
+                            class="text-2xl leading-none text-neutral-400 transition hover:text-[#ecd800]">&times;</button>
+                    </div>
+
+                    <!-- Daftar kontak -->
+                    <ul class="max-h-[50vh] space-y-3 overflow-y-auto p-4">
+                        <li>
+                            <a href="https://wa.me/62XXXXXXXXXXX" target="_blank" rel="noopener noreferrer"
+                                class="group flex items-center gap-3 border border-white/10 bg-white/5 p-3 transition hover:border-[#ecd800]">
+                                <span
+                                    class="flex h-11 w-11 shrink-0 items-center justify-center bg-[#ecd800] font-bold text-black">1</span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="block truncate text-sm font-bold">Nama Kontak 1</span>
+                                    <span class="block text-xs text-neutral-400">Informasi Pendaftaran</span>
+                                </span>
+                                <span class="text-[#ecd800] transition group-hover:translate-x-1">&rarr;</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://wa.me/62XXXXXXXXXXX" target="_blank" rel="noopener noreferrer"
+                                class="group flex items-center gap-3 border border-white/10 bg-white/5 p-3 transition hover:border-[#ecd800]">
+                                <span
+                                    class="flex h-11 w-11 shrink-0 items-center justify-center bg-[#ecd800] font-bold text-black">2</span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="block truncate text-sm font-bold">Nama Kontak 2</span>
+                                    <span class="block text-xs text-neutral-400">Lomba Robot Sumo</span>
+                                </span>
+                                <span class="text-[#ecd800] transition group-hover:translate-x-1">&rarr;</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://wa.me/62XXXXXXXXXXX" target="_blank" rel="noopener noreferrer"
+                                class="group flex items-center gap-3 border border-white/10 bg-white/5 p-3 transition hover:border-[#ecd800]">
+                                <span
+                                    class="flex h-11 w-11 shrink-0 items-center justify-center bg-[#ecd800] font-bold text-black">3</span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="block truncate text-sm font-bold">Nama Kontak 3</span>
+                                    <span class="block text-xs text-neutral-400">Lomba Robot Soccer</span>
+                                </span>
+                                <span class="text-[#ecd800] transition group-hover:translate-x-1">&rarr;</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Tombol -->
+            <!-- Tombol -->
+            <button type="button" id="contactToggle" aria-label="Contact Us" aria-expanded="false"
+                aria-controls="contactPopup"
+                class="flex h-14 w-14 items-center justify-center gap-3 bg-[#ecd800] text-sm font-bold uppercase tracking-widest text-black transition hover:bg-[#fff3a3] [clip-path:polygon(14px_0,100%_0,100%_calc(100%-14px),calc(100%-14px)_100%,0_100%,0_14px)] sm:w-auto sm:px-6">
+                <svg class="h-6 w-6 shrink-0 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                    stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                <span class="hidden sm:inline">Contact Us</span>
+            </button>
+        </div>
+
+    </footer>
 
     <script src="js/main.js"></script>
     <script src="js/page.js"></script>

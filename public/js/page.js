@@ -69,3 +69,27 @@ fillLine();
             if (e.key === 'Escape') setOpen(false);
         });
     })();
+
+
+    (() => {
+        const tombol = document.getElementById('salinRekening');
+        const status = document.getElementById('statusSalin');
+        let timer;
+
+        tombol.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(tombol.dataset.rekening);
+                tombol.textContent = 'Tersalin';
+                status.textContent = 'Nomor rekening ' + tombol.dataset.rekening + ' sudah disalin.';
+            } catch (error) {
+                window.getSelection().selectAllChildren(document.getElementById('noRekening'));
+                status.textContent = 'Nomor sudah disorot. Salin secara manual.';
+            }
+
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+                tombol.textContent = 'Salin nomor';
+                status.textContent = '';
+            }, 4000);
+        });
+    })();

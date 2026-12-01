@@ -26,6 +26,11 @@ return new class extends Migration
             $table->string("identitas2");
             $table->string("foto2");
 
+            // anggota3 (hanya Robot Soccer, jadi boleh kosong)
+            $table->string("anggota3")->nullable();
+            $table->string("identitas3")->nullable();
+            $table->string("foto3")->nullable();
+
             $table->string("bukti_pembayaran");
             $table->timestamps();
         });

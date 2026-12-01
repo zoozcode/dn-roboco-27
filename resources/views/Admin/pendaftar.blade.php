@@ -26,7 +26,8 @@
         <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
 
             <!-- TABLE HEADER -->
-            <div class="p-4 sm:p-5 border-b border-gray-100 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div
+                class="p-4 sm:p-5 border-b border-gray-100 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
 
                 <div>
                     <h2 class="font-semibold text-gray-800">
@@ -38,7 +39,8 @@
                 </div>
 
                 <!-- SEARCH -->
-                <form action="{{ url('pendaftar') }}" method="GET" class="flex w-full flex-wrap items-center gap-2 md:w-auto">
+                <form action="{{ url('pendaftar') }}" method="GET"
+                    class="flex w-full flex-wrap items-center gap-2 md:w-auto">
 
                     <div class="relative w-full sm:w-auto sm:flex-1 md:w-64 md:flex-none">
                         <svg class="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" fill="none"
@@ -75,18 +77,24 @@
 
 
             <!-- MENU KATEGORI & EXPORT -->
-            <div class="px-4 sm:px-5 py-3 border-b border-gray-100 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div
+                class="px-4 sm:px-5 py-3 border-b border-gray-100 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
 
                 <!-- Filter kategori: sekali klik langsung tersaring -->
-                <nav aria-label="Filter kategori" class="grid w-full grid-cols-3 gap-1 rounded-xl bg-gray-100 p-1 md:flex md:w-fit">
+                <nav aria-label="Filter kategori"
+                    class="grid w-full grid-cols-3 gap-1 rounded-xl bg-gray-100 p-1 md:flex md:w-fit">
                     @foreach (['' => 'Semua', 'Robot Sumo' => 'Sumo', 'Robot Soccer' => 'Soccer'] as $value => $label)
                         <a href="{{ request()->fullUrlWithQuery(['kategori' => $value ?: null, 'page' => null]) }}"
                             @class([
                                 'min-w-0 truncate rounded-lg px-1 py-2 text-center text-xs font-medium transition sm:text-sm md:px-5',
-                                'bg-white text-gray-900 shadow-sm' => (string) request('kategori') === $value,
-                                'text-gray-500 hover:text-gray-800' => (string) request('kategori') !== $value,
+                                'bg-white text-gray-900 shadow-sm' =>
+                                    (string) request('kategori') === $value,
+                                'text-gray-500 hover:text-gray-800' =>
+                                    (string) request('kategori') !== $value,
                             ])>
-                            @if ($value)<span class="hidden sm:inline">Robot </span>@endif{{ $label }}
+                            @if ($value)
+                                <span class="hidden sm:inline">Robot </span>
+                            @endif{{ $label }}
                         </a>
                     @endforeach
                 </nav>
@@ -118,10 +126,13 @@
                             <th class="px-6 py-4 font-semibold">Kategori</th>
                             <th class="px-6 py-4 font-semibold">Anggota 1</th>
                             <th class="px-6 py-4 font-semibold">Anggota 2</th>
+                            <th class="px-6 py-4 font-semibold">Anggota 3</th>
                             <th class="px-6 py-4 font-semibold">Identitas 1</th>
                             <th class="px-6 py-4 font-semibold">Identitas 2</th>
+                            <th class="px-6 py-4 font-semibold">Identitas 3</th>
                             <th class="px-6 py-4 font-semibold text-center">Foto 1</th>
                             <th class="px-6 py-4 font-semibold text-center">Foto 2</th>
+                            <th class="px-6 py-4 font-semibold text-center">Foto 3</th>
                             <th class="px-6 py-4 font-semibold text-center">Bukti Pembayaran</th>
                         </tr>
 
@@ -136,7 +147,7 @@
 
                                 <!-- NO -->
                                 <td class="px-6 py-4 text-gray-400">
-                                   {{ $registrasi->firstItem() + $loop->index }}
+                                    {{ $registrasi->firstItem() + $loop->index }}
                                 </td>
 
 
@@ -180,6 +191,11 @@
                                     {{ $reg->anggota2 }}
                                 </td>
 
+                                <!-- ANGGOTA 3 -->
+                                <td class="px-6 py-4 text-gray-600 whitespace-nowrap">
+                                    {{ $reg->anggota3 }}
+                                </td>
+
 
                                 <!-- IDENTITAS 1 -->
                                 <td class="px-6 py-4 text-center">
@@ -202,7 +218,22 @@
                                     @if ($reg->identitas2)
                                         <a href="{{ asset('storage/' . $reg->identitas2) }}" target="_blank">
 
-                                            <img src="{{ asset('storage/' . $reg->identitas2) }}" alt="Foto anggota 1"
+                                            <img src="{{ asset('storage/' . $reg->identitas2) }}" alt="Foto anggota 2"
+                                                class="w-12 h-12 rounded-xl object-cover border border-gray-200 mx-auto hover:scale-110 transition cursor-pointer">
+
+                                        </a>
+                                    @else
+                                        <span class="text-xs text-gray-400">Tidak ada</span>
+                                    @endif
+
+                                </td>
+                                <!-- IDENTITAS 3 -->
+                                <td class="px-6 py-4 text-center">
+
+                                    @if ($reg->identitas3)
+                                        <a href="{{ asset('storage/' . $reg->identitas3) }}" target="_blank">
+
+                                            <img src="{{ asset('storage/' . $reg->identitas3) }}" alt="Foto anggota 3"
                                                 class="w-12 h-12 rounded-xl object-cover border border-gray-200 mx-auto hover:scale-110 transition cursor-pointer">
 
                                         </a>
@@ -243,6 +274,21 @@
                                     @endif
 
                                 </td>
+                                <!-- FOTO 3 -->
+                                <td class="px-6 py-4 text-center">
+
+                                    @if ($reg->foto3)
+                                        <a href="{{ asset('storage/' . $reg->foto3) }}" target="_blank">
+
+                                            <img src="{{ asset('storage/' . $reg->foto3) }}" alt="Foto anggota 2"
+                                                class="w-12 h-12 rounded-xl object-cover border border-gray-200 mx-auto hover:scale-110 transition cursor-pointer">
+
+                                        </a>
+                                    @else
+                                        <span class="text-xs text-gray-400">Tidak ada</span>
+                                    @endif
+
+                                </td>
 
 
                                 <!-- BUKTI PEMBAYARAN -->
@@ -252,7 +298,8 @@
                                         <a href="{{ asset('storage/' . $reg->bukti_pembayaran) }}" target="_blank"
                                             class="inline-flex items-center gap-2 text-indigo-600 hover:text-indigo-800 font-medium text-xs">
 
-                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor"
+                                                viewBox="0 0 24 24">
                                                 <path stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
                                                     d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                                                 <path stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"

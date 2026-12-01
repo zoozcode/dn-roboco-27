@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use App\Models\Registrasi;
 use App\Models\Sponsor;
 use Illuminate\Support\Facades\Storage;
+use App\Exports\RegistrasiExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class AdminController extends Controller
 {
@@ -30,7 +32,7 @@ class AdminController extends Controller
             : ($sponsorHariIni > 0 ? 100 : 0);
 
 
-            $keuangan = $totalPendaftar * 100000; // biaya registrasi per tim
+            $keuangan = $totalPendaftar * 100008; // biaya registrasi per tim
 
 
         return view('Admin.dashboard', [
@@ -69,6 +71,12 @@ class AdminController extends Controller
 
         return view('Admin.pendaftar', ['registrasi' => $registrasi]);
     }
+    function exportPendaftar(Request $request)
+{
+    $namaFile = 'laporan-pendaftar-' . now('Asia/Jakarta')->format('Y-m-d-His') . '.xlsx';
+
+    return Excel::download(new RegistrasiExport($request->only('search', 'kategori')), $namaFile);
+}
 
     function sponsor()
     {
