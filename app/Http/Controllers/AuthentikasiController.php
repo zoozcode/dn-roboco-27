@@ -114,19 +114,21 @@ class AuthentikasiController extends Controller
     $validated = $request->validate([
         'nama_tim' => 'required|string|max:255|unique:registrasis,nama_tim',
         'kategori' => 'required|in:Robot Sumo,Robot Soccer',
+        'email_tim'=> 'required|string|max:255|unique:registrasis,email_tim',
+        'no_telpon'=> 'required|string|min:12|max:20|unique:registrasis,no_telpon',
 
         // anggota 1
-        'anggota1' => 'required|string|max:255',
+        'anggota1' => 'required|string|max:255|unique:registrasis,anggota1',
         'identitas1' => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048',
         'foto1' => 'required|image|mimes:jpg,jpeg,png|max:2048',
 
         // anggota 2
-        'anggota2' => 'required|string|max:255',
+        'anggota2' => 'required|string|max:255|unique:registrasis,anggota2',
         'identitas2' => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048',
         'foto2' => 'required|image|mimes:jpg,jpeg,png|max:2048',
 
         // anggota 3, hanya diperiksa jika Robot Soccer
-        'anggota3' => 'exclude_unless:kategori,Robot Soccer|required|string|max:255',
+        'anggota3' => 'exclude_unless:kategori,Robot Soccer|required|string|max:255|unique:registrasis,anggota3',
         'identitas3' => 'exclude_unless:kategori,Robot Soccer|required|file|mimes:jpg,jpeg,png,pdf|max:2048',
         'foto3' => 'exclude_unless:kategori,Robot Soccer|required|image|mimes:jpg,jpeg,png|max:2048',
 
@@ -158,6 +160,8 @@ class AuthentikasiController extends Controller
     Registrasi::create([
         'nama_tim' => $validated['nama_tim'],
         'kategori' => $validated['kategori'],
+        'email_tim' => $validated['email_tim'],
+        'no_telpon' => $validated['no_telpon'],
 
         'anggota1' => $validated['anggota1'],
         'identitas1' => $identitas1,

@@ -47,9 +47,10 @@
 
                     <p class="mt-6 max-w-sm leading-8 text-silver">Pendaftaran: 1 Desember 2026 sampai 8 Januari 2027.
                         Semua kolom wajib diisi.</p>
-                    <p class="mt-4 max-w-sm leading-8 text-silver">Biaya: RP. 50.000<br>Buku aturan: <a href="/"
+                    <p class="mt-4 max-w-sm leading-8 text-silver">Biaya: RP. 100.008<br>Buku aturan: <a href="/"
                             class="text-blue-500 underline">GUIDE BOOK</a></p>
-                    <img src="image/robot-sumo-soccer-wide.png" alt="" class="cut-lg mt-8 hidden h-48 w-72 bg-mist  lg:block aspect-video  object-cover">
+                    <img src="image/robot-sumo-soccer-wide.png" alt=""
+                        class="cut-lg mt-8 hidden h-48 w-72 bg-mist  lg:block aspect-video  object-cover">
                 </div>
 
                 <div class="cut-lg self-start bg-volt p-1.5">
@@ -59,7 +60,8 @@
                         @csrf
 
                         @if ($errors->any())
-                            <ul role="alert" class="border-l-4 border-red-600 bg-red-50 p-4 text-sm leading-6 text-red-700 sm:col-span-2">
+                            <ul role="alert"
+                                class="border-l-4 border-red-600 bg-red-50 p-4 text-sm leading-6 text-red-700 sm:col-span-2">
                                 @foreach ($errors->all() as $error)
                                     <li>{{ $error }}</li>
                                 @endforeach
@@ -68,32 +70,45 @@
                         <label class="block font-bold sm:col-span-2">Nama tim
                             <input name="nama_tim" value="{{ old('nama_tim') }}" required autocomplete="off"
                                 class="mt-2 h-12 w-full border-2 border-graphite bg-white px-3 font-normal">
-                                @error('nama_tim')
-    <span class="mt-2 block text-sm text-red-700">{{ $message }}</span>
-@enderror
+                            @error('nama_tim')
+                                <span class="mt-2 block text-sm text-red-700">{{ $message }}</span>
+                            @enderror
                         </label>
                         <fieldset class="sm:col-span-2">
                             <legend class="font-bold">Kategori lomba</legend>
                             <div class="mt-2 grid gap-3 sm:grid-cols-2">
                                 <label
                                     class="flex min-h-[60px] cursor-pointer items-center gap-3 border-2 border-graphite bg-white px-4 transition hover:bg-mist has-[:checked]:border-ink has-[:checked]:bg-volt">
-                                    <input type="radio" name="kategori" id="sumo" value="Robot Sumo" required @checked(old('kategori') === 'Robot Sumo')
-                                        class="h-5 w-5 shrink-0 accent-black">
+                                    <input type="radio" name="kategori" id="sumo" value="Robot Sumo" required
+                                        @checked(old('kategori') === 'Robot Sumo') class="h-5 w-5 shrink-0 accent-black">
                                     <span class="font-bold">Robot Sumo</span>
                                 </label>
 
                                 <label
                                     class="flex min-h-[60px] cursor-pointer items-center gap-3 border-2 border-graphite bg-white px-4 transition hover:bg-mist has-[:checked]:border-ink has-[:checked]:bg-volt">
-                                    <input type="radio" name="kategori" id="soccer" value="Robot Soccer" @checked(old('kategori') === 'Robot Soccer')
-                                        class="h-5 w-5 shrink-0 accent-black">
+                                    <input type="radio" name="kategori" id="soccer" value="Robot Soccer"
+                                        @checked(old('kategori') === 'Robot Soccer') class="h-5 w-5 shrink-0 accent-black">
                                     <span class="font-bold">Robot Soccer</span>
                                 </label>
                             </div>
                         </fieldset>
 
+                        <label class="block font-bold">Email ketua tim
+                            <input name="email_tim" type="email" value="{{ old('email_tim') }}" required
+                                autocomplete="off"
+                                class="mt-2 h-12 w-full border-2 border-graphite bg-white px-3 font-normal">
+                        </label>
+
+                        <label class="block font-bold">No Whatsap ketua tim
+                            <input name="no_telpon" type="number" value="{{ old('no_telpon') }}" required
+                                autocomplete="off"
+                                class="mt-2 h-12 w-full border-2 border-graphite bg-white px-3 font-normal">
+                        </label>
+
                         <!-- ANGGOTA 1 -->
                         <label class="block font-bold sm:col-span-2">Nama Anggota 1
-                            <input name="anggota1" type="text" value="{{ old('anggota1') }}" required autocomplete="off"
+                            <input name="anggota1" type="text" value="{{ old('anggota1') }}" required
+                                autocomplete="off"
                                 class="mt-2 h-12 w-full border-2 border-graphite bg-white px-3 font-normal">
                         </label>
                         <label class="block font-bold">Kartu Identitas Anggota 1
@@ -114,7 +129,8 @@
 
                         <!-- ANGGOTA 2 -->
                         <label class="block font-bold sm:col-span-2">Nama Anggota 2
-                            <input name="anggota2" type="text" value="{{ old('anggota2') }}" required autocomplete="off"
+                            <input name="anggota2" type="text" value="{{ old('anggota2') }}" required
+                                autocomplete="off"
                                 class="mt-2 h-12 w-full border-2 border-graphite bg-white px-3 font-normal">
                         </label>
                         <label class="block font-bold">Kartu Identitas Anggota 2
@@ -137,7 +153,8 @@
                         <fieldset id="blokAnggota3" class="hidden min-w-0 sm:col-span-2" disabled>
                             <div class="grid gap-5 sm:grid-cols-2">
                                 <label class="block font-bold sm:col-span-2">Nama Anggota 3
-                                    <input name="anggota3" type="text" value="{{ old('anggota3') }}" required autocomplete="off"
+                                    <input name="anggota3" type="text" value="{{ old('anggota3') }}" required
+                                        autocomplete="off"
                                         class="mt-2 h-12 w-full border-2 border-graphite bg-white px-3 font-normal">
                                 </label>
                                 <label class="block min-w-0 font-bold">Kartu Identitas Anggota 3
@@ -145,25 +162,60 @@
                                         class="mt-2 block h-12 w-full cursor-pointer border-2 border-graphite bg-white p-1.5 text-sm font-normal
                                         file:mr-3 file:h-8 file:cursor-pointer file:border-0 file:bg-ink file:px-4 file:font-bold file:text-volt
                                         hover:file:bg-graphite">
-                                    <span class="mt-1 block text-sm font-normal text-graphite">JPG, PNG, atau PDF. Maksimal 2 MB.</span>
+                                    <span class="mt-1 block text-sm font-normal text-graphite">JPG, PNG, atau PDF.
+                                        Maksimal 2 MB.</span>
                                 </label>
                                 <label class="block min-w-0 font-bold">Pas Foto Anggota 3
                                     <input name="foto3" type="file" required accept=".jpg,.jpeg,.png"
                                         class="mt-2 block h-12 w-full cursor-pointer border-2 border-graphite bg-white p-1.5 text-sm font-normal
                                         file:mr-3 file:h-8 file:cursor-pointer file:border-0 file:bg-ink file:px-4 file:font-bold file:text-volt
                                         hover:file:bg-graphite">
-                                    <span class="mt-1 block text-sm font-normal text-graphite">JPG, PNG. Maksimal 2 MB.</span>
+                                    <span class="mt-1 block text-sm font-normal text-graphite">JPG, PNG. Maksimal 2
+                                        MB.</span>
                                 </label>
                             </div>
                         </fieldset>
 
-                       <label class="block font-bold sm:col-span-2">Bukti Pembayaran
-    <input name="bukti_pembayaran" type="file" required accept=".jpg,.jpeg,.png"
-        class="mt-2 block h-12 w-full cursor-pointer border-2 border-graphite bg-white p-1.5 text-sm font-normal
+
+
+                        <!-- INFORMASI REKENING -->
+
+                        <div
+                            class="flex items-center justify-between gap-3 bg-white border border-gray-300 p-3 sm:col-span-2">
+                            <div>
+                                <p class="text-xs text-gray-500">Bank Jateng</p>
+
+                                <p class="font-bold text-lg tracking-wider text-amber-600 " id="nomorRekening">
+                                    3099070268
+                                </p>
+
+                                <p class="text-xs text-gray-600">
+                                    a.n. Kemahasiswaan Udinus
+                                </p>
+                            </div>
+
+                            <button type="button" onclick="salinRekening()"
+                                class="bg-black text-yellow-400 px-4 py-2 text-sm font-bold hover:bg-gray-800">
+                                SALIN
+                            </button>
+
+                        </div>
+                        <p id="pesanSalin" class="text-xs text-green-600 mt-2 hidden">
+                            Nomor rekening berhasil disalin!
+                        </p>
+
+
+
+
+
+                        <label class="block font-bold sm:col-span-2">Bukti Pembayaran
+                            <input name="bukti_pembayaran" type="file" required accept=".jpg,.jpeg,.png"
+                                class="mt-2 block h-12 w-full cursor-pointer border-2 border-graphite bg-white p-1.5 text-sm font-normal
                file:mr-3 file:h-8 file:cursor-pointer file:border-0 file:bg-ink file:px-4 file:font-bold file:text-volt
                hover:file:bg-graphite">
-    <span class="mt-1 block text-sm font-normal text-graphite">JPG atau PNG. Maksimal 2 MB.</span>
-</label>
+                            <span class="mt-1 block text-sm font-normal text-graphite">JPG atau PNG. Maksimal 2
+                                MB.</span>
+                        </label>
 
                         <label class="flex min-h-[44px] items-center gap-3 sm:col-span-2">
                             <input type="checkbox" name="setuju" required class="h-5 w-5 shrink-0 accent-black">
@@ -197,6 +249,21 @@
             radio.forEach(r => r.addEventListener('change', aturAnggota));
             aturAnggota();
         })();
+
+
+        function salinRekening() {
+            const rekening = document.getElementById('nomorRekening').innerText;
+
+            navigator.clipboard.writeText(rekening).then(() => {
+                const pesan = document.getElementById('pesanSalin');
+
+                pesan.classList.remove('hidden');
+
+                setTimeout(() => {
+                    pesan.classList.add('hidden');
+                }, 2000);
+            });
+        }
     </script>
 </body>
 

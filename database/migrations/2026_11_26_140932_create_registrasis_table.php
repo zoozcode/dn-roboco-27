@@ -15,6 +15,8 @@ return new class extends Migration
             $table->id();
             $table->string("nama_tim");
             $table->enum("kategori", ["Robot Sumo", "Robot Soccer"]);
+            $table->string("email_tim");
+            $table->string("no_telpon");
 
             // anggota1
             $table->string("anggota1");
