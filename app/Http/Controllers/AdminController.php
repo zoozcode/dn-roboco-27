@@ -107,4 +107,33 @@ class AdminController extends Controller
 
         return redirect('/sponsor')->with('success', 'Sponsor berhasil dihapus.');
     }
+
+    function peserta(Request $request){
+       $query = Registrasi::query();
+
+        // Pencarian: nama tim ATAU kategori (dibungkus dalam satu grup)
+        if ($request->filled('search')) {
+            $query->where(function ($q) use ($request) {
+                $q->where('nama_tim', 'like', '%' . $request->search . '%')
+                    ->orWhere('kategori', 'like', '%' . $request->search . '%');
+            });
+        }
+
+        // Filter tombol Semua / Sumo / Soccer
+        if ($request->filled('kategori')) {
+            $query->where('kategori', $request->kategori);
+        }
+
+        $registrasi = $query->latest()->paginate(5)->withQueryString();
+
+        return view('Admin.peserta', ['registrasi' => $registrasi]);
+    }
+
+
+public function exportPeserta(Request $request)
+{
+    $namaFile = 'pendaftar-roboco-' . now()->format('Ymd-His') . '.xlsx';
+
+    return Excel::download(new RegistrasiExport($request->only('search', 'kategori')), $namaFile);
+}
 }

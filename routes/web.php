@@ -7,11 +7,11 @@ use App\Http\Controllers\AuthentikasiController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\PageController;
 
-Route::middleware("guest")->group(function () {
+// Route::middleware("guest")->group(function () {
 
     Route::get("/login", [AuthentikasiController::class, "login"])->name("login");
     Route::post("/login", [AuthentikasiController::class, "auth"]);
-});
+// });
 
 
 Route::middleware("auth")->group(function () {
@@ -21,6 +21,8 @@ Route::middleware("auth")->group(function () {
     Route::get("/sponsor", [AdminController::class, "sponsor"]);
     Route::post("/sponsor", [AdminController::class, "sponsorpost"]);
     Route::delete('/sponsor/{sponsor}', [AdminController::class, 'sponsorhapus']);
+
+    Route::get("/peserta", [AdminController::class, "peserta"]);
 
 
     Route::get("/logout", [AuthentikasiController::class, "logout"]);

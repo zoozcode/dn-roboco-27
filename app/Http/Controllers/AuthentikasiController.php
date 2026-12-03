@@ -115,7 +115,7 @@ class AuthentikasiController extends Controller
         'nama_tim' => 'required|string|max:255|unique:registrasis,nama_tim',
         'kategori' => 'required|in:Robot Sumo,Robot Soccer',
         'email_tim'=> 'required|string|max:255|unique:registrasis,email_tim',
-        'no_telpon'=> 'required|string|min:12|max:20|unique:registrasis,no_telpon',
+        'no_telpon'=> ['required', 'regex:/^[0-9+\-\s]{9,20}$/'],
 
         // anggota 1
         'anggota1' => 'required|string|max:255|unique:registrasis,anggota1',

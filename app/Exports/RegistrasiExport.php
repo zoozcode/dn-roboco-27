@@ -22,19 +22,20 @@ class RegistrasiExport extends DefaultValueBinder implements FromCollection, Sho
 {
     // Kolom Excel yang berisi file => nama kolom di database
     private const KOLOM_FILE = [
-        'E' => 'identitas1', 'F' => 'foto1',
-        'H' => 'identitas2', 'I' => 'foto2',
-        'K' => 'identitas3', 'L' => 'foto3',
-        'M' => 'bukti_pembayaran',
+        'G' => 'identitas1',
+        'H' => 'foto1',
+        'J' => 'identitas2',
+        'K' => 'foto2',
+        'M' => 'identitas3',
+        'N' => 'foto3',
+        'O' => 'bukti_pembayaran',
     ];
 
     private ?Collection $data = null;
 
     private int $no = 0;
 
-    public function __construct(private array $filter = [])
-    {
-    }
+    public function __construct(private array $filter = []) {}
 
     public function collection(): Collection
     {
@@ -44,11 +45,22 @@ class RegistrasiExport extends DefaultValueBinder implements FromCollection, Sho
     public function headings(): array
     {
         return [
-            'No', 'Nama Tim', 'Kategori',
-            'Anggota 1', 'Identitas 1', 'Pas Foto 1',
-            'Anggota 2', 'Identitas 2', 'Pas Foto 2',
-            'Anggota 3', 'Identitas 3', 'Pas Foto 3',
-            'Bukti Pembayaran', 'Tanggal Daftar (WIB)',
+            'No',
+            'Nama Tim',
+            'Kategori',
+            'Email',
+            'No. Telepon',
+            'Anggota 1',
+            'Identitas 1',
+            'Pas Foto 1',
+            'Anggota 2',
+            'Identitas 2',
+            'Pas Foto 2',
+            'Anggota 3',
+            'Identitas 3',
+            'Pas Foto 3',
+            'Bukti Pembayaran',
+            'Tanggal Daftar (WIB)',
         ];
     }
 
@@ -56,11 +68,22 @@ class RegistrasiExport extends DefaultValueBinder implements FromCollection, Sho
     public function map($reg): array
     {
         return [
-            ++$this->no, $reg->nama_tim, $reg->kategori,
-            $reg->anggota1, '', '',
-            $reg->anggota2, '', '',
-            $reg->anggota3 ?? '-', '', '',
-            '', $reg->created_at?->timezone('Asia/Jakarta')->format('d-m-Y H:i'),
+            ++$this->no,
+            $reg->nama_tim,
+            $reg->kategori,
+            $reg->email_tim,
+            $reg->no_telpon,
+            $reg->anggota1,
+            '',
+            '',
+            $reg->anggota2,
+            '',
+            '',
+            $reg->anggota3 ?? '-',
+            '',
+            '',
+            '',
+            $reg->created_at?->timezone('Asia/Jakarta')->format('d-m-Y H:i'),
         ];
     }
 
@@ -84,8 +107,8 @@ class RegistrasiExport extends DefaultValueBinder implements FromCollection, Sho
                 $sheet = $event->sheet->getDelegate();
                 $barisAkhir = $this->collection()->count() + 1;
 
-                $sheet->getStyle('A1:N1')->getFont()->setBold(true);
-                $sheet->getStyle("A1:N{$barisAkhir}")->getAlignment()->setVertical('center');
+                $sheet->getStyle('A1:P1')->getFont()->setBold(true);
+                $sheet->getStyle("A1:P{$barisAkhir}")->getAlignment()->setVertical('center');
 
                 foreach (array_keys(self::KOLOM_FILE) as $kolom) {
                     $sheet->getColumnDimension($kolom)->setAutoSize(false)->setWidth(20);
@@ -176,7 +199,7 @@ class RegistrasiExport extends DefaultValueBinder implements FromCollection, Sho
         imagejpeg($kecil, $tujuan, 80);
 
         // Hapus file sementara setelah unduhan selesai disiapkan
-        register_shutdown_function(static fn () => @unlink($tujuan));
+        register_shutdown_function(static fn() => @unlink($tujuan));
 
         return $tujuan;
     }

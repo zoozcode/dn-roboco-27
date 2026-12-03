@@ -81,16 +81,16 @@
                         <i data-lucide="users" class="w-5 h-5 shrink-0"></i>
                         <span class="sidebar-text whitespace-nowrap"> Pendaftar</span>
                     </a>
-                    {{-- <a href="/kategori"
-                        class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm sm:text-lg font-semibold smooth hover:bg-amber-500 hover:text-white {{ request()->is('kategori*') ? 'bg-amber-500 text-white' : '' }}">
+                    <a href="/peserta"
+                        class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm sm:text-lg font-semibold smooth hover:bg-amber-500 hover:text-white {{ request()->is('peserta*') ? 'bg-amber-500 text-white' : '' }}">
                         <i data-lucide="chart-bar-big" class="w-5 h-5 shrink-0"></i>
-                        <span class="sidebar-text whitespace-nowrap"> Kategori</span>
-                    </a> --}}
-                    <a href="/sponsor"
+                        <span class="sidebar-text whitespace-nowrap"> Peserta</span>
+                    </a>
+                    {{-- <a href="/sponsor"
                         class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm sm:text-lg font-semibold smooth hover:bg-amber-500 hover:text-white {{ request()->is('sponsor*') ? 'bg-amber-500 text-white' : '' }}">
                         <i data-lucide="heart-handshake" class="w-5 h-5 shrink-0"></i>
                         <span class="sidebar-text whitespace-nowrap"> Sponsor</span>
-                    </a>
+                    </a> --}}
 
 
 

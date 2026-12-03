@@ -1,6 +1,7 @@
 @extends('Template.template')
 
 @section('content')
+
     <div class="min-h-screen bg-gray-50 py-2 sm:p-6 lg:p-8">
 
         <!-- HEADER -->
@@ -115,44 +116,46 @@
             <!-- RESPONSIVE TABLE -->
             <div class="overflow-x-auto">
 
-                <table class="w-full min-w-[950px] text-sm text-left">
+                <table id="tabelPendaftar" class="w-full min-w-[1800px] text-sm text-left">
 
                     <!-- TABLE HEAD -->
-                    <thead class="bg-gray-50 text-gray-500 uppercase text-xs tracking-wider">
+                    <thead class="bg-gray-100 text-gray-600 uppercase text-xs tracking-wider">
 
                         <tr>
-                            <th class="px-6 py-4 font-semibold">No</th>
-                            <th class="px-6 py-4 font-semibold">Nama Tim</th>
-                            <th class="px-6 py-4 font-semibold">Kategori</th>
-                            <th class="px-6 py-4 font-semibold">Anggota 1</th>
-                            <th class="px-6 py-4 font-semibold">Anggota 2</th>
-                            <th class="px-6 py-4 font-semibold">Anggota 3</th>
-                            <th class="px-6 py-4 font-semibold">Identitas 1</th>
-                            <th class="px-6 py-4 font-semibold">Identitas 2</th>
-                            <th class="px-6 py-4 font-semibold">Identitas 3</th>
-                            <th class="px-6 py-4 font-semibold text-center">Foto 1</th>
-                            <th class="px-6 py-4 font-semibold text-center">Foto 2</th>
-                            <th class="px-6 py-4 font-semibold text-center">Foto 3</th>
-                            <th class="px-6 py-4 font-semibold text-center">Bukti Pembayaran</th>
+                            <th class="border border-gray-300 px-6 py-4 font-semibold">No</th>
+                            <th class="border border-gray-300 px-6 py-4 font-semibold">Nama Tim</th>
+                            <th class="border border-gray-300 px-6 py-4 font-semibold">Kategori</th>
+                            <th class="border border-gray-300 px-6 py-4 font-semibold">Email ketua tim</th>
+                            <th class="border border-gray-300 px-6 py-4 font-semibold">No whatsapp ketua tim</th>
+                            <th class="border border-gray-300 px-6 py-4 font-semibold">Anggota 1</th>
+                            <th class="border border-gray-300 px-6 py-4 font-semibold">Anggota 2</th>
+                            <th class="border border-gray-300 px-6 py-4 font-semibold">Anggota 3</th>
+                            <th class="border border-gray-300 px-6 py-4 font-semibold">Identitas 1</th>
+                            <th class="border border-gray-300 px-6 py-4 font-semibold">Identitas 2</th>
+                            <th class="border border-gray-300 px-6 py-4 font-semibold">Identitas 3</th>
+                            <th class="border border-gray-300 px-6 py-4 font-semibold text-center">Foto 1</th>
+                            <th class="border border-gray-300 px-6 py-4 font-semibold text-center">Foto 2</th>
+                            <th class="border border-gray-300 px-6 py-4 font-semibold text-center">Foto 3</th>
+                            <th class="border border-gray-300 px-6 py-4 font-semibold text-center">Bukti Pembayaran</th>
                         </tr>
 
                     </thead>
 
 
                     <!-- TABLE BODY -->
-                    <tbody id="tableBody" class="divide-y divide-gray-100">
+                    <tbody id="tableBody">
 
                         @forelse ($registrasi as $reg)
                             <tr class="hover:bg-gray-50 transition">
 
                                 <!-- NO -->
-                                <td class="px-6 py-4 text-gray-400">
+                                <td class="border border-gray-300 px-6 py-4 text-gray-400">
                                     {{ $registrasi->firstItem() + $loop->index }}
                                 </td>
 
 
                                 <!-- NAMA TIM -->
-                                <td class="px-6 py-4">
+                                <td class="border border-gray-300 px-6 py-4">
 
                                     <div class="font-semibold  sm:text-xl text-teal-600 whitespace-nowrap">
                                         {{ $reg->nama_tim }}
@@ -163,7 +166,7 @@
 
 
                                 <!-- KATEGORI -->
-                                <td class="px-6 py-4">
+                                <td class="border border-gray-300 px-6 py-4">
 
                                     <span @class([
                                         'inline-flex items-center px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap',
@@ -179,26 +182,40 @@
 
                                 </td>
 
+                                 <!-- email -->
+                                <td class="border border-gray-300 px-6 py-4 text-gray-600 whitespace-nowrap">
+                                    {{ $reg->email_tim }}
+                                </td>
+
+                                 <!-- no wa -->
+                                <td class="border border-gray-300 px-6 py-4 text-gray-600 whitespace-nowrap">
+                                    {{ $reg->no_telpon }}
+                                </td>
+
 
                                 <!-- ANGGOTA 1 -->
-                                <td class="px-6 py-4 text-gray-600 whitespace-nowrap">
+                                <td class="border border-gray-300 px-6 py-4 text-gray-600 whitespace-nowrap">
                                     {{ $reg->anggota1 }}
                                 </td>
 
 
                                 <!-- ANGGOTA 2 -->
-                                <td class="px-6 py-4 text-gray-600 whitespace-nowrap">
+                                <td class="border border-gray-300 px-6 py-4 text-gray-600 whitespace-nowrap">
                                     {{ $reg->anggota2 }}
                                 </td>
 
                                 <!-- ANGGOTA 3 -->
-                                <td class="px-6 py-4 text-gray-600 whitespace-nowrap">
-                                    {{ $reg->anggota3 }}
+                                <td class="border border-gray-300 px-6 py-4 text-gray-600 whitespace-nowrap">
+                                    @if( $reg->anggota3 )
+
+                                    @else
+                                    <span class="text-xs text-gray-400">Tidak ada</span>
+                                    @endif
                                 </td>
 
 
                                 <!-- IDENTITAS 1 -->
-                                <td class="px-6 py-4 text-center">
+                                <td class="border border-gray-300 px-6 py-4 text-center">
 
                                     @if ($reg->identitas1)
                                         <a href="{{ asset('storage/' . $reg->identitas1) }}" target="_blank">
@@ -213,7 +230,7 @@
 
                                 </td>
                                 <!-- IDENTITAS 2 -->
-                                <td class="px-6 py-4 text-center">
+                                <td class="border border-gray-300 px-6 py-4 text-center">
 
                                     @if ($reg->identitas2)
                                         <a href="{{ asset('storage/' . $reg->identitas2) }}" target="_blank">
@@ -228,7 +245,7 @@
 
                                 </td>
                                 <!-- IDENTITAS 3 -->
-                                <td class="px-6 py-4 text-center">
+                                <td class="border border-gray-300 px-6 py-4 text-center">
 
                                     @if ($reg->identitas3)
                                         <a href="{{ asset('storage/' . $reg->identitas3) }}" target="_blank">
@@ -243,7 +260,7 @@
 
                                 </td>
                                 <!-- FOTO 1 -->
-                                <td class="px-6 py-4 text-center">
+                                <td class="border border-gray-300 px-6 py-4 text-center">
 
                                     @if ($reg->foto1)
                                         <a href="{{ asset('storage/' . $reg->foto1) }}" target="_blank">
@@ -260,7 +277,7 @@
 
 
                                 <!-- FOTO 2 -->
-                                <td class="px-6 py-4 text-center">
+                                <td class="border border-gray-300 px-6 py-4 text-center">
 
                                     @if ($reg->foto2)
                                         <a href="{{ asset('storage/' . $reg->foto2) }}" target="_blank">
@@ -275,7 +292,7 @@
 
                                 </td>
                                 <!-- FOTO 3 -->
-                                <td class="px-6 py-4 text-center">
+                                <td class="border border-gray-300 px-6 py-4 text-center">
 
                                     @if ($reg->foto3)
                                         <a href="{{ asset('storage/' . $reg->foto3) }}" target="_blank">
@@ -292,7 +309,7 @@
 
 
                                 <!-- BUKTI PEMBAYARAN -->
-                                <td class="px-6 py-4 text-center">
+                                <td class="border border-gray-300 px-6 py-4 text-center">
 
                                     @if ($reg->bukti_pembayaran)
                                         <a href="{{ asset('storage/' . $reg->bukti_pembayaran) }}" target="_blank"
@@ -320,7 +337,7 @@
                         @empty
 
                             <tr>
-                                <td colspan="10" class="px-6 py-12 text-center">
+                                <td colspan="15" class="border border-gray-300 px-6 py-12 text-center">
 
                                     <div class="flex flex-col items-center">
 

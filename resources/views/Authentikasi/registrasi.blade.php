@@ -99,10 +99,15 @@
                                 class="mt-2 h-12 w-full border-2 border-graphite bg-white px-3 font-normal">
                         </label>
 
-                        <label class="block font-bold">No Whatsap ketua tim
-                            <input name="no_telpon" type="number" value="{{ old('no_telpon') }}" required
-                                autocomplete="off"
+
+                        <label class="block font-bold">No whatsapp ketua tim
+                        <input type="tel" name="no_telpon" value="{{ old('no_telpon') }}" required inputmode="tel"
+                                autocomplete="tel" placeholder="08123456789" minlength="9" maxlength="20" pattern="[0-9+\-\s]{9,20}"
+                                oninput="this.value = this.value.replace(/[^0-9+\-\s]/g, '').slice(0, 20)"
                                 class="mt-2 h-12 w-full border-2 border-graphite bg-white px-3 font-normal">
+                            @error('no_telpon')
+                                <span class="mt-2 block text-sm text-red-700">{{ $message }}</span>
+                            @enderror
                         </label>
 
                         <!-- ANGGOTA 1 -->
