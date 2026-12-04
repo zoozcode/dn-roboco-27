@@ -86,11 +86,11 @@
                         <i data-lucide="chart-bar-big" class="w-5 h-5 shrink-0"></i>
                         <span class="sidebar-text whitespace-nowrap"> Peserta</span>
                     </a>
-                    {{-- <a href="/sponsor"
-                        class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm sm:text-lg font-semibold smooth hover:bg-amber-500 hover:text-white {{ request()->is('sponsor*') ? 'bg-amber-500 text-white' : '' }}">
+                    <a href="/status"
+                        class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm sm:text-lg font-semibold smooth hover:bg-amber-500 hover:text-white {{ request()->is('status*') ? 'bg-amber-500 text-white' : '' }}">
                         <i data-lucide="heart-handshake" class="w-5 h-5 shrink-0"></i>
-                        <span class="sidebar-text whitespace-nowrap"> Sponsor</span>
-                    </a> --}}
+                        <span class="sidebar-text whitespace-nowrap"> Status</span>
+                    </a>
 
 
 

@@ -1,7 +1,7 @@
 @extends('Template.template')
 
 @section('content')
- 
+
     <div class="min-h-screen bg-gray-50 py-2 sm:p-6 lg:p-8">
 
         <!-- HEADER -->
@@ -100,7 +100,7 @@
                 </nav>
 
                 <!-- Export mengikuti pencarian dan kategori yang sedang tampil -->
-                <a href="{{ url('pendaftar/export') . '?' . http_build_query(request()->only('search', 'kategori')) }}"
+                <a href="{{ url('peserta/export') . '?' . http_build_query(request()->only('search', 'kategori')) }}"
                     class="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl whitespace-nowrap transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
@@ -188,7 +188,11 @@
 
                                 <!-- ANGGOTA 3 -->
                                 <td class="border border-gray-300 px-6 py-4 text-gray-600 whitespace-nowrap">
+                                    @if($reg->anggota3)
                                     {{ $reg->anggota3 }}
+                                    @else
+                                    <p class="text-xs text-gray-400">tidak ada</p>
+                                    @endif
                                 </td>
 
 

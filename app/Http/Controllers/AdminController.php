@@ -8,6 +8,7 @@ use App\Models\Registrasi;
 use App\Models\Sponsor;
 use Illuminate\Support\Facades\Storage;
 use App\Exports\RegistrasiExport;
+use App\Exports\PesertaExport;
 use Maatwebsite\Excel\Facades\Excel;
 
 class AdminController extends Controller
@@ -32,7 +33,7 @@ class AdminController extends Controller
             : ($sponsorHariIni > 0 ? 100 : 0);
 
 
-            $keuangan = $totalPendaftar * 100008; // biaya registrasi per tim
+        $keuangan = $totalPendaftar * 100008; // biaya registrasi per tim
 
 
         return view('Admin.dashboard', [
@@ -45,7 +46,7 @@ class AdminController extends Controller
             'sponsorHariIni' => $sponsorHariIni,
             'persenSponsor' => $persenSponsor,
 
-            'keuangan'=>$keuangan
+            'keuangan' => $keuangan
         ]);
     }
 
@@ -72,11 +73,11 @@ class AdminController extends Controller
         return view('Admin.pendaftar', ['registrasi' => $registrasi]);
     }
     function exportPendaftar(Request $request)
-{
-    $namaFile = 'laporan-pendaftar-' . now('Asia/Jakarta')->format('Y-m-d-His') . '.xlsx';
+    {
+        $namaFile = 'laporan-pendaftar-' . now('Asia/Jakarta')->format('Y-m-d-His') . '.xlsx';
 
-    return Excel::download(new RegistrasiExport($request->only('search', 'kategori')), $namaFile);
-}
+        return Excel::download(new RegistrasiExport($request->only('search', 'kategori')), $namaFile);
+    }
 
     function sponsor()
     {
@@ -108,8 +109,9 @@ class AdminController extends Controller
         return redirect('/sponsor')->with('success', 'Sponsor berhasil dihapus.');
     }
 
-    function peserta(Request $request){
-       $query = Registrasi::query();
+    function peserta(Request $request)
+    {
+        $query = Registrasi::query();
 
         // Pencarian: nama tim ATAU kategori (dibungkus dalam satu grup)
         if ($request->filled('search')) {
@@ -130,10 +132,14 @@ class AdminController extends Controller
     }
 
 
-public function exportPeserta(Request $request)
-{
-    $namaFile = 'pendaftar-roboco-' . now()->format('Ymd-His') . '.xlsx';
+    function exportPeserta(Request $request)
+    {
+        $namaFile = 'peserta-roboco-' . now()->format('Ymd-His') . '.xlsx';
 
-    return Excel::download(new RegistrasiExport($request->only('search', 'kategori')), $namaFile);
-}
+        return Excel::download(new PesertaExport($request->only('search', 'kategori')), $namaFile);
+    }
+
+    function status(){
+        return view("Admin.status");
+    }
 }

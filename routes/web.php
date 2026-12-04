@@ -23,6 +23,7 @@ Route::middleware("auth")->group(function () {
     Route::delete('/sponsor/{sponsor}', [AdminController::class, 'sponsorhapus']);
 
     Route::get("/peserta", [AdminController::class, "peserta"]);
+    Route::get("/status", [AdminController::class, "status"]);
 
 
     Route::get("/logout", [AuthentikasiController::class, "logout"]);
@@ -39,3 +40,4 @@ Route::fallback(function () {
 });
 
 Route::get('/pendaftar/export', [AdminController::class, 'exportPendaftar']);
+Route::get('/peserta/export', [AdminController::class, 'exportPeserta']);

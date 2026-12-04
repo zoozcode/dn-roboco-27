@@ -207,7 +207,7 @@
                                 <!-- ANGGOTA 3 -->
                                 <td class="border border-gray-300 px-6 py-4 text-gray-600 whitespace-nowrap">
                                     @if( $reg->anggota3 )
-
+                                        {{ $reg->anggota3 }}
                                     @else
                                     <span class="text-xs text-gray-400">Tidak ada</span>
                                     @endif
