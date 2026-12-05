@@ -475,12 +475,12 @@
                     <!-- Daftar asli -->
                     <ul class="mp-list">
                         <li class="mp-card">
-                            {{-- <img src="/media-partner/dncc.png" alt="DNCC"> --}}
-                            <span>open media-partner</span>
+                            <img src="/media-partner/hmte.png" alt="HMTE">
+                            <span>HMTE</span>
                         </li>
                         <li class="mp-card">
-                            {{-- <img src="/media-partner/dncc.png" alt="DNCC"> --}}
-                            <span>open media-partner</span>
+                            <img src="/media-partner/dncc.png" alt="DNCC">
+                            <span>DNCC</span>
                         </li>
                         <li class="mp-card">
                             {{-- <img src="/media-partner/dncc.png" alt="DNCC"> --}}
@@ -530,13 +530,13 @@
 
                     <!-- Salinan, agar sambungannya tidak putus -->
                     <ul class="mp-list" aria-hidden="true">
-                        <li class="mp-card">
-                            {{-- <img src="/media-partner/dncc.png" alt=""> --}}
-                            <span>open media-partner</span>
+                         <li class="mp-card">
+                            <img src="/media-partner/hmte.png" alt="HMTE">
+                            <span>HMTE</span>
                         </li>
                         <li class="mp-card">
-                            {{-- <img src="/media-partner/dncc.png" alt=""> --}}
-                            <span>open media-partner</span>
+                            <img src="/media-partner/dncc.png" alt="DNCC">
+                            <span>DNCC</span>
                         </li>
                         <li class="mp-card">
                             {{-- <img src="/media-partner/dncc.png" alt=""> --}}
