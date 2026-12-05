@@ -23,7 +23,7 @@
                             <i data-lucide="users" class="w-5 h-5 text-gray-700"></i>
                         </div>
 
-                        <p class="text-sm text-gray-500 mb-3">Pendaftar</p>
+                        <p class="text-sm text-gray-500 mb-3">Total Pendaftar</p>
 
                         <div class="flex items-center justify-between gap-2">
 
@@ -46,29 +46,60 @@
                 </a>
 
                 <!-- ORDERS -->
-                <a href="/sponsor">
+                <a href="/peserta">
 
                     <div class="surface bg-white border border-gray-200 rounded-2xl p-6 hover:shadow-md smooth">
 
                         <div class="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center mb-6">
-                            <i data-lucide="heart-handshake" class="w-5 h-5 text-gray-700"></i>
+                            <i data-lucide="user-pen" class="w-5 h-5 text-gray-700"></i>
                         </div>
 
-                        <p class="text-sm text-gray-500 mb-3">Sponsor</p>
+                        <p class="text-sm text-gray-500 mb-3">Total Peserta</p>
 
                         <div class="flex items-center justify-between gap-2">
 
                             <h2 class="text-2xl font-semibold tracking-tight text-main">
-                                {{ $sponsor }}
+                                {{ $peserta }}
                             </h2>
 
-                            @if ($persenSponsor >= 0)
+                            @if ($persenPeserta >= 0)
                                 <span class="bg-green-50 text-green-600 text-xs font-medium px-2.5 py-1 rounded-lg">
-                                    ↑ {{ $persenSponsor }}%
+                                    ↑ {{ $persenPeserta }}%
                                 </span>
                             @else
                                 <span class="bg-red-50 text-red-600 text-xs font-medium px-2.5 py-1 rounded-lg">
-                                    ↓ {{ abs($persenSponsor) }}%
+                                    ↓ {{ abs($persenPeserta) }}%
+                                </span>
+                            @endif
+
+                        </div>
+                    </div>
+                 </a>
+
+                 {{-- status --}}
+                <a href="/status">
+
+                    <div class="surface bg-white border border-gray-200 rounded-2xl p-6 hover:shadow-md smooth">
+
+                        <div class="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center mb-6">
+                            <i data-lucide="clipboard-pen-line" class="w-5 h-5 text-gray-700"></i>
+                        </div>
+
+                        <p class="text-sm text-gray-500 mb-3">Total Status</p>
+
+                        <div class="flex items-center justify-between gap-2">
+
+                            <h2 class="text-2xl font-semibold tracking-tight text-main">
+                                {{ $status }}
+                            </h2>
+
+                            @if ($persenStatus >= 0)
+                                <span class="bg-green-50 text-green-600 text-xs font-medium px-2.5 py-1 rounded-lg">
+                                    ↑ {{ $persenStatus }}%
+                                </span>
+                            @else
+                                <span class="bg-red-50 text-red-600 text-xs font-medium px-2.5 py-1 rounded-lg">
+                                    ↓ {{ abs($persenStatus) }}%
                                 </span>
                             @endif
 
@@ -78,27 +109,65 @@
 
                  {{-- keuangan --}}
 
-                    <div class="surface bg-white border border-gray-200 rounded-2xl p-6 hover:shadow-md smooth">
-
-                        <div class="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center mb-6">
-                            <i data-lucide="package" class="w-5 h-5 text-gray-700"></i>
-                        </div>
-
-                        <p class="text-sm text-gray-500 mb-3">keuangan</p>
-
-                        <div class="flex items-center justify-between gap-2">
-
-                            <h2 class="text-2xl font-semibold tracking-tight text-main">
-                                Rp {{ number_format($keuangan, 0, ',', '.') }}
-                            </h2>
 
 
-
-                        </div>
-                    </div>
+                </div>
 
 
+<div class="surface relative overflow-hidden bg-white border border-gray-200 rounded-2xl p-7 hover:shadow-lg transition-all duration-300">
+
+    <!-- Background Decoration -->
+    <div class="absolute -right-10 -top-10 w-40 h-40 bg-orange-100 rounded-full opacity-50"></div>
+
+    <div class="relative z-10">
+
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-8">
+
+            <div>
+                <p class="text-base font-medium text-gray-500 mb-1">
+                    Total Keuangan
+                </p>
+
+                <h3 class="text-lg font-semibold text-gray-800">
+                    Ringkasan Pendapatan
+                </h3>
             </div>
+
+            <!-- Icon -->
+            <div class="w-14 h-14 bg-orange-100 rounded-2xl flex items-center justify-center">
+                <i data-lucide="wallet" class="w-7 h-7 text-orange-500"></i>
+            </div>
+
+        </div>
+
+        <!-- Amount -->
+        <div class="flex flex-wrap items-end justify-between gap-4">
+
+            <div>
+                <p class="text-sm text-gray-400 font-medium mb-2">
+                    Total Dana Terkumpul
+                </p>
+
+                <h2 class="text-4xl md:text-5xl font-bold tracking-tight text-gray-900">
+                    Rp {{ number_format($keuangan, 0, ',', '.') }}
+                </h2>
+            </div>
+
+            <div class="flex items-center gap-2 bg-green-50 text-green-600 px-4 py-2 rounded-xl">
+                <i data-lucide="trending-up" class="w-4 h-4"></i>
+                <span class="text-sm font-semibold">Keuangan</span>
+            </div>
+
+        </div>
+
+        <!-- Bottom Accent -->
+        <div class="mt-7 h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
+            <div class="h-full w-full bg-orange-400 rounded-full"></div>
+        </div>
+
+    </div>
+</div>
 
             <!-- MONTHLY SALES -->
             {{-- <div id="analytics" class="surface bg-white border border-gray-200 rounded-2xl p-5 sm:p-6">

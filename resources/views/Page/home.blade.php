@@ -444,14 +444,6 @@
 
                 <h3 class="mt-12 font-bold uppercase tracking-[.16em]">Sponsor utama</h3>
                 <ul class="mt-4 grid gap-5 sm:grid-cols-4">
-                    {{-- @foreach ($sponsor as $spon)
-                        <li class="cut-lg bg-ink p-1">
-                            <div class="cut-lg flex h-36 items-center justify-center bg-white text-graphite"> <img
-                                    src="{{ asset('storage/' . $spon->foto_sponsor) }}" alt="Partner 1"
-                                    class="max-h-full max-w-full object-contain">
-                            </div>
-                        </li>
-                    @endforeach --}}
 
                     <li class="cut-lg bg-ink p-1">
                         <div class="cut-lg flex h-36 items-center justify-center bg-white text-graphite">

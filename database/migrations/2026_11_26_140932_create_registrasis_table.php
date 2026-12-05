@@ -34,6 +34,10 @@ return new class extends Migration
             $table->string("foto3")->nullable();
 
             $table->string("bukti_pembayaran");
+
+                // pending = baru daftar, approved = lolos verifikasi, rejected = ditolak
+            $table->string('status', 10)->default('pending')->index();
+            $table->string('catatan')->nullable(); // alasan jika ditolak
             $table->timestamps();
         });
     }
