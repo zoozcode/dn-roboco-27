@@ -1,26 +1,69 @@
 # 🤖 DN ROBOCO 27
 
-Website pengelolaan lomba robotika DN Roboco 27 yang dibangun menggunakan framework Laravel. Repository ini digunakan untuk pengembangan sistem web perlombaan robotika.
+**DN ROBOCO 27** adalah website pengelolaan kompetisi robotika yang dikembangkan menggunakan framework Laravel. Website ini dirancang untuk membantu proses administrasi perlombaan, mulai dari pengelolaan pendaftaran peserta hingga pengelolaan informasi kompetisi.
+
+Repository ini digunakan sebagai pusat pengembangan sistem informasi perlombaan robotika DN Roboco 27.
+
+## ✨ Features
+
+### Admin Dashboard
+- Dashboard statistik pengelolaan perlombaan.
+- Visualisasi data menggunakan Chart.js.
+- Sidebar navigasi responsif.
+- Dark mode dan light mode.
+- Tampilan responsif untuk desktop dan mobile.
+
+### Registration Management
+- Pengelolaan data pendaftaran tim.
+- Pengelolaan nama tim dan kategori lomba.
+- Pengelolaan data anggota tim.
+- Upload identitas anggota.
+- Upload foto anggota.
+- Upload bukti pembayaran.
+- Menampilkan dan mengelola data pendaftar.
+- Pencarian data berdasarkan nama tim.
+
+### Competition Management
+- Pengelolaan kategori perlombaan.
+- Informasi kategori Robot Sumo.
+- Informasi kategori Robot Soccer.
+
+### Sponsor Management
+- Pengelolaan data sponsor.
+- Pengelolaan informasi sponsor.
+
+### Authentication
+- Login administrator.
+- Autentikasi menggunakan Laravel.
+- Logout administrator.
+- Proteksi halaman admin.
 
 ## 🛠️ Tech Stack
 
-- **Laravel** — Backend Framework
-- **PHP** — Programming Language
-- **MySQL** — Database
-- **Blade** — Template Engine
-- **JavaScript** — Client-side scripting
-- **Vite** — Frontend build tool
-- **Bootstrap / CSS** — Styling
+| Technology | Description |
+|---|---|
+| Laravel | Backend Framework |
+| PHP | Programming Language |
+| MySQL | Database Management System |
+| Blade | Template Engine |
+| Tailwind CSS | CSS Framework |
+| JavaScript | Client-side Scripting |
+| Chart.js | Data Visualization |
+| Lucide Icons | Icon Library |
+| Vite | Frontend Build Tool |
+| Git & GitHub | Version Control |
 
 ## 📋 Requirements
 
-Pastikan perangkat sudah terinstall:
+Pastikan perangkat sudah memiliki:
 
 - PHP
 - Composer
 - MySQL
-- Node.js & npm
+- Node.js
+- npm
 - Git
+- XAMPP (opsional, untuk lingkungan lokal Windows)
 
 ## 🚀 Installation
 
@@ -30,7 +73,7 @@ Pastikan perangkat sudah terinstall:
 git clone https://github.com/zoozcode/dn-roboco-27.git
 ```
 
-Masuk ke folder project:
+Masuk ke direktori project:
 
 ```bash
 cd dn-roboco-27
@@ -52,7 +95,7 @@ npm install
 
 ### 3. Setup Environment
 
-Copy file `.env.example` menjadi `.env`:
+Salin file `.env.example` menjadi `.env`:
 
 ```bash
 cp .env.example .env
@@ -72,7 +115,13 @@ php artisan key:generate
 
 ### 5. Database Configuration
 
-Buat database baru melalui MySQL atau phpMyAdmin, lalu konfigurasi file `.env`:
+Buat database baru melalui MySQL atau phpMyAdmin.
+
+Contoh nama database:
+
+`dnroboco27`
+
+Kemudian sesuaikan konfigurasi database pada file `.env`:
 
 ```env
 DB_CONNECTION=mysql
@@ -83,7 +132,7 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Sesuaikan konfigurasi database dengan lingkungan lokal.
+Sesuaikan konfigurasi dengan database lokal masing-masing.
 
 ### 6. Run Migration
 
@@ -95,7 +144,7 @@ php artisan migrate
 
 ### 7. Run Seeder
 
-Jika project memiliki seeder untuk data awal, jalankan:
+Jika tersedia data awal pada seeder, jalankan:
 
 ```bash
 php artisan db:seed
@@ -107,15 +156,23 @@ Atau jalankan migration sekaligus seeder:
 php artisan migrate --seed
 ```
 
-### 8. Run Development Server
+### 8. Setup Storage
 
-Jalankan Laravel:
+Buat symbolic link agar file yang diunggah dapat diakses melalui browser:
+
+```bash
+php artisan storage:link
+```
+
+### 9. Run Development Server
+
+Jalankan server Laravel:
 
 ```bash
 php artisan serve
 ```
 
-Jalankan Vite pada terminal lain:
+Kemudian buka terminal baru dan jalankan Vite:
 
 ```bash
 npm run dev
@@ -129,15 +186,15 @@ http://127.0.0.1:8000
 
 ## ⚡ Quick Start
 
-Jika project sudah selesai dikonfigurasi, jalankan:
+Jika seluruh konfigurasi sudah selesai, jalankan dua terminal berikut.
 
-Terminal 1:
+**Terminal 1 — Laravel**
 
 ```bash
 php artisan serve
 ```
 
-Terminal 2:
+**Terminal 2 — Vite**
 
 ```bash
 npm run dev
@@ -148,49 +205,83 @@ npm run dev
 | Command | Description |
 |---|---|
 | `php artisan migrate` | Menjalankan migration |
-| `php artisan db:seed` | Menambahkan data seeder |
-| `php artisan migrate --seed` | Migration + seeder |
-| `php artisan migrate:fresh` | Reset semua tabel dan migrate ulang |
-| `php artisan migrate:fresh --seed` | Reset tabel, migrate, dan seeder |
+| `php artisan db:seed` | Menjalankan seeder |
+| `php artisan migrate --seed` | Migration dan seeder |
+| `php artisan migrate:fresh` | Menghapus seluruh tabel dan migrate ulang |
+| `php artisan migrate:fresh --seed` | Reset database dan menjalankan seeder |
 | `php artisan migrate:rollback` | Membatalkan migration terakhir |
 
-> **Warning:** `migrate:fresh` akan menghapus semua tabel beserta datanya.
+> **Warning:** Perintah `migrate:fresh` akan menghapus seluruh tabel beserta datanya. Gunakan dengan hati-hati.
 
-## 🧹 Clear Cache
+## 🧹 Cache Management
 
-Jika mengalami error konfigurasi atau cache:
+Untuk membersihkan cache Laravel ketika mengalami error konfigurasi atau perubahan kode:
 
 ```bash
 php artisan optimize:clear
+```
+
+Untuk mengoptimalkan cache aplikasi:
+
+```bash
+php artisan optimize
+```
+
+Untuk memperbarui autoload Composer:
+
+```bash
+composer dump-autoload
 ```
 
 ## 📁 Project Structure
 
 ```text
 dn-roboco-27/
+│
 ├── app/
+│   ├── Http/
+│   │   └── Controllers/
+│   └── Models/
+│
 ├── bootstrap/
 ├── config/
+│
 ├── database/
 │   ├── migrations/
-│   └── seeders/
+│   ├── seeders/
+│   └── factories/
+│
 ├── public/
+│   ├── image/
+│   └── storage/
+│
 ├── resources/
 │   ├── css/
 │   ├── js/
 │   └── views/
+│       ├── Admin/
+│       └── Authentikasi/
+│
 ├── routes/
+│   └── web.php
+│
 ├── storage/
+│   └── app/
+│
 ├── tests/
+│
 ├── .env.example
 ├── artisan
 ├── composer.json
-└── package.json
+├── package.json
+└── vite.config.js
 ```
+
+*Struktur di atas merupakan gambaran direktori utama project.*
 
 ## 🔄 Updating Project
 
-Untuk mengambil update terbaru dari repository:
+Untuk mengambil perubahan terbaru dari repository:
 
 ```bash
 git pull origin main
@@ -209,17 +300,43 @@ Jika terdapat migration baru:
 php artisan migrate
 ```
 
+Jika terdapat perubahan autoload:
+
+```bash
+composer dump-autoload
+```
+
+Jika mengalami masalah cache:
+
+```bash
+php artisan optimize:clear
+```
+
 ## 🔐 Security
 
-- Jangan upload file `.env` ke GitHub.
-- Jangan membagikan password database atau API keys.
+Beberapa hal yang perlu diperhatikan:
+
+- Jangan mengunggah file `.env` ke GitHub.
+- Jangan membagikan password database maupun API keys.
 - Gunakan `.env.example` sebagai template konfigurasi.
-- Pastikan file sensitif masuk ke `.gitignore`.
+- Pastikan file sensitif terdaftar di `.gitignore`.
+- Gunakan autentikasi untuk melindungi halaman administrator.
+- Pastikan validasi diterapkan pada setiap file yang diunggah.
 
 ## 📦 Repository
 
-GitHub: [zoozcode/dn-roboco-27](https://github.com/zoozcode/dn-roboco-27)
+**GitHub Repository:**
+
+https://github.com/zoozcode/dn-roboco-27
+
+## 👨‍💻 Development
+
+Developed for:
+
+**DN ROBOCO 27 — Robotic Competition**
+
+A Laravel-based web application for robotics competition management. 🤖
 
 ---
 
-Developed for **DN Roboco 27 — Robotic Competition** 🤖
+**DN ROBOCO 27 © 2026**
