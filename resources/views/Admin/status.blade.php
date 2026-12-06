@@ -391,16 +391,16 @@
                 </button>
                 <div class="st-isi">
                 <div class="flex flex-col gap-3 sm:flex-row">
-                    @foreach (['pending' => 'Pending', 'approved' => 'Approved', 'rejected' => 'Rejected'] as $nilai => $nama)
+                    @foreach (['approved' => 'Approved', 'rejected' => 'Rejected'] as $nilai => $nama)
                         @if ($reg->status === $nilai)
                             <button type="button" class="st-btn {{ $nilai }} is-on" aria-pressed="true">&#10003; {{ $nama }}</button>
                         @else
                             <button type="submit" name="status" value="{{ $nilai }}" class="st-btn {{ $nilai }}" aria-pressed="false"
-                                @if ($nilai !== 'pending') data-tipe="{{ $nilai }}" data-konfirmasi="{{ $nilai === 'approved' ? 'Setujui' : 'Tolak' }} tim {{ $reg->nama_tim }}? Email pemberitahuan langsung dikirim." @endif>{{ $nama }}</button>
+                                data-tipe="{{ $nilai }}" data-konfirmasi="{{ $nilai === 'approved' ? 'Setujui' : 'Tolak' }} tim {{ $reg->nama_tim }}? Email pemberitahuan langsung dikirim.">{{ $nama }}</button>
                         @endif
                     @endforeach
                 </div>
-                <p class="mt-3 text-xs text-gray-500">Approved dan Rejected langsung mengirim email ke ketua tim. Pending tidak mengirim email.</p>
+                <p class="mt-3 text-xs text-gray-500">Approved dan Rejected langsung mengirim email ke ketua tim.</p>
                 </div>
             </form>
         </dialog>
