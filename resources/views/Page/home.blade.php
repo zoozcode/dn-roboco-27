@@ -297,7 +297,7 @@
                         </span>
                         <div class="cut col-start-2 row-start-1 bg-ink p-[3px] md:col-start-1">
                             <div class="cut h-full bg-white p-6">
-                                <time datetime="2026-12-01" class="font-bold md:hidden">1 Desember 2026</time>
+                                <time datetime="2026-12-01" class="font-bold md:hidden">5 Desember 2026</time>
                                 <h3 class="mt-1 font-display text-xl uppercase sm:text-2xl md:mt-0">Pendaftaran dibuka
                                 </h3>
                                 <p class="mt-2 leading-7 text-graphite">Tim mulai mendaftar dan memilih kategori lomba.
@@ -306,7 +306,7 @@
                             </div>
                         </div>
                         <time datetime="2026-12-01"
-                            class="hidden font-display text-xl md:col-start-3 md:row-start-1 md:block">1 Desember
+                            class="hidden font-display text-xl md:col-start-3 md:row-start-1 md:block">5 Desember
                             2026</time>
                     </li>
 
@@ -321,7 +321,7 @@
                         </span>
                         <div class="cut col-start-2 row-start-1 bg-ink p-[3px] md:col-start-3">
                             <div class="cut h-full bg-white p-6">
-                                <time datetime="2027-01-08" class="font-bold md:hidden">8 Januari 2027</time>
+                                <time datetime="2027-01-08" class="font-bold md:hidden">10 Januari 2027</time>
                                 <h3 class="mt-1 font-display text-xl uppercase sm:text-2xl md:mt-0">Pendaftaran ditutup
                                 </h3>
                                 <p class="mt-2 leading-7 text-graphite">Batas akhir pengiriman data tim dan pembayaran.
@@ -330,7 +330,7 @@
                             </div>
                         </div>
                         <time datetime="2027-01-08"
-                            class="hidden justify-self-end font-display text-xl md:col-start-1 md:row-start-1 md:block">8
+                            class="hidden justify-self-end font-display text-xl md:col-start-1 md:row-start-1 md:block">10
                             Januari 2027</time>
                     </li>
 
@@ -346,7 +346,7 @@
                         </span>
                         <div class="cut col-start-2 row-start-1 bg-ink p-[3px] md:col-start-1">
                             <div class="cut h-full bg-white p-6">
-                                <time datetime="2027-01-10" class="font-bold md:hidden">10 Januari 2027</time>
+                                <time datetime="2027-01-10" class="font-bold md:hidden">16 Januari 2027</time>
                                 <h3 class="mt-1 font-display text-xl uppercase sm:text-2xl md:mt-0">Technical meeting
                                 </h3>
                                 <p class="mt-2 leading-7 text-graphite">Pengarahan aturan, pembagian jadwal tanding,
@@ -355,7 +355,7 @@
                             </div>
                         </div>
                         <time datetime="2027-01-10"
-                            class="hidden font-display text-xl md:col-start-3 md:row-start-1 md:block">10 Januari
+                            class="hidden font-display text-xl md:col-start-3 md:row-start-1 md:block">16 Januari
                             2027</time>
                     </li>
 
