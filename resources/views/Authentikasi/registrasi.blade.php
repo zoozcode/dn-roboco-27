@@ -47,7 +47,7 @@
 
                     <p class="mt-6 max-w-sm leading-8 text-silver">Pendaftaran: 1 Desember 2026 sampai 8 Januari 2027.
                         Semua kolom wajib diisi.</p>
-                    <p class="mt-4 max-w-sm leading-8 text-silver">Biaya: RP. 100.008<br>Buku aturan: <a href="/"
+                    <p class="mt-4 max-w-sm leading-8 text-silver">Biaya: RP. 100.008<br>Buku aturan: <a href="https://drive.google.com/drive/folders/1MO1unbgFkbQih-2vso_wHJOXhonE0V6k"
                             class="text-blue-500 underline">GUIDE BOOK</a></p>
                     <img src="image/robot-sumo-soccer-wide.png" alt=""
                         class="cut-lg mt-8 hidden h-48 w-72 bg-mist  lg:block aspect-video  object-cover">

@@ -21,22 +21,6 @@
 </head>
 
 <body class="overflow-x-hidden bg-white font-sans text-ink antialiased">
-    @if (session('success'))
-        <div id="alertSukses" role="alert"
-            class="fixed inset-x-4 top-24 z-[1000] mx-auto flex max-w-md items-start gap-3 border-4 border-ink bg-volt p-4 text-ink shadow-2xl">
-            <div class="min-w-0 flex-1">
-                <p class="font-display uppercase">Berhasil</p>
-                <p class="mt-1 leading-6">{{ session('success') }}</p>
-            </div>
-            <button type="button" aria-label="Tutup" onclick="this.parentElement.remove()"
-                class="flex h-11 w-11 shrink-0 items-center justify-center text-3xl leading-none">&times;</button>
-        </div>
-
-        <script>
-            // Hilang sendiri setelah 5 detik
-            setTimeout(() => document.getElementById('alertSukses')?.remove(), 5000);
-        </script>
-    @endif
     <a href="#main"
         class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-volt focus:px-4 focus:py-3 focus:font-bold">Lompat
         ke konten</a>
@@ -255,7 +239,7 @@
                         <div class="flex gap-6">
 
                             <a href="/registrasi" class="btn cut mt-5 !px-3 bg-volt text-sm">daftar</a>
-                            <a href="/" class="btn cut mt-5 !px-3  text-sm bg-black text-white">guidebook</a>
+                            <a href="https://drive.google.com/drive/folders/1MO1unbgFkbQih-2vso_wHJOXhonE0V6k" class="btn cut mt-5 !px-3  text-sm bg-black text-white">guidebook</a>
                         </div>
                     </article>
 
@@ -272,7 +256,7 @@
                         <div class="flex gap-6">
 
                             <a href="/registrasi" class="btn cut mt-5 !px-3 bg-volt text-sm">daftar</a>
-                            <a href="/" class="btn cut mt-5 !px-3  text-sm bg-black text-white">guidebook</a>
+                            <a href="https://drive.google.com/drive/folders/1MO1unbgFkbQih-2vso_wHJOXhonE0V6k" class="btn cut mt-5 !px-3  text-sm bg-black text-white">guidebook</a>
                         </div>
                     </article>
                 </div>

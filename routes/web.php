@@ -33,6 +33,7 @@ Route::middleware("auth")->group(function () {
 
 Route::get("/registrasi", [AuthentikasiController::class, "registrasi"]);
 Route::post("/registrasipost", [AuthentikasiController::class, "registrasipost"]);
+Route::get("/registrasi/sukses", [AuthentikasiController::class, "registrasisukses"]);
 
 
 Route::get("/", [PageController::class, "home"]);
