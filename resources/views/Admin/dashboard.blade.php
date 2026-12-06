@@ -85,7 +85,7 @@
                             <i data-lucide="clipboard-pen-line" class="w-5 h-5 text-gray-700"></i>
                         </div>
 
-                        <p class="text-sm text-gray-500 mb-3">Total Status</p>
+                        <p class="text-sm text-gray-500 mb-3">Total Status Aproved</p>
 
                         <div class="flex items-center justify-between gap-2">
 

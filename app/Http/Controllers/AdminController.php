@@ -41,15 +41,23 @@ class AdminController extends Controller
             : ($pesertaHariIni > 0 ? 100 : 0);
 
 
-        //  --- DATA STATUS ---
-        $totalStatus = Registrasi::count();
-        $statusHariIni = Registrasi::whereDate('created_at', today())->count();
-        $statusKemarin = Registrasi::whereDate('created_at', today()->subDay())->count();
+        //  --- DATA STATUS (hanya approved) ---
+        $totalStatus = Registrasi::where('status', 'approved')->count();
+
+        $statusHariIni = Registrasi::where('status', 'approved')
+            ->whereDate('created_at', today())
+            ->count();
+
+        $statusKemarin = Registrasi::where('status', 'approved')
+            ->whereDate('created_at', today()->subDay())
+            ->count();
+
         $persenStatus = $statusKemarin > 0
             ? round((($statusHariIni - $statusKemarin) / $statusKemarin) * 100, 2)
             : ($statusHariIni > 0 ? 100 : 0);
 
-        $keuangan = $totalPendaftar * 100008; // biaya registrasi per tim
+        $totalApproved = Registrasi::where('status', 'approved')->count();
+        $keuangan = $totalApproved * 100008; // biaya registrasi per tim (hanya approved)
 
 
         return view('Admin.dashboard', [
