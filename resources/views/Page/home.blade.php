@@ -127,7 +127,7 @@
                     Kompetisi robotika untuk tim yang berani merakit, memprogram, dan mengadu robotnya di lintasan.</p>
 
                 <div class="rise mt-9 flex flex-wrap justify-center gap-4" style="animation-delay:.4s">
-                    <a href="register.html" class="btn cut bg-volt text-ink">Daftar sekarang</a>
+                    <a href="/registrasi" class="btn cut bg-volt text-ink">Daftar sekarang</a>
                     <a href="#category" class="btn cut bg-ink text-white">Lihat kategori</a>
                 </div>
 
