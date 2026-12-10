@@ -62,23 +62,8 @@
             .st-form.tutup .st-isi { display: none; }
         }
 
-        /* Dialog konfirmasi (pengganti confirm bawaan browser) */
-        .cfm { margin: auto; width: calc(100% - 2rem); max-width: 420px; padding: 0; border: 0; border-radius: 16px;
-               background: #fff; box-shadow: 0 25px 50px rgba(0,0,0,.3); overflow: hidden; }
-        .cfm::backdrop { background: rgba(17,24,39,.6); }
-        .cfm[open] { animation: cfm-in .18s ease-out; }
-        @keyframes cfm-in { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
-        .cfm-ikon { width: 56px; height: 56px; border-radius: 999px; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; }
-        .cfm-ikon svg { display: none; }
-        .cfm.approved .cfm-ikon { background: #d1fae5; color: #059669; }
-        .cfm.rejected .cfm-ikon, .cfm.hapus .cfm-ikon { background: #fee2e2; color: #dc2626; }
-        .cfm.approved .i-approved, .cfm.rejected .i-rejected, .cfm.hapus .i-hapus { display: block; }
-        .cfm-btn { flex: 1 1 0; padding: 11px 14px; border-radius: 12px; font-size: 14px; font-weight: 700; border: 2px solid transparent; cursor: pointer; transition: .15s; }
-        .cfm-batal { background: #fff; color: #4b5563; border-color: #d1d5db; }
-        .cfm-batal:hover { background: #f9fafb; border-color: #9ca3af; }
-        .cfm-ok { color: #fff; }
-        .cfm.approved .cfm-ok { background: #059669; } .cfm.approved .cfm-ok:hover { background: #047857; }
-        .cfm.rejected .cfm-ok, .cfm.hapus .cfm-ok { background: #dc2626; } .cfm.rejected .cfm-ok:hover, .cfm.hapus .cfm-ok:hover { background: #b91c1c; }
+        /* Popup konfirmasi memakai SweetAlert2 */
+        .swal2-container { z-index: 99999; }
     </style>
 
     @php
@@ -231,6 +216,16 @@
                                         </svg>
                                         Kelola
                                     </button>
+
+                                    <form action="{{ url('status/' . $reg->id) }}" method="POST" class="ml-1 inline-block align-middle">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn-del" title="Hapus {{ $reg->nama_tim }}" aria-label="Hapus {{ $reg->nama_tim }}"
+                                            data-tipe="hapus" data-nama="{{ $reg->nama_tim }}"
+                                            data-konfirmasi="Data pendaftaran, bukti pembayaran, dan semua foto anggota akan dihapus permanen.">
+                                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6m4-6v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
+                                        </button>
+                                    </form>
                                 </td>
                             </tr>
                         @empty
@@ -406,65 +401,65 @@
         </dialog>
     @endforeach
 
-    {{-- ===== DIALOG KONFIRMASI (pengganti confirm bawaan) ===== --}}
-    <dialog id="dlg-konfirmasi" class="cfm" aria-labelledby="cfm-judul" aria-describedby="cfm-pesan">
-        <div class="px-6 pb-6 pt-7 text-center">
-            <div class="cfm-ikon" aria-hidden="true">
-                <svg class="i-approved" width="28" height="28" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                <svg class="i-rejected" width="28" height="28" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/></svg>
-                <svg class="i-hapus" width="28" height="28" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6m4-6v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
-            </div>
-            <h3 id="cfm-judul" class="text-lg font-bold text-gray-800"></h3>
-            <p id="cfm-pesan" class="mt-2 text-sm leading-relaxed text-gray-500"></p>
-            <div class="mt-6 flex gap-3">
-                <button type="button" class="cfm-btn cfm-batal" data-cfm-batal>Batal</button>
-                <button type="button" class="cfm-btn cfm-ok" data-cfm-ok></button>
-            </div>
-        </div>
-    </dialog>
-
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
     <script>
         (function () {
-            var dlgCfm = document.getElementById('dlg-konfirmasi');
-            var teks = {
-                approved: ['Setujui pendaftaran?', 'Ya, setujui'],
-                rejected: ['Tolak pendaftaran?', 'Ya, tolak'],
-                hapus:    ['Hapus tim?', 'Ya, hapus']
-            };
-            var tombolTertunda = null;
             var sudahKonfirmasi = false;
 
+            function esc(t) {
+                var d = document.createElement('div');
+                d.textContent = t || '';
+                return d.innerHTML;
+            }
+
+            // Pengaturan tiap jenis konfirmasi
+            var jenis = {
+                approved: { icon: 'question', judul: 'Setujui pendaftaran?', ya: 'Ya, setujui', warna: '#059669', proses: 'Mengirim email persetujuan...' },
+                rejected: { icon: 'warning',  judul: 'Tolak pendaftaran?',   ya: 'Ya, tolak',   warna: '#dc2626', proses: 'Mengirim email penolakan...' },
+                hapus:    { icon: 'warning',  judul: 'Yakin ingin menghapus?', ya: 'Ya, hapus', warna: '#dc2626', proses: 'Menghapus data...' }
+            };
+
             document.addEventListener('click', function (e) {
-                // Konfirmasi (approve / reject / hapus) lewat dialog kustom
+                // Konfirmasi approve / reject / hapus
                 var k = e.target.closest('[data-konfirmasi]');
                 if (k) {
                     if (sudahKonfirmasi) { sudahKonfirmasi = false; return; }
                     e.preventDefault();
-                    var tipe = k.dataset.tipe || 'hapus';
-                    var t = teks[tipe] || teks.hapus;
-                    dlgCfm.className = 'cfm ' + tipe;
-                    document.getElementById('cfm-judul').textContent = t[0];
-                    document.getElementById('cfm-pesan').textContent = k.dataset.konfirmasi;
-                    dlgCfm.querySelector('[data-cfm-ok]').textContent = t[1];
-                    tombolTertunda = k;
-                    dlgCfm.showModal();
-                    return;
-                }
 
-                // Tombol di dalam dialog konfirmasi
-                if (e.target.closest('[data-cfm-ok]')) {
-                    var tombol = tombolTertunda;
-                    dlgCfm.close();
-                    tombolTertunda = null;
-                    if (tombol && tombol.form) {
-                        sudahKonfirmasi = true;
-                        tombol.form.requestSubmit(tombol);
-                    }
-                    return;
-                }
-                if (e.target.closest('[data-cfm-batal]') || e.target === dlgCfm) {
-                    dlgCfm.close();
-                    tombolTertunda = null;
+                    var j = jenis[k.dataset.tipe || 'hapus'] || jenis.hapus;
+                    var nama = k.dataset.nama;
+                    // Swal harus dipasang di dalam <dialog> yang sedang terbuka, kalau tidak tertutup modal
+                    var induk = k.closest('dialog') || document.body;
+
+                    Swal.fire({
+                        target: induk,
+                        icon: j.icon,
+                        title: j.judul,
+                        html: (nama ? '<b>' + esc(nama) + '</b><br>' : '') + esc(k.dataset.konfirmasi) +
+                              ((k.dataset.tipe || 'hapus') !== 'hapus' ? '' : '<br><span style="color:#dc2626;font-weight:600;font-size:13px">Tindakan ini tidak dapat dibatalkan.</span>'),
+                        showCancelButton: true,
+                        confirmButtonColor: j.warna,
+                        cancelButtonColor: '#6b7280',
+                        confirmButtonText: j.ya,
+                        cancelButtonText: 'Batal',
+                        reverseButtons: true,
+                        focusCancel: (k.dataset.tipe || 'hapus') !== 'approved'
+                    }).then(function (hasil) {
+                        if (!hasil.isConfirmed) return;
+                        Swal.fire({
+                            target: induk,
+                            title: j.proses,
+                            text: 'Mohon tunggu sebentar.',
+                            allowOutsideClick: false,
+                            allowEscapeKey: false,
+                            showConfirmButton: false,
+                            didOpen: function () { Swal.showLoading(); }
+                        });
+                        if (k.form) {
+                            sudahKonfirmasi = true;
+                            k.form.requestSubmit(k);
+                        }
+                    });
                     return;
                 }
 

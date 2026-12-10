@@ -25,7 +25,7 @@ Route::middleware("auth")->group(function () {
     Route::get("/peserta", [AdminController::class, "peserta"]);
     Route::get("/status", [AdminController::class, "status"]);
     Route::patch("/status/{registrasi}", [AdminController::class, "statusUpdate"]);
-    Route::delete("/status/{registrasi}", [AdminController::class, "statusHapus"]);
+    Route::delete('/status/{registrasi}', [AdminController::class, 'statusHapus']);
 
 
     Route::get("/logout", [AuthentikasiController::class, "logout"]);

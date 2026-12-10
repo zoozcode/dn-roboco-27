@@ -402,7 +402,7 @@
 
                 <h2 class="mt-5 font-display text-3xl uppercase leading-tight sm:text-5xl">Buktikan Dirimu dan</h2>
                 <h2 class="mt-5 font-display text-3xl uppercase leading-tight sm:text-5xl">Jadilah yang Terbaik</h2>
-                <p class="mx-auto mt-6 max-w-md leading-8 text-silver">Pendaftaran: 1 Desember 2026 sampai 8 Januari
+                <p class="mx-auto mt-6 max-w-md leading-8 text-silver">Pendaftaran: 5 Desember 2026 sampai 10 Januari
                     2027.</p>
                 <a href="/registrasi" class="btn cut mt-8 bg-volt text-ink">Buka formulir pendaftaran</a>
             </div>
