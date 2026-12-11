@@ -11,7 +11,9 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Facades\Excel;
 
 class AdminController extends Controller
@@ -100,6 +102,164 @@ class AdminController extends Controller
 
         return view('Admin.pendaftar', ['registrasi' => $registrasi]);
     }
+
+    public function pendaftartambah(Request $request)
+{
+    // Error masuk ke bag "tambah" supaya modal terbuka lagi setelah gagal validasi
+    $validated = $request->validateWithBag('tambah', [
+        'nama_tim'  => 'required|string|max:255|unique:registrasis,nama_tim',
+        'kategori'  => 'required|in:Robot Sumo,Robot Soccer',
+        'email_tim' => 'required|email|max:255|unique:registrasis,email_tim',
+        'no_telpon' => ['required', 'regex:/^[0-9+\-\s]{9,20}$/'],
+        'status'    => 'nullable|in:pending,approved', // opsional; kosong = pending
+
+        // anggota 1
+        'anggota1'   => 'required|string|max:255|unique:registrasis,anggota1',
+        'identitas1' => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048',
+        'foto1'      => 'required|image|mimes:jpg,jpeg,png|max:2048',
+
+        // anggota 2
+        'anggota2'   => 'required|string|max:255|unique:registrasis,anggota2',
+        'identitas2' => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048',
+        'foto2'      => 'required|image|mimes:jpg,jpeg,png|max:2048',
+
+        // anggota 3, hanya diperiksa jika Robot Soccer
+        'anggota3'   => 'exclude_unless:kategori,Robot Soccer|required|string|max:255|unique:registrasis,anggota3',
+        'identitas3' => 'exclude_unless:kategori,Robot Soccer|required|file|mimes:jpg,jpeg,png,pdf|max:2048',
+        'foto3'      => 'exclude_unless:kategori,Robot Soccer|required|image|mimes:jpg,jpeg,png|max:2048',
+
+        'bukti_pembayaran' => 'required|image|mimes:jpg,jpeg,png|max:2048',
+    ], [
+        'nama_tim.unique'  => 'Nama tim sudah digunakan.',
+        'email_tim.unique' => 'Email tim sudah digunakan.',
+        'anggota1.unique'  => 'Nama anggota 1 sudah terdaftar di tim lain.',
+        'anggota2.unique'  => 'Nama anggota 2 sudah terdaftar di tim lain.',
+        'anggota3.unique'  => 'Nama anggota 3 sudah terdaftar di tim lain.',
+        'no_telpon.regex'  => 'No. WhatsApp hanya boleh angka, +, - dan spasi (9-20 karakter).',
+        '*.max'            => 'Ukuran atau panjang :attribute melebihi batas.',
+    ]);
+
+    $soccer = $validated['kategori'] === 'Robot Soccer';
+
+    $reg = Registrasi::create([
+        'nama_tim'  => $validated['nama_tim'],
+        'kategori'  => $validated['kategori'],
+        'email_tim' => $validated['email_tim'],
+        'no_telpon' => $validated['no_telpon'],
+        'status'    => $validated['status'] ?? 'pending',
+
+        'anggota1'   => $validated['anggota1'],
+        'identitas1' => $request->file('identitas1')->store('identitas', 'public'),
+        'foto1'      => $request->file('foto1')->store('foto', 'public'),
+
+        'anggota2'   => $validated['anggota2'],
+        'identitas2' => $request->file('identitas2')->store('identitas', 'public'),
+        'foto2'      => $request->file('foto2')->store('foto', 'public'),
+
+        'anggota3'   => $soccer ? $validated['anggota3'] : null,
+        'identitas3' => $soccer ? $request->file('identitas3')->store('identitas', 'public') : null,
+        'foto3'      => $soccer ? $request->file('foto3')->store('foto', 'public') : null,
+
+        'bukti_pembayaran' => $request->file('bukti_pembayaran')->store('bukti_pembayaran', 'public'),
+    ]);
+
+    return redirect('/pendaftar')->with('success', 'Tim ' . $reg->nama_tim . ' berhasil ditambahkan.');
+}
+
+public function pendaftarupdate(Request $request, Registrasi $registrasi)
+{
+    $soccer = $request->input('kategori') === 'Robot Soccer';
+    $uniq   = fn (string $kolom) => Rule::unique('registrasis', $kolom)->ignore($registrasi->id);
+
+    $v = $request->validateWithBag('edit', [
+        'nama_tim'  => ['required', 'string', 'max:255', $uniq('nama_tim')],
+        'kategori'  => 'required|in:Robot Sumo,Robot Soccer',
+        'email_tim' => ['required', 'email', 'max:255', $uniq('email_tim')],
+        'no_telpon' => ['required', 'regex:/^[0-9+\-\s]{9,20}$/'],
+
+        // file opsional: kosong = tetap pakai file lama
+        'anggota1'   => ['required', 'string', 'max:255', $uniq('anggota1')],
+        'identitas1' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048',
+        'foto1'      => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+
+        'anggota2'   => ['required', 'string', 'max:255', $uniq('anggota2')],
+        'identitas2' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048',
+        'foto2'      => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+
+        // anggota 3: hanya Robot Soccer; file wajib hanya jika belum pernah ada
+        'anggota3'   => ['exclude_unless:kategori,Robot Soccer', 'required', 'string', 'max:255', $uniq('anggota3')],
+        'identitas3' => ['exclude_unless:kategori,Robot Soccer', Rule::requiredIf(! $registrasi->identitas3), 'nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'],
+        'foto3'      => ['exclude_unless:kategori,Robot Soccer', Rule::requiredIf(! $registrasi->foto3), 'nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+
+        'bukti_pembayaran' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+    ], [
+        'nama_tim.unique'  => 'Nama tim sudah digunakan.',
+        'email_tim.unique' => 'Email tim sudah digunakan.',
+        'anggota1.unique'  => 'Nama anggota 1 sudah terdaftar di tim lain.',
+        'anggota2.unique'  => 'Nama anggota 2 sudah terdaftar di tim lain.',
+        'anggota3.unique'  => 'Nama anggota 3 sudah terdaftar di tim lain.',
+        'no_telpon.regex'  => 'No. WhatsApp hanya boleh angka, +, - dan spasi (9-20 karakter).',
+    ]);
+
+    $data = [
+        'nama_tim'  => $v['nama_tim'],
+        'kategori'  => $v['kategori'],
+        'email_tim' => $v['email_tim'],
+        'no_telpon' => $v['no_telpon'],
+        'anggota1'  => $v['anggota1'],
+        'anggota2'  => $v['anggota2'],
+        'anggota3'  => $soccer ? $v['anggota3'] : null,
+    ];
+
+    $hapusNanti = []; // file lama dihapus setelah database berhasil diperbarui
+
+    // Ganti file hanya jika ada unggahan baru
+    $ganti = function (string $kolom, string $folder) use ($request, $registrasi, &$data, &$hapusNanti) {
+        if ($request->hasFile($kolom)) {
+            $data[$kolom] = $request->file($kolom)->store($folder, 'public');
+            if ($registrasi->{$kolom}) $hapusNanti[] = $registrasi->{$kolom};
+        }
+    };
+    foreach ([1, 2] as $n) { $ganti("identitas$n", 'identitas'); $ganti("foto$n", 'foto'); }
+
+    if ($soccer) {
+        $ganti('identitas3', 'identitas');
+        $ganti('foto3', 'foto');
+    } else {
+        // Pindah ke Sumo: anggota 3 dihapus beserta filenya
+        $data['identitas3'] = null;
+        $data['foto3']      = null;
+        array_push($hapusNanti, ...array_filter([$registrasi->identitas3, $registrasi->foto3]));
+    }
+    $ganti('bukti_pembayaran', 'bukti_pembayaran');
+
+    $registrasi->update($data);
+    Storage::disk('public')->delete($hapusNanti);
+
+    return redirect('/pendaftar')->with('success', 'Data tim ' . $registrasi->nama_tim . ' berhasil diperbarui.');
+}
+
+public function pendaftarhapus(Registrasi $registrasi)
+{
+    // Tim yang sudah punya pertandingan tidak boleh dihapus: jadwal & klasemen ikut rusak
+    if (Schema::hasTable('pertandingans')
+        && \App\Models\Pertandingan::where('tim_a_id', $registrasi->id)->orWhere('tim_b_id', $registrasi->id)->exists()) {
+        return redirect('/pendaftar')->with('error', 'Tim ' . $registrasi->nama_tim . ' sudah punya jadwal pertandingan. Hapus jadwalnya di halaman Grup & Jadwal dulu.');
+    }
+
+    $file = array_filter([
+        $registrasi->identitas1, $registrasi->foto1,
+        $registrasi->identitas2, $registrasi->foto2,
+        $registrasi->identitas3, $registrasi->foto3,
+        $registrasi->bukti_pembayaran,
+    ]);
+    Storage::disk('public')->delete($file);
+
+    $nama = $registrasi->nama_tim;
+    $registrasi->delete(); // keanggotaan grup ikut terhapus (cascade)
+
+    return redirect('/pendaftar')->with('success', 'Tim ' . $nama . ' berhasil dihapus.');
+}
     function exportPendaftar(Request $request)
     {
         $namaFile = 'laporan-pendaftar-' . now('Asia/Jakarta')->format('Y-m-d-His') . '.xlsx';

@@ -95,7 +95,7 @@
 
                         <label class="block font-bold">Email ketua tim
                             <input name="email_tim" type="email" value="{{ old('email_tim') }}" required
-                                autocomplete="off"
+                                autocomplete="off" placeholder="nama@gmail.com"
                                 class="mt-2 h-12 w-full border-2 border-graphite bg-white px-3 font-normal">
                         </label>
 

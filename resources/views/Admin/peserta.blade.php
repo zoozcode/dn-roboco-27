@@ -34,9 +34,9 @@
                     <h2 class="font-semibold text-gray-800">
                         Semua Peserta
                     </h2>
-                    {{-- <p class="text-xs text-gray-400 mt-1">
-                        Informasi peserta dan dokumen registrasi.
-                    </p> --}}
+                    <p class="text-xs text-gray-400 mt-1">
+                        Informasi Semua Peserta
+                    </p>
                 </div>
 
                 <!-- SEARCH -->
@@ -61,7 +61,7 @@
                     @endif
 
                     <button type="submit"
-                        class="flex-1 px-5 py-2.5 text-sm text-white bg-amber-500 hover:bg-amber-600 rounded-xl transition sm:flex-none">
+                        class="flex-1 px-5 py-2.5 text-sm text-white bg-red-500 hover:bg-red-600 rounded-xl transition sm:flex-none">
                         Search
                     </button>
 

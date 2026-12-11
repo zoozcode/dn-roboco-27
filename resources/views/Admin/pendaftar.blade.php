@@ -2,29 +2,48 @@
 
 @section('content')
 
-    <div class="min-h-screen bg-gray-50 py-2 sm:p-6 lg:p-8">
+<div class="min-h-screen bg-gray-50 py-2 sm:p-6 lg:p-8">
 
-        <!-- HEADER -->
-        <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    @if (session('success'))
+        <div id="notif" role="status"
+            class="mb-4 flex items-start justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
+            <span>{{ session('success') }}</span>
+            <button type="button" onclick="document.getElementById('notif').remove()" aria-label="Tutup"
+                class="text-emerald-700/70 hover:text-emerald-900">&times;</button>
+        </div>
+    @endif
 
-            <div>
-                <h1 class="text-2xl font-bold text-gray-600">
-                    Data Registrasi Tim
-                </h1>
-                <p class="text-sm text-gray-400 mt-1">
-                    Daftar tim yang telah melakukan registrasi lomba robot.
-                </p>
-            </div>
+    @if (session('error'))
+        <div role="alert" class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+            {{ session('error') }}
+        </div>
+    @endif
 
-            {{-- <div class="bg-indigo-50 text-indigo-600 px-4 py-2 rounded-xl text-sm font-semibold w-fit">
+    <!-- HEADER -->
+    <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+
+        <div>
+            <h1 class="text-2xl font-bold text-gray-600">
+                Data Registrasi Tim
+            </h1>
+            {{-- <p class="text-sm text-gray-400 mt-1">
+                Daftar tim yang telah melakukan registrasi lomba robot.
+            </p> --}}
+        </div>
+
+        {{-- <div class="bg-indigo-50 text-indigo-600 px-4 py-2 rounded-xl text-sm font-semibold w-fit">
             Total Tim: {{ count($registrasi) }}
         </div> --}}
 
-        </div>
+    </div>
+    <button type="button" data-buka-tambah
+        class="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-amber-600 sm:px-5">
+        + tambah team
+    </button>
 
 
         <!-- TABLE CARD -->
-        <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+        <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden mt-10">
 
             <!-- TABLE HEADER -->
             <div
@@ -61,7 +80,7 @@
                     @endif
 
                     <button type="submit"
-                        class="flex-1 px-5 py-2.5 text-sm text-white bg-amber-500 hover:bg-amber-600 rounded-xl transition sm:flex-none">
+                        class="flex-1 px-5 py-2.5 text-sm text-white bg-red-500 hover:bg-red-600 rounded-xl transition sm:flex-none">
                         Search
                     </button>
 
@@ -137,6 +156,7 @@
                             <th class="border border-gray-300 px-6 py-4 font-semibold text-center">Foto 2</th>
                             <th class="border border-gray-300 px-6 py-4 font-semibold text-center">Foto 3</th>
                             <th class="border border-gray-300 px-6 py-4 font-semibold text-center">Bukti Pembayaran</th>
+                            <th class="border border-gray-300 px-6 py-4 font-semibold text-center">Aksi</th>
                         </tr>
 
                     </thead>
@@ -146,6 +166,14 @@
                     <tbody id="tableBody">
 
                         @forelse ($registrasi as $reg)
+                            @php
+                                $dataReg = $reg->only([
+                                    'id', 'nama_tim', 'kategori', 'email_tim', 'no_telpon',
+                                    'anggota1', 'anggota2', 'anggota3',
+                                    'identitas1', 'identitas2', 'identitas3',
+                                    'foto1', 'foto2', 'foto3', 'bukti_pembayaran',
+                                ]);
+                            @endphp
                             <tr class="hover:bg-gray-50 transition">
 
                                 <!-- NO -->
@@ -332,12 +360,36 @@
 
                                 </td>
 
+                                <!-- AKSI -->
+                                <td class="border border-gray-300 px-6 py-4">
+                                    <div class="flex items-center justify-center gap-2">
+                                        <button type="button" data-edit-reg data-reg="{{ json_encode($dataReg, JSON_UNESCAPED_UNICODE) }}"
+                                            title="Edit {{ $reg->nama_tim }}" aria-label="Edit {{ $reg->nama_tim }}"
+                                            class="inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-gray-300 bg-amber-500 px-2 py-2 text-xs font-semibold text-gray-700 transition hover:border-amber-500 hover:bg-amber-600 hover:text-amber-700">
+                                            <i data-lucide="square-pen" class="w-5 h-5 shrink-0 text-white"></i>
+
+                                        </button>
+
+                                        <form action="{{ url('pendaftar/' . $reg->id) }}" method="POST">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" title="Hapus {{ $reg->nama_tim }}" aria-label="Hapus {{ $reg->nama_tim }}"
+                                                data-konfirmasi-hapus data-nama="{{ $reg->nama_tim }}"
+                                                class="inline-flex items-center rounded-lg bg-red-600 p-2.5 text-white transition hover:bg-red-700">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6m4-6v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
+                                                </svg>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+
                             </tr>
 
                         @empty
 
                             <tr>
-                                <td colspan="15" class="border border-gray-300 px-6 py-12 text-center">
+                                <td colspan="16" class="border border-gray-300 px-6 py-12 text-center">
 
                                     <div class="flex flex-col items-center">
 
@@ -384,4 +436,8 @@
         </div>
 
     </div>
+
+    {{-- Modal registrasi peserta (tombol "+ tambah team") --}}
+    @include('Admin.pendaftartambah')
+    @include('Admin.pendaftaredit')
 @endsection

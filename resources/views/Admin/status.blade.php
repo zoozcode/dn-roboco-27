@@ -132,7 +132,7 @@
                     <input name="search" type="text" placeholder="Cari nama tim..." value="{{ request('search') }}"
                         class="w-full sm:w-64 px-4 py-2.5 text-sm border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-amber-100 focus:border-amber-400">
                     <button type="submit"
-                        class="flex-1 px-5 py-2.5 text-sm text-white bg-amber-500 hover:bg-amber-600 rounded-xl transition sm:flex-none">Search</button>
+                        class="flex-1 px-5 py-2.5 text-sm text-white bg-red-500 hover:bg-red-600 rounded-xl transition sm:flex-none">Search</button>
                     @if (request()->filled('search'))
                         <a href="{{ request()->fullUrlWithQuery(['search' => null, 'page' => null]) }}"
                             class="flex-1 px-4 py-2.5 text-sm text-center text-gray-600 border border-gray-200 hover:bg-gray-50 rounded-xl transition sm:flex-none">Reset</a>
