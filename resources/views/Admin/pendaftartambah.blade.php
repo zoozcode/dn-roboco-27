@@ -252,7 +252,7 @@
                 </label>
                 <label class="tmb-lbl">No. WhatsApp ketua tim
                     <input type="tel" name="no_telpon" value="{{ old('no_telpon') }}" required inputmode="tel"
-                        placeholder="08xxxxxxxxxx" minlength="9" maxlength="20" pattern="[0-9+\-\s]{9,20}"
+                        placeholder="08123456789" minlength="9" maxlength="20" pattern="[0-9+\-\s]{9,20}"
                         oninput="this.value = this.value.replace(/[^0-9+\-\s]/g, '').slice(0, 20)" class="tmb-in">
                 </label>
 

@@ -96,6 +96,16 @@
                         <i data-lucide="proportions" class="w-5 h-5 shrink-0"></i>
                         <span class="sidebar-text whitespace-nowrap"> Grup</span>
                     </a>
+                    <a href="/akun-wasit"
+                    class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm sm:text-lg font-semibold smooth hover:bg-amber-500 hover:text-white {{ request()->is('akun-wasit*') ? 'bg-amber-500 text-white' : '' }}">
+                    <i data-lucide="user-round-plus" class="w-5 h-5 shrink-0"></i>
+                    <span class="sidebar-text whitespace-nowrap"> Akun wasit</span>
+                </a>
+                <a href="/penugasan"
+                    class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm sm:text-lg font-semibold smooth hover:bg-amber-500 hover:text-white {{ request()->is('penugasan*') ? 'bg-amber-500 text-white' : '' }}">
+                    <i data-lucide="megaphone" class="w-5 h-5 shrink-0"></i>
+                    <span class="sidebar-text whitespace-nowrap"> Penugasan</span>
+                </a>
 
 
 

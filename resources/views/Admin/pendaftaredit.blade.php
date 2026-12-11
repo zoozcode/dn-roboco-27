@@ -42,8 +42,8 @@
                 <fieldset class="tmb-full" style="border:0;padding:0;margin:0;min-width:0">
                     <legend class="tmb-lbl">Kategori lomba</legend>
                     <div class="tmb-grid" style="margin-top:6px">
-                        <label class="tmb-opsi"><input type="radio" name="kategori" value="Robot Sumo" required> Robot Sumo <span class="ml-auto text-xs font-normal text-gray-400">2 anggota</span></label>
-                        <label class="tmb-opsi"><input type="radio" name="kategori" value="Robot Soccer"> Robot Soccer <span class="ml-auto text-xs font-normal text-gray-400">3 anggota</span></label>
+                        <label class="tmb-opsi"><input type="radio" name="kategori" value="Robot Sumo" required> Robot Sumo </label>
+                        <label class="tmb-opsi"><input type="radio" name="kategori" value="Robot Soccer"> Robot Soccer </label>
                     </div>
                     <span id="edPeringatanKat" class="tmb-hint" style="display:none;color:#b45309">
                         Mengubah kategori setelah grup dibuat bisa membuat tim tidak sesuai grupnya. Cek halaman Grup setelahnya.

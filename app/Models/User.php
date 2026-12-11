@@ -24,6 +24,11 @@ class User extends Authenticatable
         'password',
     ];
 
+    public function wasit()
+{
+    return $this->hasOne(Wasit::class);
+}
+
     /**
      * The attributes that should be hidden for serialization.
      *

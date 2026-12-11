@@ -217,7 +217,7 @@
                                         Kelola
                                     </button>
 
-                                    <form action="{{ url('status/' . $reg->id) }}" method="POST" class="ml-1 inline-block align-middle">
+                                    {{-- <form action="{{ url('status/' . $reg->id) }}" method="POST" class="ml-1 inline-block align-middle">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn-del" title="Hapus {{ $reg->nama_tim }}" aria-label="Hapus {{ $reg->nama_tim }}"
@@ -225,7 +225,7 @@
                                             data-konfirmasi="Data pendaftaran, bukti pembayaran, dan semua foto anggota akan dihapus permanen.">
                                             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6m4-6v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
                                         </button>
-                                    </form>
+                                    </form> --}}
                                 </td>
                             </tr>
                         @empty
