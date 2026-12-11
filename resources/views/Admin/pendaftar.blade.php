@@ -38,7 +38,7 @@
     </div>
     <button type="button" data-buka-tambah
         class="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-amber-600 sm:px-5">
-        + tambah team
+        + Tambah Tim
     </button>
 
 
