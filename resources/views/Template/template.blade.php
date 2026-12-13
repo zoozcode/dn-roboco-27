@@ -106,6 +106,11 @@
                     <i data-lucide="megaphone" class="w-5 h-5 shrink-0"></i>
                     <span class="sidebar-text whitespace-nowrap"> Penugasan</span>
                 </a>
+                <a href="/skor"
+                    class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm sm:text-lg font-semibold smooth hover:bg-amber-500 hover:text-white {{ request()->is('skor*') ? 'bg-amber-500 text-white' : '' }}">
+                    <i data-lucide="megaphone" class="w-5 h-5 shrink-0"></i>
+                    <span class="sidebar-text whitespace-nowrap"> Skor</span>
+                </a>
 
 
 
