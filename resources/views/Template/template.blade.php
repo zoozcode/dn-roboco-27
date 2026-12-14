@@ -123,9 +123,9 @@
                     <a href="/logout" id="btnLogout"
                         class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm sm:text-lg font-semibold smooth hover:bg-red-50 hover:text-red-500">
 
-                        <i data-lucide="log-out" class="w-5 h-5 shrink-0"></i>
+                        <i data-lucide="log-out" class="w-5 h-5 shrink-0 text-red-600"></i>
 
-                        <span class="sidebar-text whitespace-nowrap">
+                        <span class="sidebar-text whitespace-nowrap text-red-600">
                             Logout
                         </span>
 
