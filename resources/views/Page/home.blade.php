@@ -776,9 +776,9 @@
                             <a href="https://wa.me/6281548758028" target="_blank" rel="noopener noreferrer"
                                 class="group flex items-center gap-3 border border-white/10 bg-white/5 p-3 transition hover:border-[#ecd800]">
                                 <span
-                                    class="flex h-11 w-11 shrink-0 items-center justify-center bg-[#ffffff] font-bold text-black rounded-md"><img src="image/wa.png" alt="" width="30px"></span>
+                                    class="flex h-11 w-11 shrink-0 items-center justify-center bg-[#ffffff] font-bold text-black rounded-md"><img src="image/wa2.png" alt="" width="40px"></span>
                                 <span class="min-w-0 flex-1">
-                                    <span class="block truncate text-sm font-bold">Joelian</span>
+                                    <span class="block truncate text-sm font-bold text-amber-500">Joelian</span>
                                     <span class="block text-xs text-neutral-400">Informasi Pendaftaran</span>
                                 </span>
                                 <span class="text-[#ecd800] transition group-hover:translate-x-1">&rarr;</span>
