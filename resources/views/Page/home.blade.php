@@ -135,8 +135,7 @@
                 <div class="rise mx-auto mt-14 max-w-xl" style="animation-delay:.5s">
                     <p id="countLabel"
                         class="flex items-center justify-center gap-3 text-xs font-bold uppercase tracking-wider sm:text-sm sm:tracking-[.16em]">
-                        <span class="blink h-2.5 w-2.5 shrink-0 bg-volt ring-2 ring-ink"
-                            aria-hidden="true"></span>Menuju main event · 24 Januari 2027
+                       Menuju main event · 24 Januari 2027
                     </p>
                     <div id="countdown" role="timer" aria-labelledby="countLabel"
                         class="mt-4 grid grid-cols-4 gap-2 sm:gap-3">
