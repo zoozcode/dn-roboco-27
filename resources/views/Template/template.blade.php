@@ -10,6 +10,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 
 </head>
@@ -119,7 +120,7 @@
                 <!-- LOGOUT DI BAWAH -->
                 <div class="mt-auto pt-4 border-t border-gray-200">
 
-                    <a href="/logout"
+                    <a href="/logout" id="btnLogout"
                         class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm sm:text-lg font-semibold smooth hover:bg-red-50 hover:text-red-500">
 
                         <i data-lucide="log-out" class="w-5 h-5 shrink-0"></i>
@@ -212,6 +213,28 @@
 <script src="../js/template.js"></script>
 
 
+ <script>
+        document.getElementById('btnLogout').addEventListener('click', function (e) {
+            e.preventDefault(); // tahan dulu, jangan langsung logout
+            const url = this.href;
 
+            Swal.fire({
+                title: 'Yakin ingin logout?',
+                text: 'Sesi Anda akan diakhiri.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, logout',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#ef4444',
+                cancelButtonColor: '#6b7280',
+                reverseButtons: true,
+                heightAuto: false // mencegah layout bergeser saat alert muncul
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = url;
+                }
+            });
+        });
+    </script>
 
 </html>
