@@ -1,9 +1,9 @@
 @extends('Template.template')
 
 @section('content')
-    <div class="surface bg-white border border-gray-200 rounded-2xl p-6 hover:shadow-md smooth">
+    <div class="surface bg-amber-400 border border-gray-200 rounded-2xl p-6 hover:shadow-md smooth">
 
-        <h2 class="font-bold text-2xl  sm:text-4xl">Selamat Datang <span class="text-amber-500">{{ $pengguna->name }}</span>
+        <h2 class="font-bold text-2xl  sm:text-4xl text-white">Selamat Datang <span class="text-orange-600">{{ $pengguna->name }}!</span>
         </h2>
     </div>
 
@@ -17,17 +17,17 @@
 
                 <!-- CUSTOMERS -->
                 <a href="/pendaftar">
-                    <div class="surface bg-white border border-gray-200 rounded-2xl p-6 hover:shadow-md smooth">
+                    <div class="surface bg-rose-500 border border-gray-200 rounded-2xl p-6 hover:shadow-md smooth">
 
                         <div class="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center mb-6">
                             <i data-lucide="users" class="w-5 h-5 text-gray-700"></i>
                         </div>
 
-                        <p class="text-sm text-gray-500 mb-3">Total Pendaftar</p>
+                        <p class="text-sm text-white mb-3">Total Pendaftar</p>
 
                         <div class="flex items-center justify-between gap-2">
 
-                            <h2 class="text-2xl font-semibold tracking-tight text-main">
+                            <h2 class="text-5xl text-white font-semibold tracking-tight text-main">
                                 {{ $registrasi }}
                             </h2>
 
@@ -48,17 +48,17 @@
                 <!-- ORDERS -->
                 <a href="/peserta">
 
-                    <div class="surface bg-white border border-gray-200 rounded-2xl p-6 hover:shadow-md smooth">
+                    <div class="surface bg-teal-500 border border-gray-200 rounded-2xl p-6 hover:shadow-md smooth">
 
                         <div class="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center mb-6">
                             <i data-lucide="user-pen" class="w-5 h-5 text-gray-700"></i>
                         </div>
 
-                        <p class="text-sm text-gray-500 mb-3">Total Peserta</p>
+                        <p class="text-sm text-white mb-3">Total Peserta</p>
 
                         <div class="flex items-center justify-between gap-2">
 
-                            <h2 class="text-2xl font-semibold tracking-tight text-main">
+                            <h2 class="text-5xl text-white font-semibold tracking-tight text-main">
                                 {{ $peserta }}
                             </h2>
 
@@ -74,22 +74,22 @@
 
                         </div>
                     </div>
-                 </a>
+                </a>
 
-                 {{-- status --}}
+                {{-- status --}}
                 <a href="/status">
 
-                    <div class="surface bg-white border border-gray-200 rounded-2xl p-6 hover:shadow-md smooth">
+                    <div class="surface bg-green-500 border border-gray-200 rounded-2xl p-6 hover:shadow-md smooth">
 
                         <div class="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center mb-6">
                             <i data-lucide="clipboard-pen-line" class="w-5 h-5 text-gray-700"></i>
                         </div>
 
-                        <p class="text-sm text-gray-500 mb-3">Total Status Aproved</p>
+                        <p class="text-sm text-white mb-3">Total Status Aproved</p>
 
                         <div class="flex items-center justify-between gap-2">
 
-                            <h2 class="text-2xl font-semibold tracking-tight text-main">
+                            <h2 class="text-5xl text-white font-semibold tracking-tight text-main">
                                 {{ $status }}
                             </h2>
 
@@ -105,72 +105,80 @@
 
                         </div>
                     </div>
-                 </a>
+                </a>
 
-                 {{-- keuangan --}}
+                {{-- keuangan --}}
 
 
 
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div class="surface bg-white border border-gray-200 rounded-2xl p-5 sm:p-7">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-800">Trafik Keuangan</h3>
+                            <p class="text-sm text-gray-400">30 hari terakhir, per 5 hari</p>
+                        </div>
+                        <div class="flex gap-4 text-sm text-gray-500">
+                            <span class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-orange-400"></span> 30 hari ini
+                            </span>
+                            <span class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-cyan-400"></span> 30 hari sebelumnya
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="relative h-[280px] sm:h-[340px]">
+                        <canvas id="keuanganChart"></canvas>
+                    </div>
                 </div>
 
 
-<div class="surface relative overflow-hidden bg-white border border-gray-200 rounded-2xl p-7 hover:shadow-lg transition-all duration-300">
+                <div
+                    class="[container-type:inline-size] relative isolate overflow-hidden grid grid-rows-[auto_1fr_auto] gap-5 min-h-[300px] xl:min-h-[340px] rounded-3xl bg-amber-600 bg-gradient-to-br from-amber-500 via-amber-600 to-orange-700 p-5 sm:p-7 xl:p-9 text-white shadow-xl shadow-amber-600/30 hover:-translate-y-1 transition-all duration-300">
 
-    <!-- Background Decoration -->
-    <div class="absolute -right-10 -top-10 w-40 h-40 bg-orange-100 rounded-full opacity-50"></div>
+                    <!-- Dekorasi -->
+                    <div class="absolute -z-10 -right-16 -top-16 w-64 h-64 rounded-full bg-white/10"></div>
+                    <div class="absolute -z-10 -right-4 top-24 w-44 h-44 rounded-full border-[24px] border-white/10"></div>
 
-    <div class="relative z-10">
+                    <!-- Atas -->
+                    <div class="grid grid-cols-[auto_1fr_auto] items-center gap-3">
+                        <img src="../image/logo_dn-roboco.png" alt="DN ROBOCO"
+                            class="w-[clamp(2.75rem,15cqw,5rem)] aspect-square rounded-full object-contain bg-white p-1.5 shadow-lg">
+                        <div class="min-w-0">
+                            <h3 class="text-[clamp(1rem,6cqw,1.875rem)] leading-tight font-extrabold tracking-tight">DN
+                                ROBOCO 2027</h3>
+                            <p class="text-[clamp(0.75rem,3.5cqw,1rem)] text-white/75">Ringkasan Pendapatan</p>
+                        </div>
+                        <i data-lucide="wallet" class="w-[clamp(1.5rem,8cqw,2.5rem)] h-auto text-white/80"></i>
+                    </div>
 
-        <!-- Header -->
-        <div class="flex items-center justify-between mb-8">
+                    <!-- Nominal -->
+                    <div class="grid content-center">
+                        <p class="text-[clamp(0.875rem,4.5cqw,1.25rem)] text-white/80 mb-1">Total Dana Terkumpul</p>
+                        <h2
+                            class="text-[clamp(1.75rem,11cqw,3.75rem)] leading-tight font-black tracking-tight drop-shadow-md">
+                            Rp {{ number_format($keuangan, 0, ',', '.') }}
+                        </h2>
+                    </div>
 
-            <div>
-                <p class="text-base font-medium text-gray-500 mb-1">
-                    Total Keuangan
-                </p>
-
-                <h3 class="text-lg font-semibold text-gray-800">
-                    Ringkasan Pendapatan
-                </h3>
-            </div>
-
-            <!-- Icon -->
-            <div class="w-14 h-14 bg-orange-100 rounded-2xl flex items-center justify-center">
-                <i data-lucide="wallet" class="w-7 h-7 text-orange-500"></i>
-            </div>
-
-        </div>
-
-        <!-- Amount -->
-        <div class="flex flex-wrap items-end justify-between gap-4">
-
-            <div>
-                <p class="text-sm text-gray-400 font-medium mb-2">
-                    Total Dana Terkumpul
-                </p>
-
-                <h2 class="text-4xl md:text-5xl font-bold tracking-tight text-gray-900">
-                    Rp {{ number_format($keuangan, 0, ',', '.') }}
-                </h2>
-            </div>
-
-            <div class="flex items-center gap-2 bg-green-50 text-green-600 px-4 py-2 rounded-xl">
-                <i data-lucide="trending-up" class="w-4 h-4"></i>
-                <span class="text-sm font-semibold">Keuangan</span>
-            </div>
-
-        </div>
-
-        <!-- Bottom Accent -->
-        <div class="mt-7 h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
-            <div class="h-full w-full bg-orange-400 rounded-full"></div>
-        </div>
-
-    </div>
-</div>
-
-            <!-- MONTHLY SALES -->
-            {{-- <div id="analytics" class="surface bg-white border border-gray-200 rounded-2xl p-5 sm:p-6">
+                    <!-- Bawah -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="rounded-2xl bg-white/15 px-3 sm:px-5 py-3">
+                            <p class="text-[clamp(0.7rem,3.2cqw,0.875rem)] text-white/75">Tim Approved</p>
+                            <p class="text-[clamp(0.875rem,6cqw,1.875rem)] font-bold whitespace-nowrap">{{ $status }}
+                            </p>
+                        </div>
+                        <div class="rounded-2xl bg-white/15 px-3 sm:px-5 py-3">
+                            <p class="text-[clamp(0.7rem,3.2cqw,0.875rem)] text-white/75">Biaya per Tim</p>
+                            <p class="text-[clamp(0.875rem,6cqw,1.875rem)] font-bold whitespace-nowrap">Rp 100.008</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- MONTHLY SALES -->
+                {{-- <div id="analytics" class="surface bg-white border border-gray-200 rounded-2xl p-5 sm:p-6">
 
                 <div class="flex items-center justify-between mb-7">
 
@@ -190,7 +198,7 @@
                 </div>
 
             </div> --}}
-
+            </div>
         </div>
 
         <!-- RIGHT -->
@@ -203,7 +211,7 @@
 
                     <div>
                         <h2 class="text-lg font-semibold text-main">Monthly Target</h2>
-                        <p class="text-sm text-gray-500 mt-1">
+                        <p class="text-sm text-white mt-1">
                             Target you've set for each month
                         </p>
                     </div>
@@ -243,7 +251,7 @@
 
                     </div>
 
-                    <p class="text-sm text-gray-500 text-center mt-8 leading-6 max-w-sm">
+                    <p class="text-sm text-white text-center mt-8 leading-6 max-w-sm">
                         You earn <span class="font-medium text-main">$3287</span> today,
                         it's higher than last month. Keep up your good work!
                     </p>
@@ -254,21 +262,21 @@
                 <div class="grid grid-cols-3 border-t border-gray-100 pt-5 mt-5">
 
                     <div class="text-center border-r border-gray-100 px-2">
-                        <p class="text-sm text-gray-500 mb-2">Target</p>
+                        <p class="text-sm text-white mb-2">Target</p>
                         <p class="font-semibold text-lg text-main">$20K
                             <span class="text-red-500 text-xs">↓</span>
                         </p>
                     </div>
 
                     <div class="text-center border-r border-gray-100 px-2">
-                        <p class="text-sm text-gray-500 mb-2">Revenue</p>
+                        <p class="text-sm text-white mb-2">Revenue</p>
                         <p class="font-semibold text-lg text-main">$70K
                             <span class="text-green-500 text-xs">↑</span>
                         </p>
                     </div>
 
                     <div class="text-center px-2">
-                        <p class="text-sm text-gray-500 mb-2">Today</p>
+                        <p class="text-sm text-white mb-2">Today</p>
                         <p class="font-semibold text-lg text-main">$30K
                             <span class="text-green-500 text-xs">↑</span>
                         </p>
@@ -340,4 +348,167 @@
         </div>
 
     </section> --}}
+
+    <script>
+        (() => {
+            const labels = @json($trafikLabels);
+            const sekarang = @json($trafikSekarang);
+            const sebelumnya = @json($trafikSebelumnya);
+
+            const rupiah = new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                notation: 'compact',
+                maximumFractionDigits: 1
+            });
+
+            // gradasi vertikal
+            const gradasi = (atas, bawah) => ({
+                chart
+            }) => {
+                const {
+                    ctx,
+                    chartArea
+                } = chart;
+                if (!chartArea) return atas;
+                const g = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+                g.addColorStop(0, atas);
+                g.addColorStop(1, bawah);
+                return g;
+            };
+
+            // garis putus-putus, titik, dan label nominal
+            const hiasan = {
+                id: 'hiasan',
+                afterDatasetsDraw(chart) {
+                    const {
+                        ctx,
+                        chartArea
+                    } = chart;
+
+                    chart.getDatasetMeta(0).data.forEach((titik, i) => {
+                        ctx.save();
+
+                        ctx.beginPath();
+                        ctx.setLineDash([6, 5]);
+                        ctx.strokeStyle = 'rgba(255,255,255,.7)';
+                        ctx.moveTo(titik.x, titik.y + 6);
+                        ctx.lineTo(titik.x, chartArea.bottom);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+
+                        ctx.beginPath();
+                        ctx.arc(titik.x, titik.y, 5, 0, Math.PI * 2);
+                        ctx.fillStyle = '#4b5575';
+                        ctx.strokeStyle = '#fff';
+                        ctx.lineWidth = 3;
+                        ctx.fill();
+                        ctx.stroke();
+
+                        const teks = rupiah.format(sekarang[i]);
+                        ctx.font = '600 11px sans-serif';
+                        const w = ctx.measureText(teks).width + 16;
+                        const x = Math.min(Math.max(titik.x - w / 2, 0), chart.width - w);
+                        const y = titik.y - 34;
+
+                        ctx.fillStyle = '#4b5575';
+                        ctx.beginPath();
+                        ctx.roundRect(x, y, w, 22, 11);
+                        ctx.fill();
+
+                        ctx.beginPath();
+                        ctx.moveTo(titik.x - 5, y + 21);
+                        ctx.lineTo(titik.x + 5, y + 21);
+                        ctx.lineTo(titik.x, y + 27);
+                        ctx.fill();
+
+                        ctx.fillStyle = '#fff';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(teks, x + w / 2, y + 11);
+
+                        ctx.restore();
+                    });
+                }
+            };
+
+            new Chart(document.getElementById('keuanganChart'), {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [{
+                            label: '30 hari ini',
+                            data: sekarang,
+                            order: 1, // digambar paling depan
+                            backgroundColor: gradasi('rgba(251,180,40,.95)', 'rgba(195,30,190,.9)')
+                        },
+                        {
+                            label: '30 hari sebelumnya',
+                            data: sebelumnya,
+                            order: 2,
+                            backgroundColor: gradasi('rgba(0,220,255,.95)', 'rgba(40,100,190,.9)')
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: {
+                        padding: {
+                            top: 30,
+                            right: 8
+                        }
+                    },
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    elements: {
+                        line: {
+                            fill: true,
+                            cubicInterpolationMode: 'monotone',
+                            borderColor: 'rgba(255,255,255,.85)',
+                            borderWidth: 3
+                        },
+                        point: {
+                            radius: 0,
+                            hoverRadius: 6
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: c => `${c.dataset.label}: Rp ${c.raw.toLocaleString('id-ID')}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            border: {
+                                display: false
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grace: '10%',
+                            border: {
+                                display: false
+                            },
+                            ticks: {
+                                maxTicksLimit: 4,
+                                callback: v => rupiah.format(v)
+                            }
+                        }
+                    }
+                },
+                plugins: [hiasan]
+            });
+        })();
+    </script>
 @endsection

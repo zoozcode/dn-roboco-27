@@ -18,9 +18,73 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class AdminController extends Controller
 {
+    // function dashboard()
+    // {
+    //     $pengguna = auth()->user();
+    //     // --- DATA PENDAFTAR ---
+    //     $totalPendaftar = Registrasi::count();
+    //     $pendaftarHariIni = Registrasi::whereDate('created_at', today())->count();
+    //     $pendaftarKemarin = Registrasi::whereDate('created_at', today()->subDay())->count();
+    //     $persenPendaftar = $pendaftarKemarin > 0
+    //         ? round((($pendaftarHariIni - $pendaftarKemarin) / $pendaftarKemarin) * 100, 2)
+    //         : ($pendaftarHariIni > 0 ? 100 : 0);
+
+
+    //     // --- DATA PESERTA (jumlah orang, bukan jumlah tim) ---
+    //     $hitungPeserta = fn($query) => (int) $query->selectRaw(
+    //         "COALESCE(SUM((COALESCE(anggota1,'') <> '') + (COALESCE(anggota2,'') <> '') + (COALESCE(anggota3,'') <> '')), 0) as total"
+    //     )->value('total');
+
+    //     $totalPeserta = $hitungPeserta(Registrasi::query());
+    //     $pesertaHariIni = $hitungPeserta(Registrasi::whereDate('created_at', today()));
+    //     $pesertaKemarin = $hitungPeserta(Registrasi::whereDate('created_at', today()->subDay()));
+    //     $persenPeserta = $pesertaKemarin > 0
+    //         ? round((($pesertaHariIni - $pesertaKemarin) / $pesertaKemarin) * 100, 2)
+    //         : ($pesertaHariIni > 0 ? 100 : 0);
+
+
+    //     //  --- DATA STATUS (hanya approved) ---
+    //     $totalStatus = Registrasi::where('status', 'approved')->count();
+
+    //     $statusHariIni = Registrasi::where('status', 'approved')
+    //         ->whereDate('created_at', today())
+    //         ->count();
+
+    //     $statusKemarin = Registrasi::where('status', 'approved')
+    //         ->whereDate('created_at', today()->subDay())
+    //         ->count();
+
+    //     $persenStatus = $statusKemarin > 0
+    //         ? round((($statusHariIni - $statusKemarin) / $statusKemarin) * 100, 2)
+    //         : ($statusHariIni > 0 ? 100 : 0);
+
+    //     $totalApproved = Registrasi::where('status', 'approved')->count();
+    //     $keuangan = $totalApproved * 100008; // biaya registrasi per tim (hanya approved)
+
+
+    //     return view('Admin.dashboard', [
+    //         'pengguna' => $pengguna,
+    //         'registrasi' => $totalPendaftar,
+    //         'pendaftarHariIni' => $pendaftarHariIni,
+    //         'persenPendaftar' => $persenPendaftar,
+
+    //         'peserta' => $totalPeserta,
+    //         'pesertaHariIni' => $pesertaHariIni,
+    //         'persenPeserta' => $persenPeserta,
+
+    //         'status' => $totalStatus,
+    //         'statusHariIni' => $statusHariIni,
+    //         'persenStatus' => $persenStatus,
+
+    //         'keuangan' => $keuangan
+    //     ]);
+    // }
+
     function dashboard()
     {
         $pengguna = auth()->user();
+        $biayaRegistrasi = 100008; // biaya registrasi per tim
+
         // --- DATA PENDAFTAR ---
         $totalPendaftar = Registrasi::count();
         $pendaftarHariIni = Registrasi::whereDate('created_at', today())->count();
@@ -58,8 +122,25 @@ class AdminController extends Controller
             ? round((($statusHariIni - $statusKemarin) / $statusKemarin) * 100, 2)
             : ($statusHariIni > 0 ? 100 : 0);
 
-        $totalApproved = Registrasi::where('status', 'approved')->count();
-        $keuangan = $totalApproved * 100008; // biaya registrasi per tim (hanya approved)
+        $keuangan = $totalStatus * $biayaRegistrasi;
+
+
+        // --- TRAFIK KEUANGAN (30 hari terakhir, per 5 hari) ---
+        $mulai = today()->subDays(29);
+
+        $hitungTrafik = fn($dari) => collect(range(0, 5))->map(function ($i) use ($dari, $biayaRegistrasi) {
+            $awal = $dari->copy()->addDays($i * 5);
+            $akhir = $awal->copy()->addDays(4)->endOfDay();
+
+            return Registrasi::where('status', 'approved')
+                ->whereBetween('created_at', [$awal, $akhir])
+                ->count() * $biayaRegistrasi;
+        });
+
+        $trafikSekarang = $hitungTrafik($mulai);
+        $trafikSebelumnya = $hitungTrafik($mulai->copy()->subDays(30));
+        $trafikLabels = collect(range(0, 5))
+            ->map(fn($i) => $mulai->copy()->addDays($i * 5)->format('d M'));
 
 
         return view('Admin.dashboard', [
@@ -76,7 +157,11 @@ class AdminController extends Controller
             'statusHariIni' => $statusHariIni,
             'persenStatus' => $persenStatus,
 
-            'keuangan' => $keuangan
+            'keuangan' => $keuangan,
+
+            'trafikLabels' => $trafikLabels,
+            'trafikSekarang' => $trafikSekarang,
+            'trafikSebelumnya' => $trafikSebelumnya,
         ]);
     }
 
