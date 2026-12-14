@@ -210,12 +210,12 @@
 
                                 </td>
 
-                                 <!-- email -->
+                                <!-- EMAIL -->
                                 <td class="border border-gray-300 px-6 py-4 text-gray-600 whitespace-nowrap">
                                     {{ $reg->email_tim }}
                                 </td>
 
-                                 <!-- no wa -->
+                                <!-- NO WA -->
                                 <td class="border border-gray-300 px-6 py-4 text-gray-600 whitespace-nowrap">
                                     {{ $reg->no_telpon }}
                                 </td>
@@ -234,113 +234,56 @@
 
                                 <!-- ANGGOTA 3 -->
                                 <td class="border border-gray-300 px-6 py-4 text-gray-600 whitespace-nowrap">
-                                    @if( $reg->anggota3 )
+                                    @if ($reg->anggota3)
                                         {{ $reg->anggota3 }}
                                     @else
-                                    <span class="text-xs text-gray-400">Tidak ada</span>
-                                    @endif
-                                </td>
-
-
-                                <!-- IDENTITAS 1 -->
-                                <td class="border border-gray-300 px-6 py-4 text-center">
-
-                                    @if ($reg->identitas1)
-                                        <a href="{{ asset('storage/' . $reg->identitas1) }}" target="_blank">
-
-                                            <img src="{{ asset('storage/' . $reg->identitas1) }}" alt="Foto anggota 1"
-                                                class="w-12 h-12 rounded-xl object-cover border border-gray-200 mx-auto hover:scale-110 transition cursor-pointer">
-
-                                        </a>
-                                    @else
                                         <span class="text-xs text-gray-400">Tidak ada</span>
                                     @endif
-
-                                </td>
-                                <!-- IDENTITAS 2 -->
-                                <td class="border border-gray-300 px-6 py-4 text-center">
-
-                                    @if ($reg->identitas2)
-                                        <a href="{{ asset('storage/' . $reg->identitas2) }}" target="_blank">
-
-                                            <img src="{{ asset('storage/' . $reg->identitas2) }}" alt="Foto anggota 2"
-                                                class="w-12 h-12 rounded-xl object-cover border border-gray-200 mx-auto hover:scale-110 transition cursor-pointer">
-
-                                        </a>
-                                    @else
-                                        <span class="text-xs text-gray-400">Tidak ada</span>
-                                    @endif
-
-                                </td>
-                                <!-- IDENTITAS 3 -->
-                                <td class="border border-gray-300 px-6 py-4 text-center">
-
-                                    @if ($reg->identitas3)
-                                        <a href="{{ asset('storage/' . $reg->identitas3) }}" target="_blank">
-
-                                            <img src="{{ asset('storage/' . $reg->identitas3) }}" alt="Foto anggota 3"
-                                                class="w-12 h-12 rounded-xl object-cover border border-gray-200 mx-auto hover:scale-110 transition cursor-pointer">
-
-                                        </a>
-                                    @else
-                                        <span class="text-xs text-gray-400">Tidak ada</span>
-                                    @endif
-
-                                </td>
-                                <!-- FOTO 1 -->
-                                <td class="border border-gray-300 px-6 py-4 text-center">
-
-                                    @if ($reg->foto1)
-                                        <a href="{{ asset('storage/' . $reg->foto1) }}" target="_blank">
-
-                                            <img src="{{ asset('storage/' . $reg->foto1) }}" alt="Foto anggota 1"
-                                                class="w-12 h-12 rounded-xl object-cover border border-gray-200 mx-auto hover:scale-110 transition cursor-pointer">
-
-                                        </a>
-                                    @else
-                                        <span class="text-xs text-gray-400">Tidak ada</span>
-                                    @endif
-
                                 </td>
 
 
-                                <!-- FOTO 2 -->
-                                <td class="border border-gray-300 px-6 py-4 text-center">
+                                <!-- IDENTITAS 1-3 & FOTO 1-3 (gambar = thumbnail, PDF = link View) -->
+                                @foreach ([
+                                    'identitas1' => 'Identitas anggota 1',
+                                    'identitas2' => 'Identitas anggota 2',
+                                    'identitas3' => 'Identitas anggota 3',
+                                    'foto1' => 'Foto anggota 1',
+                                    'foto2' => 'Foto anggota 2',
+                                    'foto3' => 'Foto anggota 3',
+                                ] as $field => $alt)
+                                    <td class="border border-gray-300 px-6 py-4 text-center">
 
-                                    @if ($reg->foto2)
-                                        <a href="{{ asset('storage/' . $reg->foto2) }}" target="_blank">
+                                        @if ($reg->$field)
+                                            @php
+                                                $url = asset('storage/' . $reg->$field);
+                                                $isPdf = strtolower(pathinfo($reg->$field, PATHINFO_EXTENSION)) === 'pdf';
+                                            @endphp
 
-                                            <img src="{{ asset('storage/' . $reg->foto2) }}" alt="Foto anggota 2"
-                                                class="w-12 h-12 rounded-xl object-cover border border-gray-200 mx-auto hover:scale-110 transition cursor-pointer">
+                                            <a href="{{ $url }}" target="_blank" rel="noopener">
+                                                @if ($isPdf)
+                                                    <span
+                                                        class="inline-flex items-center gap-1 whitespace-nowrap rounded-lg bg-indigo-50 px-3 py-2 text-xs font-medium text-indigo-600 hover:bg-indigo-100 transition">
+                                                        <i data-lucide="file-text" class="w-4 h-4"></i>
+                                                        View
+                                                    </span>
+                                                @else
+                                                    <img src="{{ $url }}" alt="{{ $alt }}"
+                                                        class="w-12 h-12 rounded-xl object-cover border border-gray-200 mx-auto hover:scale-110 transition cursor-pointer">
+                                                @endif
+                                            </a>
+                                        @else
+                                            <span class="text-xs text-gray-400">Tidak ada</span>
+                                        @endif
 
-                                        </a>
-                                    @else
-                                        <span class="text-xs text-gray-400">Tidak ada</span>
-                                    @endif
-
-                                </td>
-                                <!-- FOTO 3 -->
-                                <td class="border border-gray-300 px-6 py-4 text-center">
-
-                                    @if ($reg->foto3)
-                                        <a href="{{ asset('storage/' . $reg->foto3) }}" target="_blank">
-
-                                            <img src="{{ asset('storage/' . $reg->foto3) }}" alt="Foto anggota 2"
-                                                class="w-12 h-12 rounded-xl object-cover border border-gray-200 mx-auto hover:scale-110 transition cursor-pointer">
-
-                                        </a>
-                                    @else
-                                        <span class="text-xs text-gray-400">Tidak ada</span>
-                                    @endif
-
-                                </td>
+                                    </td>
+                                @endforeach
 
 
                                 <!-- BUKTI PEMBAYARAN -->
                                 <td class="border border-gray-300 px-6 py-4 text-center">
 
                                     @if ($reg->bukti_pembayaran)
-                                        <a href="{{ asset('storage/' . $reg->bukti_pembayaran) }}" target="_blank"
+                                        <a href="{{ asset('storage/' . $reg->bukti_pembayaran) }}" target="_blank" rel="noopener"
                                             class="inline-flex items-center gap-2 text-indigo-600 hover:text-indigo-800 font-medium text-xs">
 
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor"
