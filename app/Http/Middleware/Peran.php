@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Wasit;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,12 +24,12 @@ class Peran
         $role = strtolower(trim((string) ($user->role ?? ''))) ?: 'admin';
 
         if (! in_array($role, $peran, true)) {
-            // Wasit yang salah masuk ke halaman admin diarahkan ke dashboard-nya, dan sebaliknya
             return redirect($role === 'wasit' ? '/wasit' : '/dashboard');
         }
 
-        // Wasit yang dinonaktifkan tidak boleh masuk
-        if ($role === 'wasit' && ! optional($user->wasit)->aktif) {
+        // Wasit yang dinonaktifkan tidak boleh masuk.
+        // Dicek langsung ke tabel wasits, jadi tidak bergantung pada relasi wasit() di model User.
+        if ($role === 'wasit' && ! Wasit::where('user_id', $user->id)->where('aktif', true)->exists()) {
             auth()->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

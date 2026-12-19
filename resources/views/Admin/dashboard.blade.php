@@ -1,11 +1,22 @@
 @extends('Template.template')
 
 @section('content')
-    <div class="surface bg-amber-400 border border-gray-200 rounded-2xl p-6 hover:shadow-md smooth">
+   <div
+    class="relative isolate overflow-hidden flex items-center min-h-[180px] sm:min-h-[240px] rounded-3xl bg-amber-600 bg-gradient-to-br from-amber-500 via-amber-600 to-orange-700 p-6 sm:p-10 text-white shadow-xl shadow-amber-600/30 hover:-translate-y-1 transition-all duration-300">
 
-        <h2 class="font-bold text-2xl  sm:text-4xl text-white">Selamat Datang <span class="text-orange-600">{{ $pengguna->name }}!</span>
+    <!-- Dekorasi -->
+    <div class="absolute -z-10 -right-16 -top-16 w-72 h-72 rounded-full bg-white/10"></div>
+    <div class="absolute -z-10 -right-4 top-16 w-52 h-52 rounded-full border-[28px] border-white/10"></div>
+
+    <div class="min-w-0">
+        <h2 class="font-extrabold tracking-tight text-3xl sm:text-5xl leading-tight">
+            Selamat Datang <span class="text-amber-200">{{ $pengguna->name }}!</span>
         </h2>
+        <p class="text-sm sm:text-lg text-white/80 mt-3 max-w-2xl">
+            Pusat kendali DN ROBOCO 2027. Kelola pendaftar, peserta, dan pertandingan dengan mudah.
+        </p>
     </div>
+</div>
 
     <!-- STATISTICS & TARGET -->
     <section id="overview" class="grid grid-cols-1 xl:grid-cols-12 gap-6">

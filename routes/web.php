@@ -1,41 +1,29 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-
-
-use App\Http\Controllers\AuthentikasiController;
 use App\Http\Controllers\AdminController;
-use App\Http\Controllers\PageController;
+use App\Http\Controllers\AuthentikasiController;
 use App\Http\Controllers\GrupController;
+use App\Http\Controllers\KlasemenController;
+use App\Http\Controllers\PageController;
 use App\Http\Controllers\WasitAdminController;
 use App\Http\Controllers\WasitController;
+use Illuminate\Support\Facades\Route;
 
-// Route::middleware("guest")->group(function () {
+// ===================== PUBLIK =====================
+Route::get("/", [PageController::class, "home"]);
 
 Route::get("/login", [AuthentikasiController::class, "login"])->name("login");
 Route::post("/login", [AuthentikasiController::class, "auth"]);
-// });
-
-
-Route::middleware("auth")->group(function () {
- Route::get("/logout", [AuthentikasiController::class, "logout"]);
-
-});
 
 Route::get("/registrasi", [AuthentikasiController::class, "registrasi"]);
 Route::post("/registrasipost", [AuthentikasiController::class, "registrasipost"]);
 Route::get("/registrasi/sukses", [AuthentikasiController::class, "registrasisukses"]);
 
+// ===================== SEMUA AKUN LOGIN (admin & wasit) =====================
+// GET dan POST, karena tombol Keluar di dashboard wasit memakai form POST
+Route::middleware('auth')->match(['get', 'post'], '/logout', [AuthentikasiController::class, 'logout']);
 
-Route::get("/", [PageController::class, "home"]);
-
-Route::fallback(function () {
-    return response()->view('Errors.404', [], 404);
-});
-
-
-
-
+// ===================== ADMIN =====================
 Route::middleware(['auth', 'peran:admin'])->group(function () {
 
     Route::get("/dashboard", [AdminController::class, "dashboard"]);
@@ -53,11 +41,10 @@ Route::middleware(['auth', 'peran:admin'])->group(function () {
     Route::patch("/status/{registrasi}", [AdminController::class, "statusUpdate"]);
     Route::delete('/status/{registrasi}', [AdminController::class, 'statusHapus']);
 
-
     Route::get('/pendaftar/export', [AdminController::class, 'exportPendaftar']);
     Route::get('/peserta/export', [AdminController::class, 'exportPeserta']);
 
-
+    // Grup & jadwal
     Route::get('/grup', [GrupController::class, 'index']);
     Route::post('/grup/siapkan', [GrupController::class, 'siapkan']);
     Route::post('/grup/undi', [GrupController::class, 'undi']);
@@ -67,21 +54,32 @@ Route::middleware(['auth', 'peran:admin'])->group(function () {
     Route::delete('/grup/reset', [GrupController::class, 'reset']);
     Route::delete('/grup/{grup}/tim/{registrasi}', [GrupController::class, 'hapusTim']);
 
-
     // Akun wasit
     Route::get('/akun-wasit', [WasitAdminController::class, 'index']);
     Route::post('/akun-wasit', [WasitAdminController::class, 'store']);
     Route::put('/akun-wasit/{wasit}', [WasitAdminController::class, 'update']);
     Route::delete('/akun-wasit/{wasit}', [WasitAdminController::class, 'destroy']);
 
-    // Penugasan
+    // Penugasan wasit
     Route::get('/penugasan', [WasitAdminController::class, 'penugasan']);
     Route::post('/penugasan/otomatis', [WasitAdminController::class, 'otomatis']);
     Route::delete('/penugasan/kosongkan', [WasitAdminController::class, 'kosongkan']);
     Route::patch('/penugasan/{pertandingan}', [WasitAdminController::class, 'simpan']);
+
+    Route::get('/klasemen', [KlasemenController::class, 'index']);
 });
 
-// 2) Dashboard wasit
-Route::middleware(['auth', 'peran:wasit'])->group(function () {
-    Route::get('/wasit', [WasitController::class, 'index']);
+// ===================== WASIT =====================
+Route::middleware(['auth', 'peran:wasit'])->prefix('wasit')->group(function () {
+    Route::get('/', [WasitController::class, 'index']);                                        // daftar tugas
+    Route::get('/pertandingan/{pertandingan}', [WasitController::class, 'ruang']);             // papan skor
+    Route::post('/pertandingan/{pertandingan}/mulai', [WasitController::class, 'mulai']);
+    Route::post('/pertandingan/{pertandingan}/skor', [WasitController::class, 'skor']);        // dipanggil via fetch
+    Route::post('/pertandingan/{pertandingan}/selesai', [WasitController::class, 'selesai']);
+    Route::post('/pertandingan/{pertandingan}/batal', [WasitController::class, 'batalMulai']);
+});
+
+// ===================== HALAMAN TIDAK DITEMUKAN (taruh paling bawah) =====================
+Route::fallback(function () {
+    return response()->view('Errors.404', [], 404);
 });
