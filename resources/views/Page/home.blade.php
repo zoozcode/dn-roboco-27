@@ -458,28 +458,32 @@
                     <!-- Daftar asli -->
                     <ul class="mp-list">
                         <li class="mp-card">
-                            <img src="/media-partner/hmte.png" alt="HMTE">
-                            <span>HMTE</span>
-                        </li>
-                        <li class="mp-card">
                             <img src="/media-partner/dncc.png" alt="DNCC">
                             <span>DNCC</span>
                         </li>
                         <li class="mp-card">
-                            {{-- <img src="/media-partner/dncc.png" alt="DNCC"> --}}
-                            <span>open media-partner</span>
+                            <img src="/media-partner/hmte.png" alt="HMTE">
+                            <span>HMTE</span>
                         </li>
                         <li class="mp-card">
-                            {{-- <img src="/media-partner/dncc.png" alt="DNCC"> --}}
-                            <span>open media-partner</span>
+                            <img src="/media-partner/dpmkm.png" alt="DPMKM">
+                            <span>DPM KM</span>
                         </li>
                         <li class="mp-card">
-                            {{-- <img src="/media-partner/dncc.png" alt="DNCC"> --}}
-                            <span>open media-partner</span>
+                            <img src="/media-partner/doscom.png" alt="DOSCOM">
+                            <span>DOSCOM</span>
                         </li>
                         <li class="mp-card">
-                            {{-- <img src="/media-partner/dncc.png" alt="DNCC"> --}}
-                            <span>open media-partner</span>
+                            <img src="/media-partner/lomba.png" alt="INFO LOMBA">
+                            <span>INFO LOMBA</span>
+                        </li>
+                        <li class="mp-card">
+                            <img src="/media-partner/unisula_rb.png" alt="UNISULA_RB">
+                            <span>UNISULA ROBOTIC</span>
+                        </li>
+                        <li class="mp-card">
+                            <img src="/media-partner/roscu.png" alt="ROSCU">
+                            <span>ROSCU</span>
                         </li>
                         {{-- <li class="mp-card">
                             <img src="/media-partner/doscom.png" alt="Doscom">
@@ -514,28 +518,32 @@
                     <!-- Salinan, agar sambungannya tidak putus -->
                     <ul class="mp-list" aria-hidden="true">
                          <li class="mp-card">
-                            <img src="/media-partner/hmte.png" alt="HMTE">
-                            <span>HMTE</span>
-                        </li>
-                        <li class="mp-card">
                             <img src="/media-partner/dncc.png" alt="DNCC">
                             <span>DNCC</span>
                         </li>
                         <li class="mp-card">
-                            {{-- <img src="/media-partner/dncc.png" alt=""> --}}
-                            <span>open media-partner</span>
+                            <img src="/media-partner/hmte.png" alt="HMTE">
+                            <span>HMTE</span>
                         </li>
                         <li class="mp-card">
-                            {{-- <img src="/media-partner/dncc.png" alt=""> --}}
-                            <span>open media-partner</span>
+                            <img src="/media-partner/dpmkm.png" alt="DPMKM">
+                            <span>DPM KM</span>
                         </li>
                         <li class="mp-card">
-                            {{-- <img src="/media-partner/dncc.png" alt=""> --}}
-                            <span>open media-partner</span>
+                            <img src="/media-partner/doscom.png" alt="DOSCOM">
+                            <span>DOSCOM</span>
                         </li>
                         <li class="mp-card">
-                            {{-- <img src="/media-partner/dncc.png" alt=""> --}}
-                            <span>open media-partner</span>
+                            <img src="/media-partner/lomba.png" alt="INFO LOMBA">
+                            <span>INFO LOMBA</span>
+                        </li>
+                        <li class="mp-card">
+                            <img src="/media-partner/unisula_rb.png" alt="UNISULA_RB">
+                            <span>UNISULA ROBOTIC</span>
+                        </li>
+                        <li class="mp-card">
+                            <img src="/media-partner/roscu.png" alt="ROSCU">
+                            <span>ROSCU</span>
                         </li>
                         {{-- <li class="mp-card">
                             <img src="/media-partner/doscom.png" alt="">
