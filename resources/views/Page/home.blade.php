@@ -485,6 +485,11 @@
                             <img src="/media-partner/roscu.png" alt="ROSCU">
                             <span>ROSCU</span>
                         </li>
+                        <li class="mp-card">
+                            <img src="/media-partner/roscu.png" alt="ROSCU">
+                            <span>ROSCU</span>
+                        </li>
+                        
                         {{-- <li class="mp-card">
                             <img src="/media-partner/doscom.png" alt="Doscom">
                             <span>Doscom</span>
