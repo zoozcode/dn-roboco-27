@@ -5,12 +5,15 @@ use App\Http\Controllers\AuthentikasiController;
 use App\Http\Controllers\GrupController;
 use App\Http\Controllers\KlasemenController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\SkorPublikController;
 use App\Http\Controllers\WasitAdminController;
 use App\Http\Controllers\WasitController;
 use Illuminate\Support\Facades\Route;
 
 // ===================== PUBLIK =====================
 Route::get("/", [PageController::class, "home"]);
+Route::get('/skor', [SkorPublikController::class, 'index']);
+Route::get('/skor/data', [SkorPublikController::class, 'json']);
 
 Route::get("/login", [AuthentikasiController::class, "login"])->name("login");
 Route::post("/login", [AuthentikasiController::class, "auth"]);
@@ -67,6 +70,9 @@ Route::middleware(['auth', 'peran:admin'])->group(function () {
     Route::patch('/penugasan/{pertandingan}', [WasitAdminController::class, 'simpan']);
 
     Route::get('/klasemen', [KlasemenController::class, 'index']);
+
+    Route::post('/grup/reset-skor', [GrupController::class, 'resetSkor']);
+Route::delete('/grup/reset-paksa', [GrupController::class, 'resetPaksa']);
 });
 
 // ===================== WASIT =====================

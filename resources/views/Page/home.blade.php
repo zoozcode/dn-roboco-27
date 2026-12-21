@@ -47,7 +47,7 @@
                 <a href="#category" data-nav class="navlink">Category</a>
                 <a href="#sponsor" data-nav class="navlink">Sponsor</a>
                 <a href="#faq" data-nav class="navlink">FAQ</a>
-                {{-- <a href="#" data-nav class="navlink">Papan Liga</a> --}}
+                <a href="/skor" data-nav class="navlink">Papan Liga</a>
             </nav>
 
             <!-- Tombol di kanan (desktop) -->
@@ -93,10 +93,10 @@
                 <li><a href="#faq" data-nav
                         class="flex min-h-[48px] items-center border-l-4 border-line px-4 transition aria-[current=true]:border-volt aria-[current=true]:bg-mist">FAQ</a>
                 </li>
-                {{-- <li><a href="#" data-nav
+                <li><a href="/skor" data-nav
                         class="flex min-h-[48px] items-center border-l-4 border-line px-4 transition aria-[current=true]:border-volt aria-[current=true]:bg-mist">Papan
                         Liga</a>
-                </li> --}}
+                </li>
                 <li class="sm:hidden"><a href="/registrasi" class="btn cut w-full bg-volt">Register</a></li>
             </ul>
         </nav>
@@ -485,11 +485,7 @@
                             <img src="/media-partner/roscu.png" alt="ROSCU">
                             <span>ROSCU</span>
                         </li>
-                        <li class="mp-card">
-                            <img src="/media-partner/roscu.png" alt="ROSCU">
-                            <span>ROSCU</span>
-                        </li>
-                        
+
                         {{-- <li class="mp-card">
                             <img src="/media-partner/doscom.png" alt="Doscom">
                             <span>Doscom</span>

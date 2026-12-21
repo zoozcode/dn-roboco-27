@@ -8,6 +8,8 @@ use App\Models\Registrasi;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Events\SkorBerubah;
+use Illuminate\Support\Facades\Schema;
 
 class GrupController extends Controller
 {
@@ -287,5 +289,67 @@ class GrupController extends Controller
         }
 
         return $hasil;
+    }
+
+    public function resetSkor(Request $request)
+    {
+        $kategori = $this->kategori($request);
+
+        DB::transaction(function () use ($kategori) {
+            $ids = Pertandingan::where('kategori', $kategori)->pluck('id');
+
+            if (Schema::hasTable('pertandingan_logs')) {
+                DB::table('pertandingan_logs')->whereIn('pertandingan_id', $ids)->delete();
+            }
+
+            Pertandingan::whereIn('id', $ids)->update([
+                'status' => 'scheduled', 'skor_a' => null, 'skor_b' => null,
+                'pemenang_id' => null, 'mulai_at' => null, 'selesai_at' => null,
+            ]);
+        });
+
+        $this->siarkan($kategori);
+
+        return $this->kembali($kategori, 'success', 'Semua skor dan status pertandingan ' . $kategori . ' dikembalikan ke awal. Grup dan jadwal tetap.');
+    }
+
+    /**
+     * Reset TOTAL walau pertandingan sudah berjalan: hapus skor, riwayat, jadwal, dan grup kategori ini.
+     * Wajib mengetik kata RESET supaya tidak terpencet tanpa sengaja.
+     */
+    public function resetPaksa(Request $request)
+    {
+        $kategori = $this->kategori($request);
+
+        if (strtoupper(trim((string) $request->input('konfirmasi'))) !== 'RESET') {
+            return $this->kembali($kategori, 'error', 'Reset dibatalkan: kata konfirmasi tidak sesuai.');
+        }
+
+        DB::transaction(function () use ($kategori) {
+            $ids = Pertandingan::where('kategori', $kategori)->pluck('id');
+
+            if (Schema::hasTable('pertandingan_logs')) {
+                DB::table('pertandingan_logs')->whereIn('pertandingan_id', $ids)->delete();
+            }
+
+            Pertandingan::whereIn('id', $ids)->delete();
+            Grup::where('kategori', $kategori)->delete(); // grup_tim ikut terhapus (cascade)
+        });
+
+        $this->siarkan($kategori);
+
+        return $this->kembali($kategori, 'success', 'Reset total ' . $kategori . ' selesai: grup, jadwal, skor, dan riwayat dihapus.');
+    }
+
+    /** Beritahu layar skor publik (aman bila Reverb mati). */
+    private function siarkan(string $kategori): void
+    {
+        SkorPublikController::lupakanCache();
+
+        try {
+            SkorBerubah::dispatch($kategori);
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 }

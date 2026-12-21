@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Layar Skor · DN Roboco 2027</title>
+    <link rel="icon" type="image/x-icon" href="image/logo_dn-roboco.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --volt: #f0e100; --ink: #0a0a0a; --panel: #141414; --garis: #2a2a2a; --abu: #9a9a9a; --merah: #ff3b3b; --hijau: #2ee59d; }
+        * { box-sizing: border-box; margin: 0; }
+        body { min-height: 100vh; background: var(--ink); color: #f4f4f4; font-family: 'Chakra Petch', ui-sans-serif, system-ui, sans-serif;
+               background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+               background-size: 44px 44px; }
+        .wrap { max-width: 1400px; margin: 0 auto; padding: 20px 20px 60px; }
+
+        /* Kepala */
+        .kepala { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding-bottom: 18px; border-bottom: 1px solid var(--garis); }
+        .merek { display: flex; align-items: center; gap: 14px; }
+        .logo { width: 46px; height: 46px; display: grid; place-items: center; background: var(--volt); color: #000; font-weight: 700; font-size: 18px; clip-path: polygon(0 0, 100% 0, 100% 70%, 70% 100%, 0 100%); }
+        .merek h1 { font-size: 22px; letter-spacing: .12em; text-transform: uppercase; line-height: 1.1; }
+        .merek h1 span { color: var(--volt); }
+        .merek p { font-size: 12px; letter-spacing: .2em; color: var(--abu); text-transform: uppercase; margin-top: 3px; }
+        .kontrol { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+        .tab { padding: 9px 16px; border: 1px solid var(--garis); background: var(--panel); color: #ddd; font: inherit; font-size: 13px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: .15s; }
+        .tab:hover { border-color: var(--volt); color: var(--volt); }
+        .tab.aktif { background: var(--volt); border-color: var(--volt); color: #000; }
+        .koneksi { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--abu); letter-spacing: .06em; }
+        .koneksi i { width: 9px; height: 9px; border-radius: 99px; background: var(--hijau); box-shadow: 0 0 10px var(--hijau); }
+        .koneksi.putus i { background: var(--merah); box-shadow: 0 0 10px var(--merah); }
+
+        /* Judul seksi */
+        .seksi { margin-top: 34px; }
+        .seksi > h2 { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; font-size: 14px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; color: var(--volt); }
+        .seksi > h2::before { content: ''; width: 34px; height: 2px; background: var(--volt); }
+        .seksi > h2 .jml { margin-left: 4px; padding: 2px 9px; background: var(--volt); color: #000; font-size: 12px; letter-spacing: 0; }
+
+        /* Pertandingan LIVE */
+        .live-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); }
+        .papan { position: relative; background: var(--panel); border: 1px solid #3a3300; padding: 20px 20px 18px;
+                 clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%); box-shadow: inset 0 0 60px rgba(240,225,0,.05); }
+        .papan::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--volt), transparent); }
+        .papan-atas { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--abu); }
+        .badge-live { display: inline-flex; align-items: center; gap: 7px; padding: 3px 10px; background: var(--merah); color: #fff; font-weight: 700; letter-spacing: .16em; }
+        .badge-live i { width: 7px; height: 7px; border-radius: 99px; background: #fff; animation: kedip 1s infinite; }
+        @keyframes kedip { 50% { opacity: .2; } }
+        .skor-baris { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin: 22px 0 6px; }
+        .tim { text-align: center; min-width: 0; }
+        .tim .nama { min-height: 2.4em; display: flex; align-items: center; justify-content: center; font-size: clamp(15px, 2vw, 22px); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; text-transform: uppercase; letter-spacing: .03em; }
+        .angka { font-size: clamp(54px, 9vw, 104px); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: #fff; display: inline-block; }
+        .angka.naik { animation: naik .9s ease-out; }
+        @keyframes naik { 0% { transform: scale(1.5); color: var(--volt); text-shadow: 0 0 30px var(--volt); } 100% { transform: scale(1); } }
+        .pemisah { font-size: 30px; color: var(--abu); font-weight: 300; }
+        .titik { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+        .titik b { width: 30px; height: 6px; background: #333; }
+        .titik b.isi { background: var(--volt); box-shadow: 0 0 10px rgba(240,225,0,.6); }
+        .papan-bawah { margin-top: 14px; text-align: center; font-size: 12px; letter-spacing: .12em; color: var(--abu); text-transform: uppercase; }
+
+        .kosong { padding: 34px 20px; border: 1px dashed var(--garis); color: var(--abu); text-align: center; letter-spacing: .06em; }
+        .kosong strong { display: block; margin-bottom: 6px; font-size: 18px; color: #ddd; letter-spacing: .12em; text-transform: uppercase; }
+        .hitung { color: var(--volt); font-weight: 700; }
+
+        /* Daftar (berikutnya & hasil) */
+        .dua-kolom { display: grid; gap: 28px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); }
+        .daftar { background: var(--panel); border: 1px solid var(--garis); }
+        .baris { display: grid; grid-template-columns: 76px 1fr auto; align-items: center; gap: 14px; padding: 14px 16px; border-top: 1px solid var(--garis); }
+        .baris:first-child { border-top: 0; }
+        .jam { text-align: center; }
+        .jam b { display: block; font-size: 22px; color: var(--volt); line-height: 1.1; }
+        .jam span { font-size: 11px; letter-spacing: .1em; color: var(--abu); text-transform: uppercase; }
+        .lawan { min-width: 0; font-size: 16px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+        .lawan .vs { margin: 0 6px; color: var(--abu); font-weight: 400; font-size: 13px; }
+        .lawan .menang { color: var(--volt); }
+        .ket { margin-top: 3px; font-size: 12px; color: var(--abu); letter-spacing: .06em; }
+        .ket .kat { color: #ddd; }
+        .hasil-skor { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+        /* Klasemen */
+        .kat-judul { margin: 22px 0 12px; font-size: 18px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+        .kat-judul:first-child { margin-top: 0; }
+        .grup-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); }
+        .grup { background: var(--panel); border: 1px solid var(--garis); }
+        .grup header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #1b1b1b; border-bottom: 1px solid var(--garis); font-weight: 700; letter-spacing: .16em; }
+        .grup header span { font-size: 11px; font-weight: 500; letter-spacing: .08em; color: var(--abu); }
+        .grup header span.tuntas { color: var(--hijau); }
+        .grup table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .grup th { padding: 8px 6px; font-size: 11px; font-weight: 600; letter-spacing: .08em; color: var(--abu); text-transform: uppercase; text-align: center; }
+        .grup td { padding: 10px 6px; text-align: center; border-top: 1px solid #202020; font-variant-numeric: tabular-nums; }
+        .grup th:nth-child(2), .grup td:nth-child(2) { text-align: left; }
+        .grup td:nth-child(2) { font-weight: 600; }
+        .grup tr.lolos td { background: rgba(240,225,0,.07); }
+        .grup tr.lolos td:first-child { box-shadow: inset 3px 0 0 var(--volt); }
+        .grup td.poin { font-weight: 700; color: var(--volt); font-size: 16px; }
+        .grup .no { color: var(--abu); }
+        .catatan { margin-top: 14px; font-size: 12px; color: var(--abu); letter-spacing: .04em; }
+
+        .kaki { margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--garis); text-align: center; font-size: 12px; letter-spacing: .14em; color: #666; text-transform: uppercase; }
+
+        @media (max-width: 560px) {
+            .wrap { padding: 14px 12px 50px; }
+            .baris { grid-template-columns: 62px 1fr; }
+            .baris .hasil-skor, .baris .status-kecil { grid-column: 2; }
+            .grup .opsional { display: none; }
+        }
+        /* Mode TV: ?tv=1 */
+        body.tv .kontrol .tab, body.tv .kaki { display: none; }
+        body.tv .wrap { max-width: none; padding: 26px 40px 40px; }
+        body.tv .angka { font-size: clamp(80px, 11vw, 150px); }
+        body.tv .tim .nama { font-size: clamp(20px, 2.6vw, 36px); }
+        body.tv .lawan { font-size: 20px; }
+        @media (prefers-reduced-motion: reduce) { .angka.naik, .badge-live i { animation: none; } }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <header class="kepala">
+        <div class="merek">
+            <div class="logo">DN</div>
+            <div>
+                <h1>DN Roboco <span>2027</span></h1>
+                <p>Layar skor</p>
+            </div>
+        </div>
+        <div class="kontrol">
+            <button class="tab" data-kat="semua">Semua</button>
+            <button class="tab" data-kat="Robot Sumo">Sumo</button>
+            <button class="tab" data-kat="Robot Soccer">Soccer</button>
+            <button class="tab" id="btnLayar" type="button">Layar penuh</button>
+            <span class="koneksi" id="koneksi"><i></i><span id="koneksiTeks">Menghubungkan…</span></span>
+        </div>
+    </header>
+
+    <section class="seksi" id="sLive">
+        <h2>Sedang berlangsung <span class="jml" id="jmlLive" hidden></span></h2>
+        <div id="live"></div>
+    </section>
+
+    <div class="dua-kolom">
+        <section class="seksi" id="sBerikut">
+            <h2>Pertandingan berikutnya</h2>
+            <div class="daftar" id="berikut"></div>
+        </section>
+        <section class="seksi" id="sHasil">
+            <h2>Hasil terakhir</h2>
+            <div class="daftar" id="hasil"></div>
+        </section>
+    </div>
+
+    <section class="seksi" id="sKlasemen">
+        <h2>Klasemen</h2>
+        <div id="klasemen"></div>
+        <p class="catatan">Menang 3 poin, seri 1, kalah 0. Dua tim teratas tiap grup (garis kuning) lolos ke babak gugur.</p>
+    </section>
+
+    <footer class="kaki">DN Roboco 2027 &middot; skor diperbarui otomatis</footer>
+</div>
+
+@if ($reverb['aktif'])
+    <script src="https://cdn.jsdelivr.net/npm/pusher-js@8.4.0/dist/web/pusher.min.js"></script>
+@endif
+<script>
+(function () {
+    var REVERB = @json($reverb);
+    var URL_DATA = @json(url('skor/data'));
+    var SUMO_MENANG = @json($sumoMenang);
+    var kategori = @json($kategori);
+    var data = @json($awal);
+
+    var $ = function (id) { return document.getElementById(id); };
+    function el(tag, kelas, teks) {
+        var e = document.createElement(tag);
+        if (kelas) e.className = kelas;
+        if (teks !== undefined && teks !== null) e.textContent = teks;
+        return e;
+    }
+    function kosong(kepala, isi) {
+        var d = el('div', 'kosong'); d.appendChild(el('strong', null, kepala));
+        if (isi) { var s = el('span', null, isi); s.id = 'hitungMundur'; d.appendChild(s); }
+        return d;
+    }
+
+    var skorLama = {};   // id laga -> "sa-sb", untuk animasi saat skor berubah
+
+    /* ---------- LIVE ---------- */
+    function renderLive(list) {
+        var box = $('live'); box.textContent = '';
+        var jml = $('jmlLive'); jml.hidden = !list.length; jml.textContent = list.length;
+
+        if (!list.length) {
+            var next = data.berikut[0];
+            var d = kosong('Belum ada pertandingan berlangsung', next ? 'Berikutnya: ' + next.a + ' vs ' + next.b + ' pukul ' + next.jam + ' WIB' : 'Nantikan jadwal pertandingan.');
+            if (next && next.iso) { var h = el('div', 'ket'); h.id = 'hitung'; h.dataset.iso = next.iso; d.appendChild(h); }
+            box.appendChild(d); return;
+        }
+
+        var grid = el('div', 'live-grid');
+        list.forEach(function (m) {
+            var kunci = m.sa + '-' + m.sb, lama = skorLama[m.id];
+            var berubah = lama !== undefined && lama !== kunci;
+            var pecah = lama ? lama.split('-') : [m.sa, m.sb];
+            skorLama[m.id] = kunci;
+
+            var p = el('article', 'papan');
+            var atas = el('div', 'papan-atas');
+            var kiri = el('span', null, m.kategori + ' · ' + m.tahap);
+            var badge = el('span', 'badge-live'); badge.appendChild(el('i')); badge.appendChild(document.createTextNode('LIVE'));
+            atas.appendChild(kiri); atas.appendChild(badge); p.appendChild(atas);
+
+            var baris = el('div', 'skor-baris');
+            [['a', m.a, m.sa, pecah[0]], ['b', m.b, m.sb, pecah[1]]].forEach(function (t, i) {
+                var tim = el('div', 'tim');
+                tim.appendChild(el('div', 'nama', t[1]));
+                var angka = el('div', 'angka', t[2]);
+                if (berubah && String(t[2]) !== String(t[3])) angka.classList.add('naik');
+                tim.appendChild(angka);
+                if (m.sumo) {
+                    var titik = el('div', 'titik');
+                    for (var k = 1; k <= SUMO_MENANG; k++) titik.appendChild(el('b', t[2] >= k ? 'isi' : ''));
+                    tim.appendChild(titik);
+                }
+                if (i === 1) baris.appendChild(el('div', 'pemisah', ':'));
+                baris.appendChild(tim);
+            });
+            // urutan: tim A, pemisah, tim B (pemisah disisipkan sebelum tim B di atas)
+            p.appendChild(baris);
+            p.appendChild(el('div', 'papan-bawah', (m.sumo ? 'Pemenang: ' + SUMO_MENANG + ' ronde' : 'Sepak bola robot') + (m.wasit ? ' · Wasit ' + m.wasit : '')));
+            grid.appendChild(p);
+        });
+        box.appendChild(grid);
+    }
+
+    /* ---------- BERIKUTNYA & HASIL ---------- */
+    function renderBerikut(list) {
+        var box = $('berikut'); box.textContent = '';
+        if (!list.length) { box.appendChild(kosong('Tidak ada jadwal lagi')); return; }
+        list.forEach(function (m) {
+            var r = el('div', 'baris');
+            var jam = el('div', 'jam'); jam.appendChild(el('b', null, m.jam)); jam.appendChild(el('span', null, m.tgl)); r.appendChild(jam);
+            var isi = el('div', 'lawan');
+            isi.appendChild(document.createTextNode(m.a)); isi.appendChild(el('span', 'vs', 'VS')); isi.appendChild(document.createTextNode(m.b));
+            var ket = el('div', 'ket'); ket.appendChild(el('span', 'kat', m.kategori)); ket.appendChild(document.createTextNode(' · ' + m.tahap));
+            isi.appendChild(ket); r.appendChild(isi);
+            box.appendChild(r);
+        });
+    }
+    function renderHasil(list) {
+        var box = $('hasil'); box.textContent = '';
+        if (!list.length) { box.appendChild(kosong('Belum ada hasil')); return; }
+        list.forEach(function (m) {
+            var r = el('div', 'baris');
+            var jam = el('div', 'jam'); jam.appendChild(el('b', null, m.jam || '-')); jam.appendChild(el('span', null, m.tgl || '')); r.appendChild(jam);
+            var isi = el('div', 'lawan');
+            isi.appendChild(el('span', m.pemenang === 'a' ? 'menang' : '', m.a));
+            isi.appendChild(el('span', 'vs', 'VS'));
+            isi.appendChild(el('span', m.pemenang === 'b' ? 'menang' : '', m.b));
+            var ket = el('div', 'ket'); ket.appendChild(el('span', 'kat', m.kategori)); ket.appendChild(document.createTextNode(' · ' + m.tahap + (m.pemenang ? '' : ' · Seri')));
+            isi.appendChild(ket); r.appendChild(isi);
+            r.appendChild(el('div', 'hasil-skor', m.sa + ' - ' + m.sb));
+            box.appendChild(r);
+        });
+    }
+
+    /* ---------- KLASEMEN ---------- */
+    function renderKlasemen(list) {
+        var box = $('klasemen'); box.textContent = '';
+        $('sKlasemen').hidden = !list.length;
+        list.forEach(function (k) {
+            if (list.length > 1) box.appendChild(el('h3', 'kat-judul', k.kategori));
+            var grid = el('div', 'grup-grid');
+            k.grups.forEach(function (g) {
+                var kotak = el('section', 'grup');
+                var kepala = el('header', null, 'GRUP ' + g.nama);
+                kepala.appendChild(el('span', g.tuntas ? 'tuntas' : '', g.tuntas ? 'SELESAI' : g.selesai + '/' + g.total + ' LAGA'));
+                kotak.appendChild(kepala);
+
+                var tabel = el('table'), thead = el('thead'), tr = el('tr');
+                [['#', ''], ['Tim', ''], ['M', ''], ['Mn', ''], ['S', 'opsional'], ['K', ''], [k.sumo ? 'SR' : 'SG', ''], ['Poin', '']].forEach(function (h) { tr.appendChild(el('th', h[1], h[0])); });
+                thead.appendChild(tr); tabel.appendChild(thead);
+
+                var tbody = el('tbody');
+                g.baris.forEach(function (b) {
+                    var row = el('tr', b.lolos ? 'lolos' : '');
+                    row.appendChild(el('td', 'no', b.no)); row.appendChild(el('td', null, b.nama));
+                    row.appendChild(el('td', null, b.main)); row.appendChild(el('td', null, b.mn));
+                    row.appendChild(el('td', 'opsional', b.s)); row.appendChild(el('td', null, b.k));
+                    row.appendChild(el('td', null, b.sel > 0 ? '+' + b.sel : b.sel)); row.appendChild(el('td', 'poin', b.poin));
+                    tbody.appendChild(row);
+                });
+                tabel.appendChild(tbody); kotak.appendChild(tabel); grid.appendChild(kotak);
+            });
+            box.appendChild(grid);
+        });
+    }
+
+    function render() {
+        renderBerikut(data.berikut); renderLive(data.live); renderHasil(data.hasil); renderKlasemen(data.klasemen);
+        document.querySelectorAll('.tab[data-kat]').forEach(function (t) { t.classList.toggle('aktif', t.dataset.kat === kategori); });
+        hitungMundur();
+    }
+
+    /* ---------- Hitung mundur ke pertandingan berikutnya ---------- */
+    function hitungMundur() {
+        var h = $('hitung'); if (!h) return;
+        var sisa = Math.round((new Date(h.dataset.iso) - new Date()) / 1000);
+        if (isNaN(sisa)) { h.textContent = ''; return; }
+        if (sisa <= 0) { h.textContent = 'Segera dimulai'; return; }
+        var m = Math.floor(sisa / 60), j = Math.floor(m / 60), hr = Math.floor(j / 24);
+        h.textContent = 'Mulai dalam ' + (hr ? hr + ' hari ' + (j % 24) + ' jam' : j ? j + ' jam ' + (m % 60) + ' menit' : m + ' menit ' + (sisa % 60) + ' detik');
+        h.className = 'ket hitung';
+    }
+    setInterval(hitungMundur, 1000);
+
+    /* ---------- Polling ---------- */
+    var terakhir = JSON.stringify(data), gagal = 0;
+    function status(ok, teks) { $('koneksi').classList.toggle('putus', !ok); $('koneksiTeks').textContent = teks; }
+    var realtime = false;                 // true selama koneksi Reverb tersambung
+    var INTERVAL_CEPAT = 4000, INTERVAL_LAMBAT = 20000;
+    function labelOk(waktu) { return (realtime ? 'Real-time · ' : 'Terhubung · ') + waktu; }
+    status(true, labelOk(data.waktu));
+
+    function ambil() {
+        if (document.hidden) return;
+        fetch(URL_DATA + '?kategori=' + encodeURIComponent(kategori), { headers: { 'Accept': 'application/json' }, cache: 'no-store' })
+            .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+            .then(function (d) {
+                gagal = 0;
+                var s = JSON.stringify(d.live) + JSON.stringify(d.berikut) + JSON.stringify(d.hasil) + JSON.stringify(d.klasemen);
+                data = d;
+                if (s !== terakhir) { terakhir = s; render(); }
+                status(true, labelOk(d.waktu));
+            })
+            .catch(function () { gagal++; status(false, gagal > 1 ? 'Koneksi terputus, mencoba lagi…' : 'Menyambung ulang…'); });
+    }
+    // Polling tetap jalan sebagai cadangan: lambat saat real-time aktif, cepat bila tidak
+    var timer = null;
+    function jadwalkan() {
+        clearTimeout(timer);
+        timer = setTimeout(function () { ambil(); jadwalkan(); }, realtime ? INTERVAL_LAMBAT : INTERVAL_CEPAT);
+    }
+    jadwalkan();
+
+    // Real-time lewat Laravel Reverb (protokol Pusher). Bila tidak aktif / gagal, polling tetap bekerja.
+    if (REVERB.aktif && window.Pusher) {
+        try {
+            var pusher = new Pusher(REVERB.key, {
+                cluster: 'mt1',                       // tidak dipakai Reverb, tapi dibutuhkan pusher-js
+                wsHost: location.hostname,            // sama dengan alamat yang sedang dibuka penonton
+                wsPort: REVERB.port, wssPort: REVERB.port,
+                forceTLS: REVERB.scheme === 'https',
+                enabledTransports: ['ws', 'wss'],
+                disableStats: true
+            });
+            pusher.connection.bind('state_change', function (s) {
+                var tersambung = s.current === 'connected';
+                if (tersambung === realtime) return;
+                realtime = tersambung;
+                jadwalkan();
+                if (tersambung) ambil();               // kejar ketinggalan selama terputus
+                else status(false, 'Real-time terputus, memakai pembaruan berkala');
+            });
+            pusher.subscribe('skor').bind('berubah', function (e) {
+                if (kategori !== 'semua' && e && e.kategori && e.kategori !== kategori) return;
+                // jeda acak 0-0,6 detik agar ratusan penonton tidak menembak server di detik yang sama
+                setTimeout(ambil, Math.random() * 600);
+            });
+        } catch (err) { /* abaikan: polling cadangan */ }
+    }
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) ambil(); });
+
+    /* ---------- Kontrol ---------- */
+    document.querySelectorAll('.tab[data-kat]').forEach(function (t) {
+        t.addEventListener('click', function () {
+            kategori = t.dataset.kat;
+            var u = new URL(location.href);
+            if (kategori === 'semua') u.searchParams.delete('kategori'); else u.searchParams.set('kategori', kategori);
+            history.replaceState(null, '', u);
+            terakhir = ''; skorLama = {}; ambil();
+        });
+    });
+    $('btnLayar').addEventListener('click', function () {
+        if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    });
+    if (new URLSearchParams(location.search).get('tv') === '1') document.body.classList.add('tv');
+
+    render();
+})();
+</script>
+</body>
+</html>

@@ -165,6 +165,28 @@
                 </div>
             </div>
 
+            @if ($sudahMulai)
+                <div class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
+                    <p class="text-sm font-semibold text-red-700">Pertandingan sudah berjalan, jadi grup dan jadwal dikunci.</p>
+                    <p class="mt-1 text-sm text-red-600">Kalau ini masih uji coba atau ada salah input, pilih salah satu:</p>
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        <form action="{{ url('grup/reset-skor') }}" method="POST">
+                            @csrf
+                            <input type="hidden" name="kategori" value="{{ $kategori }}">
+                            <button type="submit" class="btn btn-amber"
+                                data-konfirmasi="Semua skor dan status pertandingan {{ $kategori }} kembali ke awal. Isi grup, jadwal, dan wasit tetap."
+                                data-judul="Ulangi semua skor?" data-ya="Ya, ulangi" data-warna="#f59e0b" data-icon="warning" data-bahaya="1">Ulangi semua skor (grup &amp; jadwal tetap)</button>
+                        </form>
+                        <form action="{{ url('grup/reset-paksa') }}" method="POST" id="formResetPaksa">
+                            @csrf @method('DELETE')
+                            <input type="hidden" name="kategori" value="{{ $kategori }}">
+                            <input type="hidden" name="konfirmasi" id="konfirmasiReset">
+                            <button type="button" class="btn btn-merah" id="btnResetPaksa">Reset total (hapus semuanya)</button>
+                        </form>
+                    </div>
+                </div>
+            @endif
+
             @if ($terkunci)
                 <p class="mb-4 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-500">
                     Jadwal sudah dibuat, jadi anggota grup dikunci. Hapus jadwal di bawah kalau ingin mengubah isi grup.
@@ -342,6 +364,37 @@
                     focusCancel: !!b.dataset.bahaya
                 }).then(function (r) {
                     if (r.isConfirmed && b.form) { lolos = true; b.form.requestSubmit(b); }
+                });
+            });
+
+            // Reset total: harus mengetik RESET
+            var bReset = document.getElementById('btnResetPaksa');
+            if (bReset) bReset.addEventListener('click', function () {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Reset total?',
+                    html: 'Grup, jadwal, <b>semua skor</b>, dan riwayat pertandingan {{ $kategori }} akan <b>dihapus permanen</b>.<br>Ketik <b>RESET</b> untuk melanjutkan.',
+                    input: 'text',
+                    inputPlaceholder: 'RESET',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc2626',
+                    cancelButtonColor: '#6b7280',
+                    confirmButtonText: 'Hapus semuanya',
+                    cancelButtonText: 'Batal',
+                    reverseButtons: true,
+                    focusCancel: true,
+                    preConfirm: function (v) {
+                        if ((v || '').trim().toUpperCase() !== 'RESET') {
+                            Swal.showValidationMessage('Ketik kata RESET dengan benar');
+                            return false;
+                        }
+                        return v;
+                    }
+                }).then(function (r) {
+                    if (r.isConfirmed) {
+                        document.getElementById('konfirmasiReset').value = r.value;
+                        document.getElementById('formResetPaksa').submit();
+                    }
                 });
             });
         })();

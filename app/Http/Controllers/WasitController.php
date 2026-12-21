@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\SkorBerubah;
 use App\Models\Pertandingan;
 use App\Models\PertandinganLog;
 use App\Models\Wasit;
@@ -107,6 +108,10 @@ class WasitController extends Controller
             return true;
         });
 
+        if ($hasil === true) {
+            $this->siarkan($pertandingan);
+        }
+
         return $hasil === true
             ? redirect('/wasit/pertandingan/' . $pertandingan->id)->with('success', 'Pertandingan dimulai. Selamat bertugas!')
             : back()->with('error', $hasil);
@@ -142,6 +147,8 @@ class WasitController extends Controller
         } catch (\DomainException $e) {
             return response()->json(['pesan' => $e->getMessage()], 422);
         }
+
+        $this->siarkan($m);
 
         return response()->json([
             'skor_a' => $m->skor_a,
@@ -179,6 +186,8 @@ class WasitController extends Controller
             return back()->with('error', $hasil);
         }
 
+        $this->siarkan($hasil);
+
         $ket = $hasil->pemenang_id
             ? 'Pemenang: ' . ($hasil->pemenang_id === $hasil->tim_a_id ? $hasil->timA->nama_tim : $hasil->timB->nama_tim) . '.'
             : 'Hasil seri.';
@@ -206,6 +215,10 @@ class WasitController extends Controller
 
             return true;
         });
+
+        if ($hasil === true) {
+            $this->siarkan($pertandingan);
+        }
 
         return $hasil === true
             ? redirect('/wasit')->with('success', 'Mulai pertandingan dibatalkan.')
@@ -264,6 +277,21 @@ class WasitController extends Controller
         }
 
         return true;
+    }
+
+    /**
+     * Beritahu layar skor publik. Reverb mati atau belum dipasang TIDAK boleh menggagalkan input skor,
+     * karena layar skor masih punya polling sebagai cadangan.
+     */
+    private function siarkan(Pertandingan $m): void
+    {
+        SkorPublikController::lupakanCache();
+
+        try {
+            SkorBerubah::dispatch($m->kategori);
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     private function catat(Pertandingan $m, Wasit $wasit, string $aksi, ?string $tim = null): void
