@@ -112,8 +112,8 @@ class SkorPublikController extends Controller
             'kategori' => $m->kategori,
             'sumo'     => $m->kategori === 'Robot Sumo',
             'tahap'    => $this->labelTahap($m),
-            'a'        => $m->timA?->nama_tim,
-            'b'        => $m->timB?->nama_tim,
+            'a'        => $m->timA?->nama_tim ?? 'Menunggu pemenang',
+            'b'        => $m->timB?->nama_tim ?? 'Menunggu pemenang',
             'sa'       => $m->skor_a === null ? null : (int) $m->skor_a,
             'sb'       => $m->skor_b === null ? null : (int) $m->skor_b,
             'status'   => $m->status,
@@ -131,6 +131,6 @@ class SkorPublikController extends Controller
             return 'Grup ' . $m->grup->nama . ' · Ronde ' . $m->ronde;
         }
 
-        return ['qf' => 'Perempat Final', 'sf' => 'Semi Final', 'final' => 'Final', 'juara3' => 'Perebutan Juara 3'][$m->tahap] ?? strtoupper($m->tahap);
+        return $m->labelTahap();
     }
 }

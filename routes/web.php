@@ -8,6 +8,7 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\SkorPublikController;
 use App\Http\Controllers\WasitAdminController;
 use App\Http\Controllers\WasitController;
+use App\Http\Controllers\BabakGugurController;
 use Illuminate\Support\Facades\Route;
 
 // ===================== PUBLIK =====================
@@ -72,7 +73,11 @@ Route::middleware(['auth', 'peran:admin'])->group(function () {
     Route::get('/klasemen', [KlasemenController::class, 'index']);
 
     Route::post('/grup/reset-skor', [GrupController::class, 'resetSkor']);
-Route::delete('/grup/reset-paksa', [GrupController::class, 'resetPaksa']);
+    Route::delete('/grup/reset-paksa', [GrupController::class, 'resetPaksa']);
+
+    Route::get('/babak-gugur', [BabakGugurController::class, 'index']);
+    Route::post('/babak-gugur/generate', [BabakGugurController::class, 'generate']);
+    Route::delete('/babak-gugur', [BabakGugurController::class, 'hapus']);
 });
 
 // ===================== WASIT =====================

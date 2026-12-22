@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\SkorBerubah;
 use App\Models\Grup;
 use App\Models\Pertandingan;
 use App\Models\Registrasi;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use App\Events\SkorBerubah;
 use Illuminate\Support\Facades\Schema;
 
 class GrupController extends Controller
@@ -291,11 +291,18 @@ class GrupController extends Controller
         return $hasil;
     }
 
-    public function resetSkor(Request $request)
+     public function resetSkor(Request $request)
     {
         $kategori = $this->kategori($request);
 
         DB::transaction(function () use ($kategori) {
+            // Babak gugur bergantung pada hasil grup, jadi ikut dihapus (bisa digenerate ulang)
+            $gugur = Pertandingan::where('kategori', $kategori)->where('tahap', '!=', 'grup')->pluck('id');
+            if (Schema::hasTable('pertandingan_logs')) {
+                DB::table('pertandingan_logs')->whereIn('pertandingan_id', $gugur)->delete();
+            }
+            Pertandingan::whereIn('id', $gugur)->delete();
+
             $ids = Pertandingan::where('kategori', $kategori)->pluck('id');
 
             if (Schema::hasTable('pertandingan_logs')) {
@@ -310,7 +317,7 @@ class GrupController extends Controller
 
         $this->siarkan($kategori);
 
-        return $this->kembali($kategori, 'success', 'Semua skor dan status pertandingan ' . $kategori . ' dikembalikan ke awal. Grup dan jadwal tetap.');
+        return $this->kembali($kategori, 'success', 'Semua skor dan status pertandingan ' . $kategori . ' dikembalikan ke awal. Grup dan jadwal grup tetap; babak gugur (kalau ada) dihapus.');
     }
 
     /**

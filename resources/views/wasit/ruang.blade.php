@@ -8,7 +8,7 @@
         $selesai = $m->status === 'finished';
         $wib = $m->jadwal?->copy()->timezone('Asia/Jakarta');
         $labelSkor = $sumo ? 'Ronde dimenangkan' : 'Gol';
-        $tim = ['a' => $m->timA?->nama_tim, 'b' => $m->timB?->nama_tim];
+        $tim = ['a' => ($m->timA?->nama_tim ?? 'Menunggu'), 'b' => ($m->timB?->nama_tim ?? 'Menunggu')];
         $namaAksi = ['mulai' => 'Pertandingan dimulai', 'tambah' => '+1', 'kurang' => '-1', 'selesai' => 'Pertandingan selesai', 'batal' => 'Mulai dibatalkan'];
     @endphp
 
@@ -18,7 +18,7 @@
 
     <div class="mb-4 flex flex-wrap items-center gap-1.5 text-[11px]">
         <span @class(['rounded-full px-2.5 py-1 font-semibold', 'bg-red-50 text-red-700' => $sumo, 'bg-indigo-50 text-indigo-600' => ! $sumo])>{{ $m->kategori }}</span>
-        <span class="rounded-full bg-amber-50 px-2.5 py-1 font-semibold text-amber-700">{{ $m->grup ? 'Grup ' . $m->grup->nama . ' · Ronde ' . $m->ronde : strtoupper($m->tahap) }}</span>
+        <span class="rounded-full bg-amber-50 px-2.5 py-1 font-semibold text-amber-700">{{ $m->grup ? 'Grup ' . $m->grup->nama . ' · Ronde ' . $m->ronde : $m->labelTahap() }}</span>
         @if ($wib) <span class="rounded-full bg-gray-100 px-2.5 py-1 font-semibold text-gray-600">{{ $wib->locale('id')->translatedFormat('d M, H.i') }} WIB</span> @endif
     </div>
 

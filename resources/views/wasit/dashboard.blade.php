@@ -46,7 +46,7 @@
             </div>
 
             <div class="mt-5 flex items-center gap-3">
-                <p class="min-w-0 flex-1 break-words text-center text-base font-bold leading-snug sm:text-xl min-[1300px]:text-3xl">{{ $berikut->timA?->nama_tim }}</p>
+                <p class="min-w-0 flex-1 break-words text-center text-base font-bold leading-snug sm:text-xl min-[1300px]:text-3xl">{{ ($berikut->timA?->nama_tim ?? 'Menunggu') }}</p>
                 <div class="shrink-0 text-center">
                     @if ($liveB)
                         <p class="num text-4xl font-bold leading-none min-[1300px]:text-6xl"><span class="text-red-400">{{ (int) $berikut->skor_a }}</span><span class="mx-1 text-white/30">:</span><span class="text-white">{{ (int) $berikut->skor_b }}</span></p>
@@ -56,10 +56,10 @@
                         <p class="mt-1.5 text-[10px] font-semibold uppercase tracking-[.2em] text-white/45">WIB</p>
                     @endif
                 </div>
-                <p class="min-w-0 flex-1 break-words text-center text-base font-bold leading-snug sm:text-xl min-[1300px]:text-3xl">{{ $berikut->timB?->nama_tim }}</p>
+                <p class="min-w-0 flex-1 break-words text-center text-base font-bold leading-snug sm:text-xl min-[1300px]:text-3xl">{{ ($berikut->timB?->nama_tim ?? 'Menunggu') }}</p>
             </div>
 
-            <p class="mt-4 text-center text-xs text-white/50">{{ $berikut->kategori }} &middot; {{ $berikut->grup ? 'Grup ' . $berikut->grup->nama . ' · Ronde ' . $berikut->ronde : strtoupper($berikut->tahap) }}</p>
+            <p class="mt-4 text-center text-xs text-white/50">{{ $berikut->kategori }} &middot; {{ $berikut->grup ? 'Grup ' . $berikut->grup->nama . ' · Ronde ' . $berikut->ronde : $berikut->labelTahap() }}</p>
 
             @if ($liveB)
                 <a href="{{ url('wasit/pertandingan/' . $berikut->id) }}" class="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-red-700">
@@ -95,20 +95,20 @@
                         $wib = $m->jadwal?->copy()->timezone('Asia/Jakarta');
                         [$stLabel, $stKelas] = $status[$m->status] ?? [$m->status, 'bg-gray-100 text-gray-600'];
                         $buka = $m->jadwal?->copy()->subMinutes($menitMulai);
-                        $bolehMulai = $m->status === 'scheduled' && (! $buka || now()->gte($buka));
+                        $bolehMulai = $m->status === 'scheduled' && $m->tim_a_id && $m->tim_b_id && (! $buka || now()->gte($buka));
                     @endphp
                     <article @class(['overflow-hidden rounded-2xl border bg-white shadow-sm', 'border-red-300 ring-2 ring-red-100' => $m->status === 'live', 'border-gray-200' => $m->status !== 'live'])>
                         <div class="p-4">
                             <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
                                 <span @class(['rounded-full px-2.5 py-1 font-semibold', 'bg-red-50 text-red-600' => $m->kategori === 'Robot Sumo', 'bg-indigo-50 text-indigo-600' => $m->kategori === 'Robot Soccer'])>{{ $m->kategori }}</span>
-                                <span class="rounded-full bg-amber-50 px-2.5 py-1 font-semibold text-amber-700">{{ $m->grup ? 'Grup ' . $m->grup->nama . ' · Ronde ' . $m->ronde : strtoupper($m->tahap) }}</span>
+                                <span class="rounded-full bg-amber-50 px-2.5 py-1 font-semibold text-amber-700">{{ $m->grup ? 'Grup ' . $m->grup->nama . ' · Ronde ' . $m->ronde : $m->labelTahap() }}</span>
                                 <span class="ml-auto inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-semibold {{ $stKelas }}">
                                     @if ($m->status === 'live') <span class="denyut h-1.5 w-1.5 rounded-full bg-red-600"></span> @endif {{ $stLabel }}
                                 </span>
                             </div>
 
                             <div class="mt-4 flex items-center gap-3">
-                                <p class="min-w-0 flex-1 break-words text-center text-sm font-bold leading-snug text-gray-900 sm:text-base">{{ $m->timA?->nama_tim }}</p>
+                                <p class="min-w-0 flex-1 break-words text-center text-sm font-bold leading-snug text-gray-900 sm:text-base">{{ ($m->timA?->nama_tim ?? 'Menunggu') }}</p>
 
                                 @if ($m->status === 'finished' && $m->skor_a !== null)
                                     <div class="shrink-0 rounded-xl bg-gray-900 px-4 py-2 text-center">
@@ -124,7 +124,7 @@
                                     </div>
                                 @endif
 
-                                <p class="min-w-0 flex-1 break-words text-center text-sm font-bold leading-snug text-gray-900 sm:text-base">{{ $m->timB?->nama_tim }}</p>
+                                <p class="min-w-0 flex-1 break-words text-center text-sm font-bold leading-snug text-gray-900 sm:text-base">{{ ($m->timB?->nama_tim ?? 'Menunggu') }}</p>
                             </div>
 
                             <p @class(['mt-2 text-center text-[10px] font-semibold uppercase tracking-[.2em]', 'text-red-500' => $m->status === 'live', 'text-gray-400' => $m->status !== 'live'])>
@@ -143,11 +143,13 @@
                                 <p class="mb-2.5 text-xs text-gray-500">Sudah bisa dimulai</p>
                                 <form action="{{ url('wasit/pertandingan/' . $m->id . '/mulai') }}" method="POST">
                                     @csrf
-                                    <button type="submit" data-mulai data-judul="{{ $m->timA?->nama_tim }} vs {{ $m->timB?->nama_tim }}"
+                                    <button type="submit" data-mulai data-judul="{{ ($m->timA?->nama_tim ?? 'Menunggu') }} vs {{ ($m->timB?->nama_tim ?? 'Menunggu') }}"
                                         class="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-500 px-5 py-3 text-sm font-bold text-white transition hover:bg-amber-600">
                                         &#9654; Mulai pertandingan
                                     </button>
                                 </form>
+                            @elseif ($m->status === 'scheduled' && (! $m->tim_a_id || ! $m->tim_b_id))
+                                <p class="text-xs text-gray-500">Menunggu hasil pertandingan babak sebelumnya</p>
                             @elseif ($m->status === 'scheduled')
                                 <p class="text-xs text-gray-500">Tombol mulai aktif pukul <strong class="text-gray-700">{{ $buka ? $buka->timezone('Asia/Jakarta')->format('H.i') : '-' }} WIB</strong></p>
                             @else

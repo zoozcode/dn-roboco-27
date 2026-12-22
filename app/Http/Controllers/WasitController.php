@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Events\SkorBerubah;
+use App\Services\BabakGugurService;
 use App\Models\Pertandingan;
 use App\Models\PertandinganLog;
 use App\Models\Wasit;
@@ -93,6 +94,10 @@ class WasitController extends Controller
                 return 'Pertandingan ini sudah dimulai atau selesai.';
             }
 
+            if (! $m->tim_a_id || ! $m->tim_b_id) {
+                return 'Lawan belum ditentukan. Tunggu hasil pertandingan babak sebelumnya selesai.';
+            }
+
             $buka = $m->jadwal?->copy()->subMinutes(self::MENIT_BOLEH_MULAI);
             if ($buka && now()->lt($buka)) {
                 return 'Belum waktunya. Pertandingan bisa dimulai mulai pukul ' . $buka->timezone('Asia/Jakarta')->format('H.i') . ' WIB.';
@@ -179,6 +184,11 @@ class WasitController extends Controller
             $m->update(['status' => 'finished', 'selesai_at' => now(), 'pemenang_id' => $pemenang]);
             $this->catat($m, $wasit, 'selesai');
 
+            // Babak gugur: pemenang (dan yang kalah, untuk laga juara 3) langsung naik ke laga berikutnya
+            if ($m->tahap !== 'grup') {
+                app(BabakGugurService::class)->majukan($m);
+            }
+
             return $m->load(['timA', 'timB']);
         });
 
@@ -191,6 +201,12 @@ class WasitController extends Controller
         $ket = $hasil->pemenang_id
             ? 'Pemenang: ' . ($hasil->pemenang_id === $hasil->tim_a_id ? $hasil->timA->nama_tim : $hasil->timB->nama_tim) . '.'
             : 'Hasil seri.';
+
+        if ($hasil->tahap !== 'grup' && $hasil->menang_ke_id) {
+            $ket .= ' Pemenang otomatis melaju ke babak berikutnya.';
+        } elseif ($hasil->tahap === 'final') {
+            $ket .= ' Selamat untuk sang juara!';
+        }
 
         return redirect('/wasit')->with('success', "Pertandingan selesai. {$hasil->timA->nama_tim} {$hasil->skor_a} - {$hasil->skor_b} {$hasil->timB->nama_tim}. {$ket}");
     }
