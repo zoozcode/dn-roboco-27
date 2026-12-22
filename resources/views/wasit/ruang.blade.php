@@ -12,43 +12,51 @@
         $namaAksi = ['mulai' => 'Pertandingan dimulai', 'tambah' => '+1', 'kurang' => '-1', 'selesai' => 'Pertandingan selesai', 'batal' => 'Mulai dibatalkan'];
     @endphp
 
-    <a href="{{ url('wasit') }}" class="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-gray-500 hover:text-amber-600">&larr; Kembali ke daftar tugas</a>
+    <a href="{{ url('wasit') }}" class="mb-4 inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-gray-600 transition hover:border-amber-400 hover:text-amber-700">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg> Daftar tugas
+    </a>
 
-    <div class="mb-4 flex flex-wrap items-center gap-2 text-xs">
+    <div class="mb-4 flex flex-wrap items-center gap-1.5 text-[11px]">
         <span @class(['rounded-full px-2.5 py-1 font-semibold', 'bg-red-50 text-red-700' => $sumo, 'bg-indigo-50 text-indigo-600' => ! $sumo])>{{ $m->kategori }}</span>
         <span class="rounded-full bg-amber-50 px-2.5 py-1 font-semibold text-amber-700">{{ $m->grup ? 'Grup ' . $m->grup->nama . ' · Ronde ' . $m->ronde : strtoupper($m->tahap) }}</span>
         @if ($wib) <span class="rounded-full bg-gray-100 px-2.5 py-1 font-semibold text-gray-600">{{ $wib->locale('id')->translatedFormat('d M, H.i') }} WIB</span> @endif
-        <span id="badgeStatus" @class(['rounded-full px-2.5 py-1 font-semibold', 'bg-red-600 text-white' => $live, 'bg-emerald-50 text-emerald-700' => $selesai, 'bg-gray-100 text-gray-600' => ! $live && ! $selesai])>
-            {{ $live ? '● LIVE' : ($selesai ? 'Selesai' : 'Terjadwal') }}
-        </span>
     </div>
 
     {{-- PAPAN SKOR --}}
-    <div class="overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm">
-        <div class="grid grid-cols-2 divide-x divide-gray-100">
+    <div class="overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 to-slate-800 text-white shadow-xl">
+        <div class="flex items-center justify-between px-5 pt-5 sm:px-8">
+            <span class="text-[11px] font-bold uppercase tracking-[.22em] text-white/45">{{ $labelSkor }}</span>
+            <span id="badgeStatus" @class(['inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider', 'bg-red-600 text-white' => $live, 'bg-emerald-500/15 text-emerald-300' => $selesai, 'bg-white/10 text-white/60' => ! $live && ! $selesai])>
+                @if ($live) <span class="denyut h-1.5 w-1.5 rounded-full bg-white"></span> Live @elseif ($selesai) Selesai @else Terjadwal @endif
+            </span>
+        </div>
+
+        <div class="relative grid grid-cols-2">
+            <span class="num pointer-events-none absolute left-1/2 top-[3.2rem] z-10 -translate-x-1/2 text-xs font-bold tracking-widest text-white/30 sm:top-[3.6rem]" aria-hidden="true">VS</span>
+            <div class="pointer-events-none absolute inset-y-6 left-1/2 w-px bg-white/10" aria-hidden="true"></div>
+
             @foreach (['a', 'b'] as $k)
-                <div class="flex flex-col items-center px-3 py-6 text-center sm:px-6">
-                    <p class="line-clamp-2 min-h-[2.5rem] text-sm font-bold text-gray-800 sm:text-lg">{{ $tim[$k] }}</p>
-                    <p id="skor-{{ $k }}" class="mt-3 text-7xl font-black leading-none tabular-nums text-gray-900 sm:text-8xl">{{ (int) ($k === 'a' ? $m->skor_a : $m->skor_b) }}</p>
-                    <p class="mt-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400">{{ $labelSkor }}</p>
+                <div class="flex min-w-0 flex-col items-center px-3 pb-7 pt-5 text-center sm:px-8 min-[1300px]:pb-10">
+                    <p class="flex h-[2.6rem] w-full items-center justify-center text-[13px] font-semibold leading-tight text-white/90 sm:h-[3.2rem] sm:text-lg min-[1300px]:h-[4.2rem] min-[1300px]:text-3xl" title="{{ $tim[$k] }}"><span class="line-clamp-2 break-words">{{ $tim[$k] }}</span></p>
+                    <p id="skor-{{ $k }}" class="num mt-2 text-[5.5rem] font-bold leading-none text-white sm:text-[8rem] min-[1300px]:text-[13rem]">{{ (int) ($k === 'a' ? $m->skor_a : $m->skor_b) }}</p>
 
                     @if ($sumo)
                         <div class="mt-3 flex gap-1.5" aria-hidden="true">
                             @for ($i = 1; $i <= $targetSumo; $i++)
-                                <span data-titik="{{ $k }}" data-ke="{{ $i }}" class="h-2.5 w-8 rounded-full {{ (int) ($k === 'a' ? $m->skor_a : $m->skor_b) >= $i ? 'bg-amber-500' : 'bg-gray-200' }}"></span>
+                                <span data-titik="{{ $k }}" data-ke="{{ $i }}" class="h-1.5 w-8 rounded-full {{ (int) ($k === 'a' ? $m->skor_a : $m->skor_b) >= $i ? 'bg-amber-400' : 'bg-white/15' }}"></span>
                             @endfor
                         </div>
                     @endif
 
                     @if ($live)
-                        <div class="mt-5 flex w-full max-w-[200px] flex-col gap-2">
+                        <div class="mt-6 flex w-full max-w-[210px] flex-col gap-2 min-[1300px]:max-w-[340px]">
                             <button type="button" data-skor data-tim="{{ $k }}" data-aksi="tambah"
-                                class="rounded-2xl bg-amber-500 py-4 text-2xl font-black text-white shadow transition active:scale-95 hover:bg-amber-600 disabled:opacity-50">
-                                {{ $sumo ? '+ Menang ronde' : '+1 Gol' }}
+                                class="rounded-2xl bg-amber-500 py-4 text-lg font-bold text-white shadow-lg transition active:scale-95 hover:bg-amber-600 disabled:opacity-50 sm:text-xl min-[1300px]:py-6 min-[1300px]:text-3xl">
+                                {{ $sumo ? '+ Ronde' : '+1 Gol' }}
                             </button>
                             <button type="button" data-skor data-tim="{{ $k }}" data-aksi="kurang"
-                                class="rounded-xl border border-gray-300 bg-white py-2 text-sm font-semibold text-gray-600 transition active:scale-95 hover:border-red-300 hover:text-red-600 disabled:opacity-50">
-                                &minus;1 (koreksi)
+                                class="rounded-xl border border-white/15 bg-white/5 py-2.5 text-xs font-semibold text-white/65 transition active:scale-95 hover:border-red-400 hover:text-red-300 disabled:opacity-50 sm:text-sm">
+                                &minus;1 koreksi
                             </button>
                         </div>
                     @endif
@@ -57,30 +65,30 @@
         </div>
 
         @if ($selesai)
-            <div class="border-t border-gray-100 bg-emerald-50 px-5 py-4 text-center text-sm font-semibold text-emerald-700">
+            <div class="border-t border-white/10 bg-emerald-500/10 px-5 py-4 text-center text-sm font-semibold text-emerald-300">
                 @if ($m->pemenang_id)
                     Pemenang: {{ $m->pemenang_id === $m->tim_a_id ? $tim['a'] : $tim['b'] }}
                 @else
                     Hasil seri
                 @endif
-                <span class="block text-xs font-normal text-emerald-600">Skor sudah terkunci. Hubungi admin bila ada kesalahan.</span>
+                <span class="mt-0.5 block text-xs font-normal text-emerald-300/70">Skor sudah terkunci. Hubungi admin bila ada kesalahan.</span>
             </div>
         @endif
     </div>
 
-    <p id="pesanSkor" role="alert" class="mt-3 hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"></p>
+    <p id="pesanSkor" role="alert" class="mt-3 hidden rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"></p>
 
     {{-- TOMBOL STATUS --}}
     <div class="mt-5 space-y-3">
         @if ($m->status === 'scheduled')
             <form action="{{ url('wasit/pertandingan/' . $m->id . '/mulai') }}" method="POST">
                 @csrf
-                <button type="submit" class="w-full rounded-2xl bg-amber-500 py-4 text-base font-bold text-white transition hover:bg-amber-600">&#9654; Mulai pertandingan</button>
+                <button type="submit" class="w-full rounded-2xl bg-amber-500 py-4 text-base font-bold text-white shadow transition hover:bg-amber-600">&#9654; Mulai pertandingan</button>
             </form>
         @elseif ($live)
             <form id="formSelesai" action="{{ url('wasit/pertandingan/' . $m->id . '/selesai') }}" method="POST">
                 @csrf
-                <button type="button" id="btnSelesai" class="w-full rounded-2xl bg-emerald-600 py-4 text-base font-bold text-white transition hover:bg-emerald-700">&#10003; Selesai pertandingan</button>
+                <button type="button" id="btnSelesai" class="w-full rounded-2xl bg-emerald-600 py-4 text-base font-bold text-white shadow transition hover:bg-emerald-700">&#10003; Selesai pertandingan</button>
             </form>
             <form id="formBatal" action="{{ url('wasit/pertandingan/' . $m->id . '/batal') }}" method="POST">
                 @csrf
@@ -91,8 +99,8 @@
 
     {{-- RIWAYAT --}}
     <section class="mt-8">
-        <h2 class="mb-3 text-sm font-bold uppercase tracking-wider text-gray-500">Riwayat terakhir</h2>
-        <ul id="riwayat" class="divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white text-sm">
+        <h2 class="mb-3 text-xs font-bold uppercase tracking-[.2em] text-gray-500">Riwayat terakhir</h2>
+        <ul id="riwayat" class="divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white text-sm shadow-sm">
             @forelse ($logs as $l)
                 <li class="flex items-center justify-between gap-3 px-4 py-3">
                     <span class="font-medium text-gray-700">
@@ -127,8 +135,8 @@
             document.getElementById('skor-b').textContent = b;
             document.querySelectorAll('[data-titik]').forEach(function (t) {
                 var nilai = t.dataset.titik === 'a' ? a : b;
-                t.classList.toggle('bg-amber-500', nilai >= +t.dataset.ke);
-                t.classList.toggle('bg-gray-200', nilai < +t.dataset.ke);
+                t.classList.toggle('bg-amber-400', nilai >= +t.dataset.ke);
+                t.classList.toggle('bg-white/15', nilai < +t.dataset.ke);
             });
         }
         function tambahRiwayat(aksi, tim, a, b) {

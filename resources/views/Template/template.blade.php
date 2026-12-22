@@ -93,30 +93,30 @@
                         <span class="sidebar-text whitespace-nowrap"> Status</span>
                     </a>
 
-                     <p class="sidebar-label text-[11px] font-medium text-gray-400 tracking-wider uppercase mb-4">
-                    Pertandingan
-                </p>
+                    <p class="sidebar-label text-[11px] font-medium text-gray-400 tracking-wider uppercase mb-4">
+                        Pertandingan
+                    </p>
 
+                    <a href="/akun-wasit"
+                        class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm sm:text-lg font-semibold smooth hover:bg-amber-500 hover:text-white {{ request()->is('akun-wasit*') ? 'bg-amber-500 text-white' : '' }}">
+                        <i data-lucide="user-round-plus" class="w-5 h-5 shrink-0"></i>
+                        <span class="sidebar-text whitespace-nowrap"> Akun wasit</span>
+                    </a>
                     <a href="/grup"
                         class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm sm:text-lg font-semibold smooth hover:bg-amber-500 hover:text-white {{ request()->is('grup*') ? 'bg-amber-500 text-white' : '' }}">
                         <i data-lucide="proportions" class="w-5 h-5 shrink-0"></i>
                         <span class="sidebar-text whitespace-nowrap"> Grup</span>
                     </a>
-                    <a href="/akun-wasit"
-                    class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm sm:text-lg font-semibold smooth hover:bg-amber-500 hover:text-white {{ request()->is('akun-wasit*') ? 'bg-amber-500 text-white' : '' }}">
-                    <i data-lucide="user-round-plus" class="w-5 h-5 shrink-0"></i>
-                    <span class="sidebar-text whitespace-nowrap"> Akun wasit</span>
-                </a>
-                <a href="/penugasan"
-                    class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm sm:text-lg font-semibold smooth hover:bg-amber-500 hover:text-white {{ request()->is('penugasan*') ? 'bg-amber-500 text-white' : '' }}">
-                    <i data-lucide="megaphone" class="w-5 h-5 shrink-0"></i>
-                    <span class="sidebar-text whitespace-nowrap"> Penugasan</span>
-                </a>
-                <a href="/klasemen"
-                    class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm sm:text-lg font-semibold smooth hover:bg-amber-500 hover:text-white {{ request()->is('klasemen*') ? 'bg-amber-500 text-white' : '' }}">
-                    <i data-lucide="medal" class="w-5 h-5 shrink-0"></i>
-                    <span class="sidebar-text whitespace-nowrap"> Klasemen</span>
-                </a>
+                    <a href="/penugasan"
+                        class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm sm:text-lg font-semibold smooth hover:bg-amber-500 hover:text-white {{ request()->is('penugasan*') ? 'bg-amber-500 text-white' : '' }}">
+                        <i data-lucide="megaphone" class="w-5 h-5 shrink-0"></i>
+                        <span class="sidebar-text whitespace-nowrap"> Penugasan</span>
+                    </a>
+                    <a href="/klasemen"
+                        class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm sm:text-lg font-semibold smooth hover:bg-amber-500 hover:text-white {{ request()->is('klasemen*') ? 'bg-amber-500 text-white' : '' }}">
+                        <i data-lucide="medal" class="w-5 h-5 shrink-0"></i>
+                        <span class="sidebar-text whitespace-nowrap"> Klasemen</span>
+                    </a>
 
 
 
@@ -218,28 +218,28 @@
 <script src="../js/template.js"></script>
 
 
- <script>
-        document.getElementById('btnLogout').addEventListener('click', function (e) {
-            e.preventDefault(); // tahan dulu, jangan langsung logout
-            const url = this.href;
+<script>
+    document.getElementById('btnLogout').addEventListener('click', function(e) {
+        e.preventDefault(); // tahan dulu, jangan langsung logout
+        const url = this.href;
 
-            Swal.fire({
-                title: 'Yakin ingin logout?',
-                text: 'Sesi Anda akan diakhiri.',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Ya, logout',
-                cancelButtonText: 'Batal',
-                confirmButtonColor: '#ef4444',
-                cancelButtonColor: '#6b7280',
-                reverseButtons: true,
-                heightAuto: false // mencegah layout bergeser saat alert muncul
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    window.location.href = url;
-                }
-            });
+        Swal.fire({
+            title: 'Yakin ingin logout?',
+            text: 'Sesi Anda akan diakhiri.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Ya, logout',
+            cancelButtonText: 'Batal',
+            confirmButtonColor: '#ef4444',
+            cancelButtonColor: '#6b7280',
+            reverseButtons: true,
+            heightAuto: false // mencegah layout bergeser saat alert muncul
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = url;
+            }
         });
-    </script>
+    });
+</script>
 
 </html>
