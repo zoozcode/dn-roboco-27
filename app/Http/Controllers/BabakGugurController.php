@@ -77,6 +77,15 @@ class BabakGugurController extends Controller
             }
         }
 
+        // Data bagan ala poster: separuh pertandingan tiap ronde ke kiri, separuhnya ke kanan
+        $putaran = $kolom->reject(fn ($k) => $k['tahap'] === 'final')->values();
+        $kiri = $putaran->map(fn ($k) => ['judul' => $k['judul'], 'laga' => $k['laga']->take(intdiv($k['laga']->count(), 2))->values()])->all();
+        $kanan = $putaran->map(fn ($k) => ['judul' => $k['judul'], 'laga' => $k['laga']->slice(intdiv($k['laga']->count(), 2))->values()])->all();
+        $barisAwal = max(1, count($kiri) ? $kiri[0]['laga']->count() : 1);
+        $namaJuara = ($final && $final->status === 'finished' && $final->pemenang_id)
+            ? ((int) $final->pemenang_id === (int) $final->tim_a_id ? $final->timA : $final->timB)?->nama_tim
+            : null;
+
         $sudahMulai = $gugur->where('status', '!=', 'scheduled')->isNotEmpty();
         $langkah = $ada ? 4 : ($q['masalah'] ? 1 : 3);
         if ($ada && $final && $final->status === 'finished') {
@@ -92,6 +101,11 @@ class BabakGugurController extends Controller
             'juara3'         => $juara3,
             'final'          => $final,
             'sumber'         => $sumber,
+            'kiri'           => $kiri,
+            'kanan'          => $kanan,
+            'barisAwal'      => $barisAwal,
+            'namaJuara'      => $namaJuara,
+            'daftarLaga'     => $gugur,
             'pratinjau'      => $pratinjau,
             'sudahMulai'     => $sudahMulai,
             'langkah'        => $langkah,

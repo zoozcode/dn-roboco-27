@@ -309,7 +309,7 @@
                                         <td class="whitespace-nowrap px-5 py-3 text-gray-600">
                                             {{ $m->jadwal ? $m->jadwal->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d M, H.i') : 'Belum diatur' }}
                                         </td>
-                                        <td class="px-5 py-3 text-gray-400">{{ $m->wasit_id ? 'Wasit #' . $m->wasit_id : 'Belum ditugaskan' }}</td>
+                                        <td class="px-5 py-3 {{ $m->wasit ? 'font-medium text-gray-700' : 'text-gray-400' }}">{{ $m->wasit?->nama ?? 'Belum ditugaskan' }}</td>
                                         <td class="px-5 py-3">
                                             <span @class([
                                                 'inline-flex rounded-full px-3 py-1 text-xs font-medium',

@@ -57,7 +57,7 @@ class GrupController extends Controller
         $belum = $approved->whereNotIn('id', $sudahMasuk)->values();
 
         $pertandingan = Pertandingan::where('kategori', $kategori)->where('tahap', 'grup')
-            ->with(['grup', 'timA', 'timB'])
+            ->with(['grup', 'timA', 'timB', 'wasit'])
             ->orderBy('ronde')->orderBy('grup_id')->orderBy('id')
             ->get();
 

@@ -84,6 +84,7 @@ class SkorPublikController extends Controller
                 'live'     => $live->map(fn ($m) => $this->laga($m))->values(),
                 'berikut'  => $berikut->map(fn ($m) => $this->laga($m))->values(),
                 'hasil'    => $hasil->map(fn ($m) => $this->laga($m))->values(),
+                'bagan'    => collect($daftarKategori)->map(fn ($k) => $this->bagan($k))->filter()->values(),
                 'klasemen' => collect($daftarKategori)->map(fn ($k) => [
                     'kategori' => $k,
                     'sumo'     => $k === 'Robot Sumo',
@@ -101,6 +102,68 @@ class SkorPublikController extends Controller
                 ])->filter(fn ($k) => $k['grups']->isNotEmpty())->values(),
             ];
         });
+    }
+
+    /** Bagan babak gugur (untuk poster di layar skor). Null bila belum di-generate. */
+    private function bagan(string $kategori): ?array
+    {
+        $gugur = Pertandingan::where('kategori', $kategori)->where('tahap', '!=', 'grup')
+            ->with(['timA', 'timB'])->orderBy('id')->get();
+        if ($gugur->isEmpty()) {
+            return null;
+        }
+
+        // Keterangan lawan yang belum diketahui: "Pemenang QF1"
+        $sumber = [];
+        foreach ($gugur as $m) {
+            if ($m->menang_ke_id) {
+                $sumber[$m->menang_ke_id . ':' . $m->menang_ke_slot] = 'Pemenang ' . $m->kode();
+            }
+            if ($m->kalah_ke_id) {
+                $sumber[$m->kalah_ke_id . ':' . $m->kalah_ke_slot] = 'Kalah ' . $m->kode();
+            }
+        }
+
+        $ubah = function (Pertandingan $m) use ($sumber) {
+            $wib = $m->jadwal?->copy()->timezone('Asia/Jakarta');
+
+            return [
+                'id'     => $m->id,
+                'kode'   => $m->kode(),
+                'a'      => $m->timA?->nama_tim,
+                'b'      => $m->timB?->nama_tim,
+                'ketA'   => $sumber[$m->id . ':a'] ?? 'Menunggu',
+                'ketB'   => $sumber[$m->id . ':b'] ?? 'Menunggu',
+                'sa'     => (int) $m->skor_a,
+                'sb'     => (int) $m->skor_b,
+                'status' => $m->status,
+                'jam'    => $wib?->format('H.i'),
+                'menang' => ($m->status === 'finished' && $m->pemenang_id)
+                    ? ((int) $m->pemenang_id === (int) $m->tim_a_id ? 'a' : 'b') : null,
+            ];
+        };
+
+        $ronde = [];
+        foreach (['r16', 'qf', 'sf'] as $t) {
+            $laga = $gugur->where('tahap', $t)->sortBy('posisi')->map($ubah)->values();
+            if ($laga->isNotEmpty()) {
+                $ronde[] = $laga;
+            }
+        }
+        $final  = $gugur->firstWhere('tahap', 'final');
+        $juara3 = $gugur->firstWhere('tahap', 'juara3');
+        $juara  = null;
+        if ($final && $final->status === 'finished' && $final->pemenang_id) {
+            $juara = ((int) $final->pemenang_id === (int) $final->tim_a_id ? $final->timA : $final->timB)?->nama_tim;
+        }
+
+        return [
+            'kategori' => $kategori,
+            'ronde'    => $ronde,
+            'final'    => $final ? $ubah($final) : null,
+            'juara3'   => $juara3 ? $ubah($juara3) : null,
+            'juara'    => $juara,
+        ];
     }
 
     private function laga(Pertandingan $m): array

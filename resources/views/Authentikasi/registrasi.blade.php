@@ -45,7 +45,7 @@
                     <h1 class="mt-5 font-display text-3xl uppercase leading-tight sm:text-5xl">Daftarkan tim robotmu
                     </h1>
 
-                    <p class="mt-6 max-w-sm leading-8 text-silver">Pendaftaran: 1 Desember 2026 sampai 8 Januari 2027.
+                    <p class="mt-6 max-w-sm leading-8 text-silver">Pendaftaran: 5 Desember 2026 sampai 10 Januari 2027.
                         Semua kolom wajib diisi.</p>
                     <p class="mt-4 max-w-sm leading-8 text-silver">Biaya: RP. 100.008<br>Buku aturan: <a href="https://drive.google.com/drive/folders/1MO1unbgFkbQih-2vso_wHJOXhonE0V6k"
                             class="text-blue-500 underline">GUIDE BOOK</a></p>

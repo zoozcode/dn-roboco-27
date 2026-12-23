@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#ffffff">
+    <link rel="icon" type="image/x-icon" href="{{ asset('image/logo_dn-roboco.png') }}">
     <title>@yield('judul', 'Dashboard Wasit') · DN Roboco 2027</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,7 +42,7 @@
     <header class="sticky top-0 z-20 border-b border-gray-200/80 bg-white/90 backdrop-blur">
         <div class="mx-auto flex h-16 max-w-3xl min-[1300px]:w-[90%] min-[1300px]:max-w-none items-center justify-between gap-3 px-4">
             <a href="{{ url('wasit') }}" class="flex min-w-0 items-center gap-3" aria-label="Beranda wasit">
-                <span class="num flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-[15px] font-bold text-white shadow-sm">DN</span>
+                <span class="shrink-0"><img src="{{ asset('image/logo_dn-roboco.png') }}" width="50" alt="DN Roboco"></span>
                 <span class="hidden min-w-0 leading-tight min-[400px]:block">
                     <span class="block truncate text-sm font-bold text-gray-900">DN Roboco 2027</span>
                     <span class="block text-[10px] font-semibold uppercase tracking-[.2em] text-amber-600">Panel wasit</span>
@@ -50,7 +51,7 @@
 
             <div class="flex min-w-0 items-center gap-2 sm:gap-3">
                 <div class="flex min-w-0 items-center gap-2.5 rounded-full border border-gray-200 bg-white py-1 pl-1 pr-3">
-                    <span class="num flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-100 text-xs font-bold text-amber-700">{{ $ini ?: 'W' }}</span>
+                    <span class="shrink-0"><img src="{{ asset('image/wasit.jpg') }}" width="30" height="30" alt="" class="h-[30px] w-[30px] rounded-full object-cover"></span>
                     <span class="min-w-0 leading-tight">
                         <span class="block max-w-[6.5rem] truncate text-sm font-semibold text-gray-900 sm:max-w-[16rem]">{{ $namaUser }}</span>
                         <span class="hidden text-[11px] text-gray-400 sm:block">Wasit</span>
