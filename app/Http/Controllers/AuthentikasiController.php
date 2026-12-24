@@ -126,18 +126,18 @@ class AuthentikasiController extends Controller
 {
     $id = session('registrasi_id');
 
-    if (! $id) {
+    if (!$id) {
         return redirect('/');
     }
 
     $reg = Registrasi::find($id);
 
-    if (! $reg) {
+    if (!$reg) {
         return redirect('/');
     }
 
-    session()->reflash();
-
-    return view('Authentikasi.registrasisukses', ['reg' => $reg]);
+    return view('Authentikasi.registrasisukses', [
+        'reg' => $reg
+    ]);
 }
 }
