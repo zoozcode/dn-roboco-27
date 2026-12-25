@@ -24,7 +24,7 @@
                 <span class="pk-nama" title="{{ $nama ?? '' }}">{{ $nama ?? ($sumber[$m->id . ':' . $s] ?? 'Menunggu') }}</span>
             </div>
             @if ($s === 'a')
-                <span @class(['pk-vs', 'skor' => $tengah !== 'VS'])>{{ $tengah }}</span>
+                <span @class(['pk-vs', 'skor' => $tengah !== 'VS'])>{{ $tengah }}@if ($m->tb_jenis === 'penalti')<small class="pk-pen">PEN {{ (int) $m->tb_a }}-{{ (int) $m->tb_b }}</small>@endif</span>
             @endif
         @endforeach
     </div>

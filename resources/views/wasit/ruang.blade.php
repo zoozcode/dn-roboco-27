@@ -45,6 +45,8 @@
                 <div class="flex min-w-0 flex-col items-center px-3 pb-7 pt-5 text-center sm:px-8 min-[1300px]:pb-10">
                     <p class="flex h-[2.6rem] w-full items-center justify-center text-[13px] font-semibold leading-tight text-white/90 sm:h-[3.2rem] sm:text-lg min-[1300px]:h-[4.2rem] min-[1300px]:text-3xl" title="{{ $tim[$k] }}"><span class="line-clamp-2 break-words">{{ $tim[$k] }}</span></p>
                     <p id="skor-{{ $k }}" class="num mt-2 text-[5.5rem] font-bold leading-none text-white sm:text-[8rem] min-[1300px]:text-[13rem]">{{ (int) ($k === 'a' ? $m->skor_a : $m->skor_b) }}</p>
+                    {{-- skor kecil perpanjangan / adu penalti --}}
+                    <p id="tbkecil-{{ $k }}" class="num mt-2 text-xs font-bold uppercase tracking-widest text-amber-300 sm:text-sm min-[1300px]:text-2xl" @if ($m->tb_jenis !== 'penalti') hidden @endif>Pen {{ (int) ($k === 'a' ? $m->tb_a : $m->tb_b) }}</p>
 
                     @if ($sumo)
                         <div class="mt-3 flex gap-1.5" aria-hidden="true">
@@ -209,6 +211,13 @@
             var info = document.getElementById('tbInfoOt');
             info.hidden = !(tbJenis === 'penalti' && otA !== null);
             if (otA !== null) { document.getElementById('otInfoA').textContent = otA; document.getElementById('otInfoB').textContent = otB; }
+            // skor kecil di papan skor utama
+            ['a', 'b'].forEach(function (k) {
+                var e = document.getElementById('tbkecil-' + k); if (!e) return;
+                var pen = tbJenis === 'penalti';
+                if (pen) e.textContent = 'Pen ' + document.getElementById('tb-' + k).textContent;
+                e.hidden = !pen;
+            });
             document.getElementById('tbCatatan').textContent = tbJenis === 'penalti'
                 ? 'Tombol Selesai aktif bila skor adu penalti sudah berbeda.'
                 : 'Bila skor perpanjangan berbeda, pemenang sudah ditentukan. Bila sama, lanjut adu penalti.';

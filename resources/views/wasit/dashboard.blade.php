@@ -50,6 +50,7 @@
                 <div class="shrink-0 text-center">
                     @if ($liveB)
                         <p class="num text-4xl font-bold leading-none min-[1300px]:text-6xl"><span class="text-red-400">{{ (int) $berikut->skor_a }}</span><span class="mx-1 text-white/30">:</span><span class="text-white">{{ (int) $berikut->skor_b }}</span></p>
+                        @if ($berikut->tb_jenis === 'penalti') <p class="num mt-1.5 text-xs font-bold uppercase tracking-wider text-amber-300">{{ $berikut->singkatTiebreak() }}</p> @endif
                         <p class="mt-1.5 text-[10px] font-semibold uppercase tracking-[.2em] text-white/45">Skor</p>
                     @else
                         <p class="num text-4xl font-bold leading-none text-amber-400 min-[1300px]:text-6xl">{{ $wibB ? $wibB->format('H.i') : '--.--' }}</p>
@@ -113,10 +114,12 @@
                                 @if ($m->status === 'finished' && $m->skor_a !== null)
                                     <div class="shrink-0 rounded-xl bg-gray-900 px-4 py-2 text-center">
                                         <p class="num text-2xl font-bold leading-none text-white">{{ $m->skor_a }}<span class="mx-1.5 text-white/35">:</span>{{ $m->skor_b }}</p>
+                                        @if ($m->tb_jenis === 'penalti') <p class="num mt-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-300">{{ $m->singkatTiebreak() }}</p> @endif
                                     </div>
                                 @elseif ($m->status === 'live')
                                     <div class="shrink-0 rounded-xl bg-red-600 px-4 py-2 text-center shadow">
                                         <p class="num text-2xl font-bold leading-none text-white">{{ (int) $m->skor_a }}<span class="mx-1.5 text-white/50">:</span>{{ (int) $m->skor_b }}</p>
+                                        @if ($m->tb_jenis === 'penalti') <p class="num mt-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-300">{{ $m->singkatTiebreak() }}</p> @endif
                                     </div>
                                 @else
                                     <div class="shrink-0 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2 text-center">
@@ -128,7 +131,7 @@
                             </div>
 
                             <p @class(['mt-2 text-center text-[10px] font-semibold uppercase tracking-[.2em]', 'text-red-500' => $m->status === 'live', 'text-gray-400' => $m->status !== 'live'])>
-                                {{ $m->status === 'finished' ? 'Skor akhir' : ($m->status === 'live' ? 'Live' : 'WIB') }}
+                                {{ $m->status === 'finished' ? 'Skor akhir' . ($m->tb_jenis ? ' · ' . $m->ringkasTiebreak() : '') : ($m->status === 'live' ? 'Live' . ($m->tb_jenis ? ' · ' . $m->ringkasTiebreak() : '') : 'WIB') }}
                             </p>
                         </div>
 

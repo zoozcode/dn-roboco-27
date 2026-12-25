@@ -49,6 +49,7 @@
     .pk-tim.menang .pk-nama { color: #92400e; font-weight: 700; }
     .pk-tim.kalah { opacity: .45; }
     .pk-vs { flex: none; min-width: 24px; margin-top: 15px; font-size: 11px; font-weight: 700; letter-spacing: .08em; color: #9ca3af; }
+    .pk-pen { display: block; margin-top: 3px; padding: 1px 5px; border-radius: 999px; background: #f59e0b; color: #fff; font-size: 10px; font-weight: 700; letter-spacing: .04em; white-space: nowrap; }
     .pk-vs.skor { font-size: 14px; color: #b45309; letter-spacing: 0; margin-top: 13px; white-space: nowrap; }
     .pk-ket { margin-top: 7px; font-size: 10px; letter-spacing: .06em; color: #9ca3af; }
     .pk-ket b { color: #4b5563; }

@@ -56,6 +56,10 @@
         .titik { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
         .titik b { width: 30px; height: 6px; background: #333; }
         .titik b.isi { background: var(--volt); box-shadow: 0 0 10px rgba(240,225,0,.6); }
+        .tb-kecil { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+        .tb-kecil span { padding: 3px 10px; border: 1px solid #3a3300; background: rgba(240,225,0,.08); color: var(--volt); font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+        .tb-kecil .pen { background: var(--volt); color: #000; border-color: var(--volt); font-size: 15px; }
+        body.tv .tb-kecil span { font-size: 18px; } body.tv .tb-kecil .pen { font-size: 22px; }
         .papan-tb { margin-top: 12px; text-align: center; font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--volt); }
         .papan-bawah { margin-top: 14px; text-align: center; font-size: 12px; letter-spacing: .12em; color: var(--abu); text-transform: uppercase; }
 
@@ -76,6 +80,8 @@
         .lawan .menang { color: var(--volt); }
         .ket { margin-top: 3px; font-size: 12px; color: var(--abu); letter-spacing: .06em; }
         .ket .kat { color: #ddd; }
+        .hasil-pen { display: block; margin-top: 4px; text-align: right; }
+        .hasil-pen span { display: inline-block; padding: 2px 8px; background: var(--volt); color: #000; font-size: 12px; font-weight: 700; letter-spacing: .1em; }
         .hasil-skor { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
         /* Klasemen */
@@ -140,6 +146,7 @@
         .pk-tim.menang .pk-nama { color: var(--volt); }
         .pk-tim.kalah { opacity: .4; }
         .pk-vs { flex: none; min-width: 24px; margin-top: 15px; font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--abu); }
+        .pk-pen { display: block; margin-top: 3px; padding: 1px 5px; background: var(--volt); color: #000; font-size: 10px; font-weight: 700; letter-spacing: .06em; white-space: nowrap; }
         .pk-vs.skor { font-size: 15px; color: var(--volt); letter-spacing: 0; margin-top: 13px; white-space: nowrap; }
         .pk-ket { margin-top: 7px; font-size: 10px; letter-spacing: .06em; color: var(--abu); }
         .pk-ket b { color: #ddd; }
@@ -272,6 +279,11 @@
                 var angka = el('div', 'angka', t[2]);
                 if (berubah && String(t[2]) !== String(t[3])) angka.classList.add('naik');
                 tim.appendChild(angka);
+                if (m.tbd && m.tbd.pen) {
+                    var kecil = el('div', 'tb-kecil');
+                    if (m.tbd.pen) kecil.appendChild(el('span', 'pen', 'Pen ' + m.tbd.pen[i]));
+                    tim.appendChild(kecil);
+                }
                 if (m.sumo) {
                     var titik = el('div', 'titik');
                     for (var k = 1; k <= SUMO_MENANG; k++) titik.appendChild(el('b', t[2] >= k ? 'isi' : ''));
@@ -316,7 +328,7 @@
             var ket = el('div', 'ket'); ket.appendChild(el('span', 'kat', m.kategori)); ket.appendChild(document.createTextNode(' · ' + m.tahap + (m.pemenang ? '' : ' · Seri')));
             isi.appendChild(ket); r.appendChild(isi);
             var sk = el('div', 'hasil-skor', m.sa + ' - ' + m.sb);
-            if (m.tbp) { var kc = el('small', null, m.tbp); kc.style.cssText = 'display:block;text-align:right;font-size:11px;font-weight:500;letter-spacing:.06em;color:var(--abu)'; sk.appendChild(kc); }
+            if (m.tbd && m.tbd.pen) { var kc = el('small', 'hasil-pen'); kc.appendChild(el('span', null, 'PEN ' + m.tbd.pen[0] + ' - ' + m.tbd.pen[1])); sk.appendChild(kc); }
             r.appendChild(sk);
             box.appendChild(r);
         });
@@ -386,12 +398,14 @@
             t.appendChild(n); baris.appendChild(t);
             if (s === 'a') {
                 var main = m.status !== 'scheduled';
-                baris.appendChild(el('span', 'pk-vs' + (main ? ' skor' : ''), main ? m.sa + ' - ' + m.sb : 'VS'));
+                var tengah = el('span', 'pk-vs' + (main ? ' skor' : ''), main ? m.sa + ' - ' + m.sb : 'VS');
+                if (m.pen) tengah.appendChild(el('small', 'pk-pen', 'PEN ' + m.pen[0] + '-' + m.pen[1]));
+                baris.appendChild(tengah);
             }
         });
         c.appendChild(baris);
         var ket = el('div', 'pk-ket'); ket.appendChild(el('b', null, m.kode));
-        ket.appendChild(document.createTextNode(' · ' + (m.jam || '--.--') + ' WIB' + (m.tbp ? ' · ' + m.tbp : '')));
+        ket.appendChild(document.createTextNode(' · ' + (m.jam || '--.--') + ' WIB'));
         if (m.status === 'live') ket.appendChild(el('em', null, 'LIVE'));
         c.appendChild(ket);
         return c;

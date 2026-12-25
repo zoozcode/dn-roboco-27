@@ -88,13 +88,14 @@ class SkorPublikController extends Controller
                 'klasemen' => collect($daftarKategori)->map(fn ($k) => [
                     'kategori' => $k,
                     'sumo'     => $k === 'Robot Sumo',
+                    'aturan'   => KlasemenService::aturan($k === 'Robot Sumo'),
                     'grups'    => $klasemen->hitung($k)->map(fn ($d) => [
                         'nama'    => $d['grup']->nama,
                         'tuntas'  => $d['tuntas'],
                         'selesai' => $d['selesai'],
                         'total'   => $d['total'],
                         'baris'   => collect($d['baris'])->map(fn ($b) => [
-                            'no' => $b['peringkat'], 'nama' => $b['nama'], 'main' => $b['main'],
+                            'no' => $b['peringkat'], 'nama' => $b['nama'], 'main' => $b['main'], 'cat' => $b['catatan'],
                             'mn' => $b['menang'], 's' => $b['seri'], 'k' => $b['kalah'],
                             'sel' => $b['selisih'], 'poin' => $b['poin'], 'lolos' => $b['lolos'],
                         ])->values(),
@@ -138,6 +139,8 @@ class SkorPublikController extends Controller
                 'sb'     => (int) $m->skor_b,
                 'status' => $m->status,
                 'jam'    => $wib?->format('H.i'),
+                'tbp'    => $m->singkatTiebreak(),
+                'pen'    => $m->tb_jenis === 'penalti' ? [(int) $m->tb_a, (int) $m->tb_b] : null,   // skor adu penalti [a, b]
                 'menang' => ($m->status === 'finished' && $m->pemenang_id)
                     ? ((int) $m->pemenang_id === (int) $m->tim_a_id ? 'a' : 'b') : null,
             ];
@@ -179,11 +182,17 @@ class SkorPublikController extends Controller
             'b'        => $m->timB?->nama_tim ?? 'Menunggu pemenang',
             'sa'       => $m->skor_a === null ? null : (int) $m->skor_a,
             'sb'       => $m->skor_b === null ? null : (int) $m->skor_b,
+            'tb'       => $m->ringkasTiebreak(),   // mis. "adu penalti 4-3"
+            'tbp'      => $m->singkatTiebreak(),   // mis. "pen 4-3"
+            'tbd'      => $m->tb_jenis ? [
+                'ot'  => $m->ot_a === null ? null : [(int) $m->ot_a, (int) $m->ot_b],     // skor perpanjangan [a, b]
+                'pen' => $m->tb_jenis === 'penalti' ? [(int) $m->tb_a, (int) $m->tb_b] : null, // skor adu penalti [a, b]
+            ] : null,
             'status'   => $m->status,
             'jam'      => $wib?->format('H.i'),
             'tgl'      => $wib?->locale('id')->translatedFormat('d M'),
             'iso'      => $wib?->toIso8601String(),
-            'pemenang' => $m->pemenang_id ? ($m->pemenang_id === $m->tim_a_id ? 'a' : 'b') : null,
+            'pemenang' => $m->pemenang_id ? ((int) $m->pemenang_id === (int) $m->tim_a_id ? 'a' : 'b') : null,
             'wasit'    => $m->wasit?->nama,
         ];
     }
