@@ -107,7 +107,7 @@ class WasitController extends Controller
                 return 'Selesaikan dulu pertandingan lain yang sedang berlangsung.';
             }
 
-            $m->update(['status' => 'live', 'mulai_at' => now(), 'skor_a' => 0, 'skor_b' => 0]);
+            $m->update(['status' => 'live', 'mulai_at' => now(), 'skor_a' => 0, 'skor_b' => 0, 'tb_jenis' => null, 'tb_a' => null, 'tb_b' => null, 'ot_a' => null, 'ot_b' => null]);
             $this->catat($m, $wasit, 'mulai');
 
             return true;
@@ -142,6 +142,10 @@ class WasitController extends Controller
                     throw new \DomainException('Pertandingan tidak sedang berlangsung.');
                 }
 
+                if ($m->tb_jenis) {
+                    throw new \DomainException('Tie-break sedang berjalan. Batalkan tie-break dulu bila ingin mengubah skor pertandingan.');
+                }
+
                 [$a, $b] = self::hitungSkor($m->kategori, (int) $m->skor_a, (int) $m->skor_b, $request->tim, $request->aksi);
 
                 $m->update(['skor_a' => $a, 'skor_b' => $b]);
@@ -163,6 +167,98 @@ class WasitController extends Controller
     }
 
     // =====================================================================
+    //  PENENTUAN PEMENANG BABAK GUGUR, dipanggil lewat fetch.
+    //  Skor seri -> perpanjangan waktu -> (bila masih seri) adu penalti.
+    //  Skornya disimpan terpisah (ot_* perpanjangan, tb_* penalti), skor pertandingan tidak berubah.
+    //  aksi: mulai (jenis: perpanjangan / penalti), lanjut (perpanjangan -> penalti), batal, tambah / kurang
+    // =====================================================================
+    public function tiebreak(Request $request, Pertandingan $pertandingan)
+    {
+        $wasit = $this->milik($pertandingan);
+
+        $request->validate([
+            'aksi'  => 'required|in:mulai,lanjut,batal,tambah,kurang',
+            'jenis' => 'nullable|in:perpanjangan,penalti',
+            'tim'   => 'nullable|in:a,b',
+        ]);
+
+        try {
+            $m = DB::transaction(function () use ($request, $pertandingan, $wasit) {
+                $m = Pertandingan::whereKey($pertandingan->id)->lockForUpdate()->first();
+
+                if ($m->status !== 'live') {
+                    throw new \DomainException('Pertandingan tidak sedang berlangsung.');
+                }
+                if ($m->tahap === 'grup') {
+                    throw new \DomainException('Perpanjangan dan adu penalti hanya untuk babak gugur. Di babak grup, hasil seri diperbolehkan.');
+                }
+
+                $aksi = $request->aksi;
+
+                if ($aksi === 'mulai') {
+                    if ((int) $m->skor_a !== (int) $m->skor_b) {
+                        throw new \DomainException('Skor belum seri, tidak perlu perpanjangan.');
+                    }
+                    if ($m->tb_jenis) {
+                        throw new \DomainException('Sudah berjalan. Batalkan dulu bila ingin mengulang dari awal.');
+                    }
+                    if (! $request->jenis) {
+                        throw new \DomainException('Pilih perpanjangan waktu atau adu penalti.');
+                    }
+                    $m->update($request->jenis === 'penalti'
+                        ? ['tb_jenis' => 'penalti', 'ot_a' => null, 'ot_b' => null, 'tb_a' => 0, 'tb_b' => 0]
+                        : ['tb_jenis' => 'perpanjangan', 'ot_a' => 0, 'ot_b' => 0, 'tb_a' => null, 'tb_b' => null]);
+                } elseif ($aksi === 'lanjut') {
+                    if ($m->tb_jenis !== 'perpanjangan') {
+                        throw new \DomainException('Adu penalti hanya bisa dilanjutkan dari perpanjangan waktu.');
+                    }
+                    if ((int) $m->ot_a !== (int) $m->ot_b) {
+                        throw new \DomainException('Perpanjangan sudah ada pemenangnya, tidak perlu adu penalti.');
+                    }
+                    $m->update(['tb_jenis' => 'penalti', 'tb_a' => 0, 'tb_b' => 0]);
+                } elseif ($aksi === 'batal') {
+                    $m->update(['tb_jenis' => null, 'ot_a' => null, 'ot_b' => null, 'tb_a' => null, 'tb_b' => null]);
+                } else {
+                    if (! $m->tb_jenis) {
+                        throw new \DomainException('Perpanjangan atau adu penalti belum dimulai.');
+                    }
+                    if (! $request->tim) {
+                        throw new \DomainException('Tim tidak dikenali.');
+                    }
+                    if ($m->tb_jenis === 'penalti') {
+                        [$a, $b] = self::hitungTiebreak((int) $m->tb_a, (int) $m->tb_b, $request->tim, $aksi);
+                        $m->update(['tb_a' => $a, 'tb_b' => $b]);
+                    } else {
+                        [$a, $b] = self::hitungTiebreak((int) $m->ot_a, (int) $m->ot_b, $request->tim, $aksi);
+                        $m->update(['ot_a' => $a, 'ot_b' => $b]);
+                    }
+                }
+
+                $m->refresh();
+                $skor = $m->tb_jenis === 'penalti' ? [(int) $m->tb_a, (int) $m->tb_b] : [(int) $m->ot_a, (int) $m->ot_b];
+                $this->catat($m, $wasit, 'tiebreak_' . $aksi, $request->tim, $skor);
+
+                return $m;
+            });
+        } catch (\DomainException $e) {
+            return response()->json(['pesan' => $e->getMessage()], 422);
+        }
+
+        $this->siarkan($m);
+
+        $penalti = $m->tb_jenis === 'penalti';
+
+        return response()->json([
+            'tb_jenis'     => $m->tb_jenis,
+            'a'            => (int) ($penalti ? $m->tb_a : $m->ot_a),   // skor tahap yang sedang berjalan
+            'b'            => (int) ($penalti ? $m->tb_b : $m->ot_b),
+            'ot_a'         => $m->ot_a === null ? null : (int) $m->ot_a,
+            'ot_b'         => $m->ot_b === null ? null : (int) $m->ot_b,
+            'siap_selesai' => $this->bolehSelesai($m) === true,
+        ]);
+    }
+
+    // =====================================================================
     //  SELESAI
     // =====================================================================
     public function selesai(Pertandingan $pertandingan)
@@ -179,9 +275,20 @@ class WasitController extends Controller
                 return $salah;
             }
 
-            $pemenang = $m->skor_a > $m->skor_b ? $m->tim_a_id : ($m->skor_b > $m->skor_a ? $m->tim_b_id : null);
+            $sisi = self::tentukanPemenang($m->tahap, (int) $m->skor_a, (int) $m->skor_b, $m->tb_jenis, (int) $m->ot_a, (int) $m->ot_b, (int) $m->tb_a, (int) $m->tb_b);
+            $pemenang = $sisi === 'a' ? $m->tim_a_id : ($sisi === 'b' ? $m->tim_b_id : null);
 
-            $m->update(['status' => 'finished', 'selesai_at' => now(), 'pemenang_id' => $pemenang]);
+            // Tie-break hanya dicatat bila skor utama memang seri di babak gugur
+            $pakaiTb = $m->tahap !== 'grup' && (int) $m->skor_a === (int) $m->skor_b && $m->tb_jenis;
+
+            $m->update([
+                'status' => 'finished', 'selesai_at' => now(), 'pemenang_id' => $pemenang,
+                'tb_jenis' => $pakaiTb ? $m->tb_jenis : null,
+                'ot_a' => $pakaiTb && $m->ot_a !== null ? (int) $m->ot_a : null,
+                'ot_b' => $pakaiTb && $m->ot_b !== null ? (int) $m->ot_b : null,
+                'tb_a' => $pakaiTb && $m->tb_jenis === 'penalti' ? (int) $m->tb_a : null,
+                'tb_b' => $pakaiTb && $m->tb_jenis === 'penalti' ? (int) $m->tb_b : null,
+            ]);
             $this->catat($m, $wasit, 'selesai');
 
             // Babak gugur: pemenang (dan yang kalah, untuk laga juara 3) langsung naik ke laga berikutnya
@@ -199,7 +306,8 @@ class WasitController extends Controller
         $this->siarkan($hasil);
 
         $ket = $hasil->pemenang_id
-            ? 'Pemenang: ' . ($hasil->pemenang_id === $hasil->tim_a_id ? $hasil->timA->nama_tim : $hasil->timB->nama_tim) . '.'
+            ? 'Pemenang: ' . ((int) $hasil->pemenang_id === (int) $hasil->tim_a_id ? $hasil->timA->nama_tim : $hasil->timB->nama_tim)
+                . ($hasil->tb_jenis ? ' (' . $hasil->ringkasTiebreak() . ')' : '') . '.'
             : 'Hasil seri.';
 
         if ($hasil->tahap !== 'grup' && $hasil->menang_ke_id) {
@@ -226,7 +334,7 @@ class WasitController extends Controller
                 return 'Pertandingan yang sudah ada skornya tidak bisa dibatalkan. Kurangi skor sampai 0 - 0 dulu.';
             }
 
-            $m->update(['status' => 'scheduled', 'mulai_at' => null, 'skor_a' => null, 'skor_b' => null]);
+            $m->update(['status' => 'scheduled', 'mulai_at' => null, 'skor_a' => null, 'skor_b' => null, 'tb_jenis' => null, 'tb_a' => null, 'tb_b' => null]);
             $this->catat($m, $wasit, 'batal');
 
             return true;
@@ -279,20 +387,69 @@ class WasitController extends Controller
         return [$nilai['a'], $nilai['b']];
     }
 
-    /** true bila pertandingan boleh diakhiri, selain itu pesan alasan. */
-    private function bolehSelesai(Pertandingan $m): bool|string
+    /** Skor tie-break: 0..99, tidak ada aturan lain (penalti dan ronde tambahan bisa terus bertambah). */
+    public static function hitungTiebreak(int $a, int $b, string $tim, string $aksi): array
     {
-        $a = (int) $m->skor_a;
-        $b = (int) $m->skor_b;
+        $nilai = ['a' => $a, 'b' => $b];
 
-        if ($m->kategori === 'Robot Sumo' && max($a, $b) < self::SUMO_MENANG) {
+        if ($aksi === 'kurang') {
+            if ($nilai[$tim] <= 0) {
+                throw new \DomainException('Skor tie-break sudah 0.');
+            }
+            $nilai[$tim]--;
+        } else {
+            if ($nilai[$tim] >= 99) {
+                throw new \DomainException('Skor maksimal 99.');
+            }
+            $nilai[$tim]++;
+        }
+
+        return [$nilai['a'], $nilai['b']];
+    }
+
+    /**
+     * Pemenang pertandingan: 'a', 'b', atau null (seri, hanya mungkin di babak grup).
+     * Skor utama seri di babak gugur: dilihat skor perpanjangan, bila masih sama baru skor adu penalti.
+     */
+    public static function tentukanPemenang(string $tahap, int $a, int $b, ?string $tbJenis, int $otA, int $otB, int $tbA, int $tbB): ?string
+    {
+        if ($a !== $b) {
+            return $a > $b ? 'a' : 'b';
+        }
+        if ($tahap === 'grup' || ! $tbJenis) {
+            return null;
+        }
+        if ($tbJenis === 'penalti') {
+            return $tbA === $tbB ? null : ($tbA > $tbB ? 'a' : 'b');
+        }
+
+        return $otA === $otB ? null : ($otA > $otB ? 'a' : 'b');   // perpanjangan
+    }
+
+    /** true bila pertandingan boleh diakhiri, selain itu pesan alasan (fungsi murni, mudah diuji). */
+    public static function periksaSelesai(string $kategori, string $tahap, int $a, int $b, ?string $tbJenis, int $otA, int $otB, int $tbA, int $tbB): bool|string
+    {
+        if ($kategori === 'Robot Sumo' && max($a, $b) < self::SUMO_MENANG) {
             return 'Robot Sumo: pertandingan selesai setelah salah satu tim memenangkan ' . self::SUMO_MENANG . ' ronde.';
         }
-        if ($m->tahap !== 'grup' && $a === $b) {
-            return 'Babak gugur tidak boleh seri. Tentukan pemenangnya dulu.';
+        if ($tahap !== 'grup' && $a === $b) {
+            if (! $tbJenis) {
+                return 'Skor seri. Babak gugur harus ada pemenang: mulai perpanjangan waktu dulu.';
+            }
+            if ($tbJenis === 'perpanjangan' && $otA === $otB) {
+                return 'Perpanjangan masih seri. Lanjutkan ke adu penalti.';
+            }
+            if ($tbJenis === 'penalti' && $tbA === $tbB) {
+                return 'Skor adu penalti masih sama. Lanjutkan sampai ada pemenang.';
+            }
         }
 
         return true;
+    }
+
+    private function bolehSelesai(Pertandingan $m): bool|string
+    {
+        return self::periksaSelesai($m->kategori, $m->tahap, (int) $m->skor_a, (int) $m->skor_b, $m->tb_jenis, (int) $m->ot_a, (int) $m->ot_b, (int) $m->tb_a, (int) $m->tb_b);
     }
 
     /**
@@ -310,15 +467,15 @@ class WasitController extends Controller
         }
     }
 
-    private function catat(Pertandingan $m, Wasit $wasit, string $aksi, ?string $tim = null): void
+    private function catat(Pertandingan $m, Wasit $wasit, string $aksi, ?string $tim = null, ?array $skor = null): void
     {
         PertandinganLog::create([
             'pertandingan_id' => $m->id,
             'wasit_id'        => $wasit->id,
             'aksi'            => $aksi,
             'tim'             => $tim,
-            'skor_a'          => (int) $m->skor_a,
-            'skor_b'          => (int) $m->skor_b,
+            'skor_a'          => $skor[0] ?? (int) $m->skor_a,   // aksi tie-break mencatat skor tie-break
+            'skor_b'          => $skor[1] ?? (int) $m->skor_b,
         ]);
     }
 

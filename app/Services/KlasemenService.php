@@ -5,17 +5,9 @@ namespace App\Services;
 use App\Models\Grup;
 use App\Models\Pertandingan;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
-/**
- * Klasemen babak grup, dihitung langsung dari pertandingan berstatus "finished".
- *
- * Urutan peringkat:
- *   1. Poin               (menang 3, seri 1, kalah 0)
- *   2. Selisih skor       (soccer: selisih gol, sumo: selisih ronde)
- *   3. Skor masuk         (soccer: gol masuk, sumo: ronde dimenangkan)
- *   4. Head-to-head       (hasil pertemuan langsung dua tim yang masih sama)
- *   5. Nama tim           (urutan abjad, sekadar penentu terakhir; undi/penentuan manual oleh panitia bila perlu)
- */
 class KlasemenService
 {
     public const POIN_MENANG = 3;
@@ -25,9 +17,20 @@ class KlasemenService
     /** Jumlah tim terbaik per grup yang lolos ke babak gugur. */
     public const LOLOS = 2;
 
-    /**
-     * @return Collection<int, array{grup: Grup, baris: array, selesai: int, total: int, tuntas: bool}>
-     */
+    /** Aturan peringkat dalam kalimat, untuk ditampilkan di halaman admin dan layar skor. */
+    public static function aturan(bool $sumo): array
+    {
+        $satuan = $sumo ? 'ronde' : 'gol';
+
+        return [
+            'Poin: menang 3, seri 1, kalah 0.',
+            'Selisih ' . $satuan . ' (' . $satuan . ' masuk dikurangi ' . $satuan . ' kemasukan).',
+            ($sumo ? 'Ronde dimenangkan' : 'Gol masuk') . ' terbanyak.',
+            'Head-to-head: hanya pertandingan antar tim yang masih sama, dihitung poin, lalu selisih, lalu ' . $satuan . ' masuk dari pertemuan mereka saja.',
+            'Undian oleh panitia bila masih sama persis. Hasil undian tercatat dan terkunci setelah babak gugur dibuat.',
+        ];
+    }
+
     public function hitung(string $kategori): Collection
     {
         $grups = Grup::where('kategori', $kategori)->with('tims')->orderBy('nama')->get();
@@ -36,33 +39,38 @@ class KlasemenService
             ->get(['id', 'grup_id', 'tim_a_id', 'tim_b_id', 'skor_a', 'skor_b', 'status'])
             ->groupBy('grup_id');
 
-        return $grups->map(function (Grup $g) use ($laga) {
+        $undian = Schema::hasColumn('grup_tim', 'undian')
+            ? DB::table('grup_tim')->whereIn('grup_id', $grups->pluck('id'))->whereNotNull('undian')->pluck('undian', 'registrasi_id')->all()
+            : [];
+
+        return $grups->map(function (Grup $g) use ($laga, $undian) {
             $semua   = $laga->get($g->id, collect());
             $selesai = $semua->where('status', 'finished');
+            $tuntas  = $semua->count() > 0 && $selesai->count() === $semua->count();
 
             $baris = self::susun(
                 $g->tims->pluck('nama_tim', 'id')->all(),
-                $selesai->map(fn ($m) => ['a' => $m->tim_a_id, 'b' => $m->tim_b_id, 'sa' => (int) $m->skor_a, 'sb' => (int) $m->skor_b])->all()
+                $selesai->map(fn ($m) => ['a' => $m->tim_a_id, 'b' => $m->tim_b_id, 'sa' => (int) $m->skor_a, 'sb' => (int) $m->skor_b])->all(),
+                $undian,
+                $tuntas
             );
 
+            $seri = $tuntas ? self::himpunanSeri($baris) : [];
+
             return [
-                'grup'    => $g,
-                'baris'   => $baris,
-                'selesai' => $selesai->count(),
-                'total'   => $semua->count(),
-                'tuntas'  => $semua->count() > 0 && $selesai->count() === $semua->count(),
+                'grup'        => $g,
+                'baris'       => $baris,
+                'selesai'     => $selesai->count(),
+                'total'       => $semua->count(),
+                'tuntas'      => $tuntas,
+                'perluUndian' => $seri !== [],
+                'seriUndian'  => $seri,
+                'sudahUndi'   => collect($baris)->contains(fn ($b) => $b['catatan'] === 'Undian'),
             ];
         })->values();
     }
 
-    /**
-     * Inti perhitungan (fungsi murni, tanpa database, mudah diuji).
-     *
-     * @param  array<int,string> $tims  [id => nama]
-     * @param  array<int,array{a:int,b:int,sa:int,sb:int}> $laga  hanya pertandingan yang sudah selesai
-     * @return array<int,array<string,mixed>> baris klasemen terurut, lengkap dengan 'peringkat' dan 'lolos'
-     */
-    public static function susun(array $tims, array $laga): array
+    public static function susun(array $tims, array $laga, array $undian = [], bool $tuntas = true): array
     {
         $baris = [];
         foreach ($tims as $id => $nama) {
@@ -70,27 +78,25 @@ class KlasemenService
                 'id' => $id, 'nama' => $nama,
                 'main' => 0, 'menang' => 0, 'seri' => 0, 'kalah' => 0,
                 'gm' => 0, 'gk' => 0, 'selisih' => 0, 'poin' => 0,
+                'catatan' => null, 'perlu_undian' => false, 'seri_kunci' => null,
             ];
         }
 
-        $h2h = []; // $h2h[x][y] = poin x saat bertemu y
-
+        $sah = [];
         foreach ($laga as $m) {
             if (! isset($baris[$m['a']], $baris[$m['b']])) {
-                continue; // tim sudah dikeluarkan dari grup
+                continue;
             }
+            $sah[] = $m;
 
-            foreach ([[$m['a'], $m['b'], $m['sa'], $m['sb']], [$m['b'], $m['a'], $m['sb'], $m['sa']]] as [$x, $y, $sx, $sy]) {
+            foreach ([[$m['a'], $m['sa'], $m['sb']], [$m['b'], $m['sb'], $m['sa']]] as [$x, $sx, $sy]) {
                 $baris[$x]['main']++;
                 $baris[$x]['gm'] += $sx;
                 $baris[$x]['gk'] += $sy;
 
-                if ($sx > $sy)      { $baris[$x]['menang']++; $p = self::POIN_MENANG; }
-                elseif ($sx === $sy) { $baris[$x]['seri']++;   $p = self::POIN_SERI; }
-                else                 { $baris[$x]['kalah']++;  $p = self::POIN_KALAH; }
-
-                $baris[$x]['poin'] += $p;
-                $h2h[$x][$y] = ($h2h[$x][$y] ?? 0) + $p;
+                if ($sx > $sy)       { $baris[$x]['menang']++; $baris[$x]['poin'] += self::POIN_MENANG; }
+                elseif ($sx === $sy) { $baris[$x]['seri']++;   $baris[$x]['poin'] += self::POIN_SERI; }
+                else                 { $baris[$x]['kalah']++;  $baris[$x]['poin'] += self::POIN_KALAH; }
             }
         }
 
@@ -99,18 +105,132 @@ class KlasemenService
         }
         unset($b);
 
-        $urut = array_values($baris);
-        usort($urut, function ($x, $y) use ($h2h) {
-            return ([$y['poin'], $y['selisih'], $y['gm']] <=> [$x['poin'], $x['selisih'], $x['gm']])
-                ?: (($h2h[$y['id']][$x['id']] ?? 0) <=> ($h2h[$x['id']][$y['id']] ?? 0))
-                ?: strcasecmp($x['nama'], $y['nama']);
-        });
+        $urut = self::urutkan(array_values($baris), $sah, $undian);
 
         foreach ($urut as $i => &$b) {
             $b['peringkat'] = $i + 1;
             $b['lolos']     = $i < self::LOLOS;
         }
+        unset($b);
+
+        $awal = [];
+        foreach ($urut as $b) {
+            if ($b['seri_kunci'] !== null && ! isset($awal[$b['seri_kunci']])) {
+                $awal[$b['seri_kunci']] = $b['peringkat'];
+            }
+        }
+        foreach ($urut as &$b) {
+            $b['awal_seri'] = $b['seri_kunci'] !== null ? $awal[$b['seri_kunci']] : null;
+            if ($b['seri_kunci'] !== null) {
+                $penting = $tuntas && $b['awal_seri'] <= self::LOLOS;
+                $b['perlu_undian'] = $penting;
+                $b['catatan']      = $penting ? 'Perlu undian' : null;
+                if (! $penting) {
+                    $b['seri_kunci'] = null;
+                }
+            }
+        }
+        unset($b);
 
         return $urut;
+    }
+
+    public static function himpunanSeri(array $baris): array
+    {
+        $hasil = [];
+        foreach ($baris as $b) {
+            if ($b['perlu_undian'] && $b['seri_kunci'] !== null) {
+                $hasil[$b['seri_kunci']][] = ['id' => $b['id'], 'nama' => $b['nama']];
+            }
+        }
+
+        return array_values($hasil);
+    }
+
+    // ------------------------------------------------------------------ INTERNAL
+
+    private static function kunci(array $b): array
+    {
+        return [$b['poin'], $b['selisih'], $b['gm']];
+    }
+
+    private static function urutkan(array $kelompok, array $laga, array $undian): array
+    {
+        usort($kelompok, fn ($x, $y) => self::kunci($y) <=> self::kunci($x) ?: strcasecmp($x['nama'], $y['nama']));
+
+        $hasil = [];
+        foreach (self::potong($kelompok, [self::class, 'kunci']) as $blok) {
+            array_push($hasil, ...(count($blok) === 1 ? $blok : self::pecah($blok, $laga, $undian)));
+        }
+
+        return $hasil;
+    }
+
+    private static function potong(array $urut, callable $kunci): array
+    {
+        $blok = [];
+        foreach ($urut as $b) {
+            $k = json_encode($kunci($b));
+            if ($blok && $k === $blok[array_key_last($blok)]['k']) {
+                $blok[array_key_last($blok)]['isi'][] = $b;
+            } else {
+                $blok[] = ['k' => $k, 'isi' => [$b]];
+            }
+        }
+
+        return array_column($blok, 'isi');
+    }
+
+    private static function pecah(array $blok, array $laga, array $undian): array
+    {
+        $ids  = array_column($blok, 'id');
+        $mini = array_fill_keys($ids, ['poin' => 0, 'selisih' => 0, 'gm' => 0]);
+
+        foreach ($laga as $m) {
+            if (! in_array($m['a'], $ids, true) || ! in_array($m['b'], $ids, true)) {
+                continue;
+            }
+            foreach ([[$m['a'], $m['sa'], $m['sb']], [$m['b'], $m['sb'], $m['sa']]] as [$x, $sx, $sy]) {
+                $mini[$x]['gm'] += $sx;
+                $mini[$x]['selisih'] += $sx - $sy;
+                $mini[$x]['poin'] += $sx > $sy ? self::POIN_MENANG : ($sx === $sy ? self::POIN_SERI : self::POIN_KALAH);
+            }
+        }
+
+        $kunciMini = fn ($b) => [$mini[$b['id']]['poin'], $mini[$b['id']]['selisih'], $mini[$b['id']]['gm']];
+        usort($blok, fn ($x, $y) => $kunciMini($y) <=> $kunciMini($x) ?: strcasecmp($x['nama'], $y['nama']));
+        $sub = self::potong($blok, $kunciMini);
+
+        $hasil = [];
+
+        if (count($sub) === 1) {
+            $tanda = json_encode([self::kunci($blok[0]), $kunciMini($blok[0])]);
+            usort($blok, fn ($x, $y) => ($undian[$x['id']] ?? PHP_INT_MAX) <=> ($undian[$y['id']] ?? PHP_INT_MAX) ?: strcasecmp($x['nama'], $y['nama']));
+
+            foreach (self::potong($blok, fn ($b) => [$undian[$b['id']] ?? null]) as $kel) {
+                foreach ($kel as $b) {
+                    $diundi = count($kel) === 1 && isset($undian[$b['id']]);
+                    $b['catatan']    = $diundi ? 'Undian' : null;
+                    $b['seri_kunci'] = $diundi ? null : $tanda . '|' . ($undian[$kel[0]['id']] ?? 'x');
+                    $hasil[] = $b;
+                }
+            }
+
+            return $hasil;
+        }
+
+        foreach ($sub as $s) {
+            if (count($s) === 1) {
+                $s[0]['catatan'] = 'Head-to-head';
+                $hasil[] = $s[0];
+            } else {
+                foreach (self::pecah($s, $laga, $undian) as $b) {
+                    $b['catatan'] = $b['catatan'] ?? 'Head-to-head';
+                    $hasil[] = $b;
+                }
+            }
+        }
+
+        return $hasil;
     }
 }

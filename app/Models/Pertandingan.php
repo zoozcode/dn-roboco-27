@@ -13,6 +13,7 @@ class Pertandingan extends Model
         'jadwal', 'durasi', 'wasit_id', 'status', 'mulai_at', 'selesai_at',
         'skor_a', 'skor_b', 'pemenang_id',
         'menang_ke_id', 'menang_ke_slot', 'kalah_ke_id', 'kalah_ke_slot',
+        'tb_jenis', 'tb_a', 'tb_b', 'ot_a', 'ot_b',
     ];
 
     protected $casts = [
@@ -49,5 +50,37 @@ class Pertandingan extends Model
             'juara3' => 'Juara 3',
             default  => strtoupper((string) $this->tahap),
         };
+    }
+
+    /**
+     * Penentuan pemenang babak gugur untuk ditampilkan penuh, mis. "perpanjangan 0-0, adu penalti 4-3".
+     * tb_jenis = tahap terakhir yang dicapai: perpanjangan atau penalti. Null bila tidak ada.
+     */
+    public function ringkasTiebreak(): ?string
+    {
+        if (! $this->tb_jenis) {
+            return null;
+        }
+        $bagian = [];
+        if ($this->ot_a !== null) {
+            $bagian[] = 'perpanjangan ' . (int) $this->ot_a . '-' . (int) $this->ot_b;
+        }
+        if ($this->tb_jenis === 'penalti') {
+            $bagian[] = 'adu penalti ' . (int) $this->tb_a . '-' . (int) $this->tb_b;
+        }
+
+        return implode(', ', $bagian);
+    }
+
+    /** Versi pendek untuk tempat sempit: "pen 4-3" atau "perp 1-0". */
+    public function singkatTiebreak(): ?string
+    {
+        if (! $this->tb_jenis) {
+            return null;
+        }
+
+        return $this->tb_jenis === 'penalti'
+            ? 'pen ' . (int) $this->tb_a . '-' . (int) $this->tb_b
+            : 'perp ' . (int) $this->ot_a . '-' . (int) $this->ot_b;
     }
 }

@@ -19,11 +19,8 @@
         /* Kepala */
         .kepala { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding-bottom: 18px; border-bottom: 1px solid var(--garis); }
         .merek { display: flex; align-items: center; gap: 14px; }
-        .logo{
-            padding: 10px;
-            background-color: white;
-            border-radius: 20px;
-        }
+        .logo { width: 46px; height: 46px; display: grid; place-items: center; background: var(--volt); color: #000; font-weight: 700; font-size: 18px; clip-path: polygon(0 0, 100% 0, 100% 70%, 70% 100%, 0 100%); }
+        .merek h1 { font-size: 22px; letter-spacing: .12em; text-transform: uppercase; line-height: 1.1; }
         .merek h1 span { color: var(--volt); }
         .merek p { font-size: 12px; letter-spacing: .2em; color: var(--abu); text-transform: uppercase; margin-top: 3px; }
         .kontrol { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
@@ -59,6 +56,7 @@
         .titik { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
         .titik b { width: 30px; height: 6px; background: #333; }
         .titik b.isi { background: var(--volt); box-shadow: 0 0 10px rgba(240,225,0,.6); }
+        .papan-tb { margin-top: 12px; text-align: center; font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--volt); }
         .papan-bawah { margin-top: 14px; text-align: center; font-size: 12px; letter-spacing: .12em; color: var(--abu); text-transform: uppercase; }
 
         .kosong { padding: 34px 20px; border: 1px dashed var(--garis); color: var(--abu); text-align: center; letter-spacing: .06em; }
@@ -168,15 +166,11 @@
 <div class="wrap">
     <header class="kepala">
         <div class="merek">
-                <a href="/">
-                <div class="logo">
-                    <img src="image/logo_dn-roboco.png" width="80" alt="">
-                </div>
-            </a>
-                <div>
-                    <h1>DN Roboco <span>2027</span></h1>
-                    <p>Layar skor</p>
-                </div>
+            <div class="logo">DN</div>
+            <div>
+                <h1>DN Roboco <span>2027</span></h1>
+                <p>Layar skor</p>
+            </div>
         </div>
         <div class="kontrol">
             <button class="tab" data-kat="semua">Semua</button>
@@ -212,7 +206,9 @@
     <section class="seksi" id="sKlasemen">
         <h2>Klasemen</h2>
         <div id="klasemen"></div>
-        <p class="catatan">Menang 3 poin, seri 1, kalah 0. Dua tim teratas tiap grup (garis kuning) lolos ke babak gugur.</p>
+        <p class="catatan">Menang 3 poin, seri 1, kalah 0. Dua tim teratas tiap grup (garis kuning) lolos ke babak gugur.
+            Bila poin sama: selisih skor, lalu skor masuk, lalu head-to-head (H2H), lalu undian panitia.
+            Babak gugur tidak boleh seri: perpanjangan waktu, lalu adu penalti.</p>
     </section>
 
     <footer class="kaki">DN Roboco 2027 &middot; skor diperbarui otomatis</footer>
@@ -286,6 +282,7 @@
             });
             // urutan: tim A, pemisah, tim B (pemisah disisipkan sebelum tim B di atas)
             p.appendChild(baris);
+            if (m.tb) p.appendChild(el('div', 'papan-tb', m.tb));
             p.appendChild(el('div', 'papan-bawah', (m.sumo ? 'Pemenang: ' + SUMO_MENANG + ' ronde' : 'Sepak bola robot') + (m.wasit ? ' · Wasit ' + m.wasit : '')));
             grid.appendChild(p);
         });
@@ -318,7 +315,9 @@
             isi.appendChild(el('span', m.pemenang === 'b' ? 'menang' : '', m.b));
             var ket = el('div', 'ket'); ket.appendChild(el('span', 'kat', m.kategori)); ket.appendChild(document.createTextNode(' · ' + m.tahap + (m.pemenang ? '' : ' · Seri')));
             isi.appendChild(ket); r.appendChild(isi);
-            r.appendChild(el('div', 'hasil-skor', m.sa + ' - ' + m.sb));
+            var sk = el('div', 'hasil-skor', m.sa + ' - ' + m.sb);
+            if (m.tbp) { var kc = el('small', null, m.tbp); kc.style.cssText = 'display:block;text-align:right;font-size:11px;font-weight:500;letter-spacing:.06em;color:var(--abu)'; sk.appendChild(kc); }
+            r.appendChild(sk);
             box.appendChild(r);
         });
     }
@@ -343,7 +342,10 @@
                 var tbody = el('tbody');
                 g.baris.forEach(function (b) {
                     var row = el('tr', b.lolos ? 'lolos' : '');
-                    row.appendChild(el('td', 'no', b.no)); row.appendChild(el('td', null, b.nama));
+                    row.appendChild(el('td', 'no', b.no));
+                    var tdNama = el('td', null, b.nama);
+                    if (b.cat === 'Head-to-head' || b.cat === 'Undian') { var tg = el('small', null, b.cat === 'Undian' ? 'UNDIAN' : 'H2H'); tg.style.cssText = 'margin-left:6px;padding:1px 6px;border:1px solid var(--abu);color:var(--abu);font-size:10px;letter-spacing:.06em'; tdNama.appendChild(tg); }
+                    row.appendChild(tdNama);
                     row.appendChild(el('td', null, b.main)); row.appendChild(el('td', null, b.mn));
                     row.appendChild(el('td', 'opsional', b.s)); row.appendChild(el('td', null, b.k));
                     row.appendChild(el('td', null, b.sel > 0 ? '+' + b.sel : b.sel)); row.appendChild(el('td', 'poin', b.poin));
@@ -389,7 +391,7 @@
         });
         c.appendChild(baris);
         var ket = el('div', 'pk-ket'); ket.appendChild(el('b', null, m.kode));
-        ket.appendChild(document.createTextNode(' · ' + (m.jam || '--.--') + ' WIB'));
+        ket.appendChild(document.createTextNode(' · ' + (m.jam || '--.--') + ' WIB' + (m.tbp ? ' · ' + m.tbp : '')));
         if (m.status === 'live') ket.appendChild(el('em', null, 'LIVE'));
         c.appendChild(ket);
         return c;

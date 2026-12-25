@@ -14,6 +14,9 @@
         .tbl-klas td.poin { font-weight: 800; color: #111827; }
         .no-urut { display: inline-flex; width: 26px; height: 26px; align-items: center; justify-content: center; border-radius: 999px; font-size: 12px; font-weight: 700; background: #f3f4f6; color: #6b7280; }
         tr.lolos .no-urut { background: #f59e0b; color: #fff; }
+        .cat { margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+        .cat.h2h { background: #e0e7ff; color: #4338ca; } .cat.undian { background: #fce7f3; color: #be185d; }
+        .swal2-container { z-index: 99999; }
         @media (max-width: 520px) { .kolom-opsional { display: none; } }
     </style>
 
@@ -35,6 +38,26 @@
             @foreach ($daftarKategori as $k)
                 <a href="{{ url('klasemen?kategori=' . urlencode($k)) }}" @class(['tab-kat', 'aktif' => $k === $kategori])>{{ $k }}</a>
             @endforeach
+        </div>
+
+        {{-- Aturan peringkat & seri --}}
+        <div class="mb-6 grid gap-4 lg:grid-cols-2">
+            <div class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
+                <h2 class="text-sm font-bold text-gray-700">Aturan peringkat babak grup</h2>
+                <p class="mt-1 text-xs text-gray-400">Dipakai berurutan, pindah ke aturan berikutnya hanya bila masih sama.</p>
+                <ol class="mt-3 list-decimal space-y-1.5 pl-5 text-sm text-gray-600">
+                    @foreach ($aturan as $a) <li>{{ $a }}</li> @endforeach
+                </ol>
+            </div>
+            <div class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
+                <h2 class="text-sm font-bold text-gray-700">Seri</h2>
+                <ul class="mt-3 list-disc space-y-1.5 pl-5 text-sm text-gray-600">
+                    <li><b>Babak grup:</b> tidak ada perpanjangan. Hasil seri diperbolehkan (soccer), masing-masing tim mendapat 1 poin, dan peringkat yang sama dipisahkan head-to-head.</li>
+                    <li><b>Babak gugur:</b> tidak boleh seri. Seri dilanjutkan <b>perpanjangan waktu</b>, bila masih seri dilanjutkan <b>adu penalti</b>. Skornya dicatat terpisah dan hanya menentukan pemenang.</li>
+                    <li>Robot Sumo memakai sistem {{ \App\Http\Controllers\WasitController::SUMO_MENANG }} ronde menang, jadi tidak pernah seri.</li>
+                    <li>Skor perpanjangan dan adu penalti tidak dihitung di klasemen.</li>
+                </ul>
+            </div>
         </div>
 
         @if ($data->isEmpty())
@@ -66,6 +89,38 @@
                             </span>
                         </header>
 
+                        @if ($d['perluUndian'])
+                            <div class="m-4 rounded-xl border border-amber-300 bg-amber-50 p-4">
+                                <p class="text-sm font-bold text-amber-900">Perlu undian</p>
+                                @foreach ($d['seriUndian'] as $kel)
+                                    <p class="mt-1 text-sm text-amber-800">Masih sama persis (poin, selisih, skor masuk, dan head-to-head): <b>{{ collect($kel)->pluck('nama')->implode(', ') }}</b>.</p>
+                                @endforeach
+                                @if ($gugurAda)
+                                    <p class="mt-2 text-xs text-amber-700">Babak gugur sudah dibuat, undian dikunci.</p>
+                                @else
+                                    <form action="{{ url('klasemen/undi') }}" method="POST" class="mt-3">
+                                        @csrf
+                                        <input type="hidden" name="kategori" value="{{ $kategori }}">
+                                        <input type="hidden" name="grup_id" value="{{ $d['grup']->id }}">
+                                        <button type="submit" class="rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-600"
+                                            data-konfirmasi="Tim yang masih sama persis diundi secara acak. Hasilnya dicatat dan menentukan peringkat." data-judul="Undi sekarang?" data-ya="Ya, undi">Undi sekarang</button>
+                                    </form>
+                                @endif
+                            </div>
+                        @elseif ($d['sudahUndi'])
+                            <div class="m-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-pink-200 bg-pink-50 px-4 py-3">
+                                <p class="text-sm text-pink-800">Sebagian peringkat ditentukan lewat <b>undian</b>.</p>
+                                @unless ($gugurAda)
+                                    <form action="{{ url('klasemen/undi') }}" method="POST">
+                                        @csrf @method('DELETE')
+                                        <input type="hidden" name="kategori" value="{{ $kategori }}">
+                                        <input type="hidden" name="grup_id" value="{{ $d['grup']->id }}">
+                                        <button type="submit" class="text-xs font-semibold text-pink-700 underline" data-konfirmasi="Hasil undian grup ini dihapus, lalu bisa diundi ulang." data-judul="Hapus hasil undian?" data-ya="Ya, hapus" data-warna="#dc2626" data-icon="warning">Hapus hasil undian</button>
+                                    </form>
+                                @endunless
+                            </div>
+                        @endif
+
                         <div class="overflow-x-auto">
                             <table class="tbl-klas">
                                 <thead>
@@ -88,7 +143,9 @@
                                             <td><span class="no-urut">{{ $b['peringkat'] }}</span></td>
                                             <td class="font-semibold text-gray-800">
                                                 {{ $b['nama'] }}
-                                                @if ($b['lolos'] && $d['tuntas'])
+                                                @if ($b['catatan'] === 'Head-to-head') <span class="cat h2h" title="Dipisahkan oleh hasil pertemuan langsung">H2H</span> @endif
+                                                @if ($b['catatan'] === 'Undian') <span class="cat undian" title="Dipisahkan oleh undian panitia">Undian</span> @endif
+                                                @if ($b['lolos'] && $d['tuntas'] && ! $b['perlu_undian'])
                                                     <span class="ml-1 rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold uppercase text-white">Lolos</span>
                                                 @endif
                                             </td>
@@ -113,7 +170,7 @@
 
             <p class="mt-5 text-xs leading-relaxed text-gray-400">
                 Keterangan: M = main, Mn = menang, S = seri, K = kalah, {{ $sumo ? 'RM/RK = ronde menang/kalah, SR = selisih ronde' : 'GM/GK = gol masuk/kemasukan, SG = selisih gol' }}.
-                Menang = 3 poin, seri = 1, kalah = 0. Urutan: poin, selisih, {{ $sumo ? 'ronde menang' : 'gol masuk' }}, hasil pertemuan langsung, lalu nama tim.
+                Menang = 3 poin, seri = 1, kalah = 0. Urutan peringkat lengkap ada di kartu Aturan di atas. H2H = dipisahkan hasil pertemuan langsung.
                 Baris berlatar kuning adalah zona lolos ({{ $lolosPerGrup }} teratas).
             </p>
         @endif
@@ -129,6 +186,24 @@
                 if (cek.checked) timer = setInterval(function () { location.reload(); }, 15000);
             }
             cek.addEventListener('change', atur); atur();
+        })();
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
+    <script>
+        (function () {
+            var lolos = false;
+            document.addEventListener('click', function (e) {
+                var b = e.target.closest('[data-konfirmasi]');
+                if (!b) return;
+                if (lolos) { lolos = false; return; }
+                e.preventDefault();
+                Swal.fire({
+                    icon: b.dataset.icon || 'question', title: b.dataset.judul || 'Yakin?', text: b.dataset.konfirmasi,
+                    showCancelButton: true, confirmButtonColor: b.dataset.warna || '#f59e0b', cancelButtonColor: '#6b7280',
+                    confirmButtonText: b.dataset.ya || 'Ya', cancelButtonText: 'Batal', reverseButtons: true
+                }).then(function (r) { if (r.isConfirmed && b.form) { lolos = true; b.form.requestSubmit(b); } });
+            });
         })();
     </script>
 @endsection

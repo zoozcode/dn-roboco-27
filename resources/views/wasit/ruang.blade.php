@@ -9,7 +9,13 @@
         $wib = $m->jadwal?->copy()->timezone('Asia/Jakarta');
         $labelSkor = $sumo ? 'Ronde dimenangkan' : 'Gol';
         $tim = ['a' => ($m->timA?->nama_tim ?? 'Menunggu'), 'b' => ($m->timB?->nama_tim ?? 'Menunggu')];
-        $namaAksi = ['mulai' => 'Pertandingan dimulai', 'tambah' => '+1', 'kurang' => '-1', 'selesai' => 'Pertandingan selesai', 'batal' => 'Mulai dibatalkan'];
+        $namaAksi = ['mulai' => 'Pertandingan dimulai', 'tambah' => '+1', 'kurang' => '-1', 'selesai' => 'Pertandingan selesai', 'batal' => 'Mulai dibatalkan',
+                     'tiebreak_mulai' => 'Perpanjangan / penalti dimulai', 'tiebreak_lanjut' => 'Lanjut adu penalti', 'tiebreak_tambah' => '+1 tie-break', 'tiebreak_kurang' => '-1 tie-break', 'tiebreak_batal' => 'Tie-break dibatalkan'];
+        $gugur = $m->tahap !== 'grup';
+        $namaTb = ['perpanjangan' => 'Perpanjangan waktu', 'penalti' => 'Adu penalti'];
+        // skor tahap yang sedang berjalan (perpanjangan atau penalti)
+        $tbA = $m->tb_jenis === 'penalti' ? (int) $m->tb_a : (int) $m->ot_a;
+        $tbB = $m->tb_jenis === 'penalti' ? (int) $m->tb_b : (int) $m->ot_b;
     @endphp
 
     <a href="{{ url('wasit') }}" class="mb-4 inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-gray-600 transition hover:border-amber-400 hover:text-amber-700">
@@ -67,7 +73,10 @@
         @if ($selesai)
             <div class="border-t border-white/10 bg-emerald-500/10 px-5 py-4 text-center text-sm font-semibold text-emerald-300">
                 @if ($m->pemenang_id)
-                    Pemenang: {{ $m->pemenang_id === $m->tim_a_id ? $tim['a'] : $tim['b'] }}
+                    Pemenang: {{ (int) $m->pemenang_id === (int) $m->tim_a_id ? $tim['a'] : $tim['b'] }}
+                    @if ($m->tb_jenis)
+                        <span class="mt-0.5 block text-xs font-medium text-emerald-200">Skor {{ (int) $m->skor_a }} - {{ (int) $m->skor_b }}, dimenangkan lewat {{ $m->ringkasTiebreak() }}</span>
+                    @endif
                 @else
                     Hasil seri
                 @endif
@@ -75,6 +84,49 @@
             </div>
         @endif
     </div>
+
+    {{-- PERPANJANGAN & ADU PENALTI (hanya babak gugur, hanya saat live) --}}
+    @if ($live && $gugur)
+        <section id="panelTb" class="mt-4 overflow-hidden rounded-3xl border border-amber-300 bg-amber-50" @if ((int) $m->skor_a !== (int) $m->skor_b && ! $m->tb_jenis) hidden @endif>
+            <div id="tbPilih" @if ($m->tb_jenis) hidden @endif>
+                <div class="p-5 text-center">
+                    <p class="text-sm font-bold text-amber-900">Skor seri. Babak gugur harus ada pemenang.</p>
+                    <p class="mt-1 text-xs text-amber-800/80">Mulai perpanjangan waktu. Bila masih seri, lanjut ke adu penalti. Skornya dicatat terpisah dari skor pertandingan.</p>
+                    <div class="mt-4">
+                        <button type="button" data-tb data-aksi="mulai" data-jenis="perpanjangan" class="w-full rounded-2xl bg-amber-500 py-3.5 text-base font-bold text-white shadow transition active:scale-95 hover:bg-amber-600 disabled:opacity-50">Mulai perpanjangan waktu</button>
+                        <button type="button" data-tb data-aksi="mulai" data-jenis="penalti" class="mt-3 text-xs font-semibold text-amber-800 underline decoration-amber-400 underline-offset-2 hover:text-amber-950 disabled:opacity-50">Lewati, langsung adu penalti</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tbAktif" @unless ($m->tb_jenis) hidden @endunless>
+                <div class="flex items-center justify-between gap-3 border-b border-amber-200 bg-amber-100/70 px-5 py-3">
+                    <p class="text-sm font-bold text-amber-900"><span id="tbJudul">{{ $namaTb[$m->tb_jenis] ?? '' }}</span></p>
+                    <button type="button" data-tb data-aksi="batal" class="text-xs font-semibold text-amber-800 underline decoration-amber-400 underline-offset-2 hover:text-red-600 disabled:opacity-50">Batalkan</button>
+                </div>
+                <div id="tbInfoOt" class="border-b border-amber-200 bg-white/60 px-5 py-2 text-center text-xs font-medium text-amber-900/80" @if ($m->tb_jenis !== 'penalti' || $m->ot_a === null) hidden @endif>
+                    Perpanjangan waktu: <b id="otInfoA">{{ (int) $m->ot_a }}</b> - <b id="otInfoB">{{ (int) $m->ot_b }}</b> (seri)
+                </div>
+                <div class="grid grid-cols-2 divide-x divide-amber-200">
+                    @foreach (['a', 'b'] as $k)
+                        <div class="flex min-w-0 flex-col items-center px-3 py-5 text-center">
+                            <p class="w-full truncate text-xs font-semibold text-amber-900/80 sm:text-sm" title="{{ $tim[$k] }}">{{ $tim[$k] }}</p>
+                            <p id="tb-{{ $k }}" class="num mt-1 text-6xl font-bold leading-none text-gray-900">{{ $k === 'a' ? $tbA : $tbB }}</p>
+                            <div class="mt-4 flex w-full max-w-[200px] flex-col gap-2">
+                                <button type="button" data-tb data-aksi="tambah" data-tim="{{ $k }}" class="rounded-xl bg-amber-500 py-3 text-base font-bold text-white shadow transition active:scale-95 hover:bg-amber-600 disabled:opacity-50">+1</button>
+                                <button type="button" data-tb data-aksi="kurang" data-tim="{{ $k }}" class="rounded-lg border border-amber-300 bg-white py-2 text-xs font-semibold text-amber-800/80 transition active:scale-95 hover:border-red-400 hover:text-red-600 disabled:opacity-50">&minus;1 koreksi</button>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+                <div id="tbLanjut" class="border-t border-amber-200 bg-amber-100/60 px-5 py-4 text-center" hidden>
+                    <p class="text-xs font-semibold text-amber-900">Perpanjangan masih seri.</p>
+                    <button type="button" data-tb data-aksi="lanjut" class="mt-2 w-full rounded-xl bg-amber-600 py-3 text-sm font-bold text-white shadow transition active:scale-95 hover:bg-amber-700 disabled:opacity-50">Lanjut adu penalti</button>
+                </div>
+                <p id="tbCatatan" class="border-t border-amber-200 bg-amber-100/50 px-5 py-2.5 text-center text-xs text-amber-900/80"></p>
+            </div>
+        </section>
+    @endif
 
     <p id="pesanSkor" role="alert" class="mt-3 hidden rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"></p>
 
@@ -124,6 +176,11 @@
         var sumo = @json($sumo);
         var target = {{ $targetSumo }};
         var sibuk = false;
+        var urlTb = "{{ url('wasit/pertandingan/' . $m->id . '/tiebreak') }}";
+        var tbJenis = @json($m->tb_jenis);
+        var otA = @json($m->ot_a === null ? null : (int) $m->ot_a), otB = @json($m->ot_b === null ? null : (int) $m->ot_b);
+        var NAMA_TB = { perpanjangan: 'Perpanjangan waktu', penalti: 'Adu penalti' };
+        var NAMA_AKSI_TB = { tiebreak_mulai: 'Perpanjangan / penalti dimulai', tiebreak_lanjut: 'Lanjut adu penalti', tiebreak_batal: 'Tie-break dibatalkan', tiebreak_tambah: '+1 tie-break', tiebreak_kurang: '-1 tie-break' };
         var pesan = document.getElementById('pesanSkor');
 
         function tampilPesan(teks) {
@@ -139,12 +196,31 @@
                 t.classList.toggle('bg-white/15', nilai < +t.dataset.ke);
             });
         }
+        // Tampilan panel tie-break mengikuti skor: muncul saat seri, atau selama tie-break berjalan
+        function segarTb() {
+            var panel = document.getElementById('panelTb'); if (!panel) return;
+            var seri = document.getElementById('skor-a').textContent === document.getElementById('skor-b').textContent;
+            panel.hidden = !seri && !tbJenis;
+            document.getElementById('tbPilih').hidden = !!tbJenis;
+            document.getElementById('tbAktif').hidden = !tbJenis;
+            document.getElementById('tbJudul').textContent = NAMA_TB[tbJenis] || '';
+            var sama = document.getElementById('tb-a').textContent === document.getElementById('tb-b').textContent;
+            document.getElementById('tbLanjut').hidden = !(tbJenis === 'perpanjangan' && sama);
+            var info = document.getElementById('tbInfoOt');
+            info.hidden = !(tbJenis === 'penalti' && otA !== null);
+            if (otA !== null) { document.getElementById('otInfoA').textContent = otA; document.getElementById('otInfoB').textContent = otB; }
+            document.getElementById('tbCatatan').textContent = tbJenis === 'penalti'
+                ? 'Tombol Selesai aktif bila skor adu penalti sudah berbeda.'
+                : 'Bila skor perpanjangan berbeda, pemenang sudah ditentukan. Bila sama, lanjut adu penalti.';
+            // selama tie-break, skor pertandingan dikunci
+            document.querySelectorAll('[data-skor]').forEach(function (b) { b.disabled = !!tbJenis; });
+        }
         function tambahRiwayat(aksi, tim, a, b) {
             var kosong = document.getElementById('riwayatKosong'); if (kosong) kosong.remove();
             var li = document.createElement('li');
             li.className = 'flex items-center justify-between gap-3 px-4 py-3';
             var kiri = document.createElement('span'); kiri.className = 'font-medium text-gray-700';
-            kiri.textContent = (aksi === 'tambah' ? '+1' : '-1') + ' · ' + nama[tim];
+            kiri.textContent = NAMA_AKSI_TB[aksi] ? NAMA_AKSI_TB[aksi] + (tim ? ' · ' + nama[tim] : '') : (aksi === 'tambah' ? '+1' : '-1') + ' · ' + nama[tim];
             var kanan = document.createElement('span'); kanan.className = 'shrink-0 text-xs text-gray-400';
             kanan.textContent = a + ' - ' + b + ' · ' + new Date().toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta' }).replace(/:/g, '.');
             li.appendChild(kiri); li.appendChild(kanan);
@@ -169,12 +245,40 @@
                 }).then(function (r) {
                     if (!r.ok) { tampilPesan(r.d.pesan || 'Gagal menyimpan skor. Coba lagi.'); return; }
                     setSkor(r.d.skor_a, r.d.skor_b);
+                    segarTb();
                     tambahRiwayat(tombol.dataset.aksi, tombol.dataset.tim, r.d.skor_a, r.d.skor_b);
                     if (navigator.vibrate) navigator.vibrate(30);
                 }).catch(function () {
                     tampilPesan('Koneksi terputus. Skor belum tersimpan, coba lagi.');
                 }).finally(function () {
-                    sibuk = false; semua.forEach(function (b) { b.disabled = false; });
+                    sibuk = false; semua.forEach(function (b) { b.disabled = false; }); segarTb();
+                });
+                return;
+            }
+
+            var tb = e.target.closest('[data-tb]');
+            if (tb) {
+                if (sibuk) return;
+                sibuk = true;
+                var semuaTb = document.querySelectorAll('[data-tb]');
+                semuaTb.forEach(function (b) { b.disabled = true; });
+                fetch(urlTb, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+                    body: JSON.stringify({ aksi: tb.dataset.aksi, jenis: tb.dataset.jenis || null, tim: tb.dataset.tim || null })
+                }).then(function (res) {
+                    return res.json().then(function (d) { return { ok: res.ok, d: d }; });
+                }).then(function (r) {
+                    if (!r.ok) { tampilPesan(r.d.pesan || 'Gagal menyimpan tie-break. Coba lagi.'); return; }
+                    tbJenis = r.d.tb_jenis; otA = r.d.ot_a; otB = r.d.ot_b;
+                    document.getElementById('tb-a').textContent = r.d.a;
+                    document.getElementById('tb-b').textContent = r.d.b;
+                    tambahRiwayat('tiebreak_' + tb.dataset.aksi, tb.dataset.tim, r.d.a, r.d.b);
+                    if (navigator.vibrate) navigator.vibrate(30);
+                }).catch(function () {
+                    tampilPesan('Koneksi terputus. Tie-break belum tersimpan, coba lagi.');
+                }).finally(function () {
+                    sibuk = false; semuaTb.forEach(function (b) { b.disabled = false; }); segarTb();
                 });
                 return;
             }
@@ -183,7 +287,10 @@
                 var a = document.getElementById('skor-a').textContent, b = document.getElementById('skor-b').textContent;
                 Swal.fire({
                     icon: 'question', title: 'Akhiri pertandingan?',
-                    html: '<b>' + esc(nama.a) + ' ' + a + ' - ' + b + ' ' + esc(nama.b) + '</b><br>Setelah selesai, skor terkunci dan tidak bisa diubah wasit.',
+                    html: '<b>' + esc(nama.a) + ' ' + a + ' - ' + b + ' ' + esc(nama.b) + '</b>'
+                        + (otA !== null ? '<br>Perpanjangan <b>' + (tbJenis === 'penalti' ? otA + ' - ' + otB : document.getElementById('tb-a').textContent + ' - ' + document.getElementById('tb-b').textContent) + '</b>' : '')
+                        + (tbJenis === 'penalti' ? '<br>Adu penalti <b>' + document.getElementById('tb-a').textContent + ' - ' + document.getElementById('tb-b').textContent + '</b>' : '')
+                        + '<br>Setelah selesai, skor terkunci dan tidak bisa diubah wasit.',
                     showCancelButton: true, confirmButtonColor: '#059669', cancelButtonColor: '#6b7280',
                     confirmButtonText: 'Ya, selesai', cancelButtonText: 'Cek lagi', reverseButtons: true, focusCancel: true
                 }).then(function (r) { if (r.isConfirmed) document.getElementById('formSelesai').submit(); });
@@ -199,6 +306,7 @@
             }
         });
 
+        segarTb();
         function esc(t) { var d = document.createElement('div'); d.textContent = t || ''; return d.innerHTML; }
     })();
 </script>

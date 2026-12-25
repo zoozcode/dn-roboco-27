@@ -85,7 +85,8 @@ Route::middleware(['auth', 'peran:wasit'])->prefix('wasit')->group(function () {
     Route::get('/', [WasitController::class, 'index']);                                        // daftar tugas
     Route::get('/pertandingan/{pertandingan}', [WasitController::class, 'ruang']);             // papan skor
     Route::post('/pertandingan/{pertandingan}/mulai', [WasitController::class, 'mulai']);
-    Route::post('/pertandingan/{pertandingan}/skor', [WasitController::class, 'skor']);        // dipanggil via fetch
+    Route::post('/pertandingan/{pertandingan}/skor', [WasitController::class, 'skor']);
+    Route::post('/pertandingan/{pertandingan}/tiebreak', [WasitController::class, 'tiebreak']);     // dipanggil via fetch
     Route::post('/pertandingan/{pertandingan}/selesai', [WasitController::class, 'selesai']);
     Route::post('/pertandingan/{pertandingan}/batal', [WasitController::class, 'batalMulai']);
 });
