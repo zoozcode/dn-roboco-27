@@ -18,7 +18,7 @@ class SkorPublikController extends Controller
         $kategori = $this->kategori($request);
 
         return view('Page.skor', [
-            'awal'       => $this->data($kategori, $klasemen),
+            'awal'       => $this->data($kategori, $klasemen) + ['ms' => now()->getTimestampMs()],
             'kategori'   => $kategori,
             'sumoMenang' => WasitController::SUMO_MENANG,
             'reverb'     => $this->reverb(),
@@ -52,7 +52,8 @@ class SkorPublikController extends Controller
     /** JSON untuk polling. Di-cache 2 detik agar banyak penonton tidak membebani database. */
     public function json(Request $request, KlasemenService $klasemen)
     {
-        return response()->json($this->data($this->kategori($request), $klasemen))
+        // 'ms' = jam server (milidetik), di luar cache, supaya hitung mundur jam pertandingan akurat di semua layar
+        return response()->json($this->data($this->kategori($request), $klasemen) + ['ms' => now()->getTimestampMs()])
             ->header('Cache-Control', 'no-store');
     }
 
@@ -194,6 +195,7 @@ class SkorPublikController extends Controller
             'iso'      => $wib?->toIso8601String(),
             'pemenang' => $m->pemenang_id ? ((int) $m->pemenang_id === (int) $m->tim_a_id ? 'a' : 'b') : null,
             'wasit'    => $m->wasit?->nama,
+            'jam'      => $m->status === 'live' ? $m->jamData() : null,   // jam Soccer: fase, sisa, jalan, akhir
         ];
     }
 

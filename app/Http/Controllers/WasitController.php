@@ -19,6 +19,10 @@ class WasitController extends Controller
     /** Robot Sumo: jumlah ronde yang harus dimenangkan (best of 3 = 2). Ubah di sini bila aturan lomba berbeda. */
     public const SUMO_MENANG = 2;
 
+    /** Robot Soccer: 2 ronde x 3 menit, pergantian sisi 1 menit (detik). */
+    public const DETIK_RONDE = 180;
+    public const DETIK_SISI  = 60;
+
     // =====================================================================
     //  DAFTAR TUGAS
     // =====================================================================
@@ -107,7 +111,8 @@ class WasitController extends Controller
                 return 'Selesaikan dulu pertandingan lain yang sedang berlangsung.';
             }
 
-            $m->update(['status' => 'live', 'mulai_at' => now(), 'skor_a' => 0, 'skor_b' => 0, 'tb_jenis' => null, 'tb_a' => null, 'tb_b' => null, 'ot_a' => null, 'ot_b' => null]);
+            $m->update(['status' => 'live', 'mulai_at' => now(), 'skor_a' => 0, 'skor_b' => 0, 'tb_jenis' => null, 'tb_a' => null, 'tb_b' => null, 'ot_a' => null, 'ot_b' => null,
+                'jam_fase' => null, 'jam_sisa' => null, 'jam_mulai_at' => null]);
             $this->catat($m, $wasit, 'mulai');
 
             return true;
@@ -259,6 +264,105 @@ class WasitController extends Controller
     }
 
     // =====================================================================
+    //  JAM PERTANDINGAN ROBOT SOCCER (2 ronde x 3 menit + 1 menit pergantian sisi)
+    //  Waktu terus berjalan saat ronde berlangsung (termasuk retry), kecuali wasit menekan Jeda.
+    //  Waktu habis hanya memberi tanda; wasit sendiri yang pindah fase.
+    // =====================================================================
+    public function jam(Request $request, Pertandingan $pertandingan)
+    {
+        $wasit = $this->milik($pertandingan);
+        $request->validate(['aksi' => 'required|in:mulai,jeda,lanjut,fase,ulang']);
+
+        try {
+            $m = DB::transaction(function () use ($request, $pertandingan, $wasit) {
+                $m = Pertandingan::whereKey($pertandingan->id)->lockForUpdate()->first();
+
+                if ($m->kategori !== 'Robot Soccer') {
+                    throw new \DomainException('Jam pertandingan hanya untuk Robot Soccer.');
+                }
+                if ($m->status !== 'live') {
+                    throw new \DomainException('Pertandingan tidak sedang berlangsung.');
+                }
+
+                $baru = self::ubahJam($m->jam_fase, (int) $m->jam_sisa, $m->jam_mulai_at?->getTimestamp(), $request->aksi, now()->getTimestamp());
+                if (is_string($baru)) {
+                    throw new \DomainException($baru);
+                }
+
+                $m->update(['jam_fase' => $baru[0], 'jam_sisa' => $baru[1], 'jam_mulai_at' => $baru[2] === null ? null : \Illuminate\Support\Carbon::createFromTimestamp($baru[2])]);
+                $this->catat($m, $wasit, 'jam_' . $request->aksi);
+
+                return $m->refresh();
+            });
+        } catch (\DomainException $e) {
+            return response()->json(['pesan' => $e->getMessage()], 422);
+        }
+
+        $this->siarkan($m);
+
+        return response()->json(['jam' => $m->jamData(), 'ms' => now()->getTimestampMs()]);
+    }
+
+    /**
+     * Transisi jam (fungsi murni, mudah diuji).
+     *
+     * @param  ?string $fase      null | ronde1 | sisi | ronde2 | selesai
+     * @param  ?int    $mulaiTs   detik epoch saat jam dijalankan, null = dijeda
+     * @return array{0:string,1:int,2:?int}|string  [fase, sisa, mulaiTs] baru, atau pesan kesalahan
+     */
+    public static function ubahJam(?string $fase, int $sisa, ?int $mulaiTs, string $aksi, int $sekarang): array|string
+    {
+        $jalan = $mulaiTs !== null && $fase !== null && $fase !== 'selesai';
+        $kini  = $jalan ? max(0, $sisa - ($sekarang - $mulaiTs)) : $sisa;
+
+        switch ($aksi) {
+            case 'mulai':
+                return $fase === null ? ['ronde1', self::DETIK_RONDE, $sekarang] : 'Jam sudah dimulai.';
+
+            case 'jeda':
+                return $jalan ? [$fase, $kini, null] : 'Jam tidak sedang berjalan.';
+
+            case 'lanjut':
+                if ($fase === null || $fase === 'selesai') {
+                    return 'Tidak ada waktu yang bisa dilanjutkan.';
+                }
+                if ($jalan) {
+                    return 'Jam sudah berjalan.';
+                }
+
+                return $sisa > 0 ? [$fase, $sisa, $sekarang] : 'Waktu fase ini sudah habis. Pindah ke fase berikutnya.';
+
+            case 'fase':   // pindah ke fase berikutnya, jam berhenti sampai wasit menekan Mulai / Lanjut
+                return match ($fase) {
+                    'ronde1' => ['sisi', self::DETIK_SISI, null],
+                    'sisi'   => ['ronde2', self::DETIK_RONDE, null],
+                    'ronde2' => ['selesai', 0, null],
+                    default  => 'Jam belum dimulai atau sudah selesai.',
+                };
+
+            case 'ulang':  // koreksi: waktu fase sekarang kembali penuh dan dijeda
+                return match ($fase) {
+                    'ronde1', 'ronde2' => [$fase, self::DETIK_RONDE, null],
+                    'sisi'             => [$fase, self::DETIK_SISI, null],
+                    default            => 'Tidak ada fase yang bisa diulang.',
+                };
+        }
+
+        return 'Aksi tidak dikenal.';
+    }
+
+    /** Saat pertandingan selesai: jam dibekukan di sisa waktunya. */
+    private function bekukanJam(Pertandingan $m): array
+    {
+        if (! $m->jam_fase) {
+            return [];
+        }
+        $d = $m->jamData();
+
+        return ['jam_sisa' => $d && $d['jalan'] ? max(0, (int) ceil(($d['akhir'] - now()->getTimestampMs()) / 1000)) : (int) $m->jam_sisa, 'jam_mulai_at' => null];
+    }
+
+    // =====================================================================
     //  SELESAI
     // =====================================================================
     public function selesai(Pertandingan $pertandingan)
@@ -288,7 +392,7 @@ class WasitController extends Controller
                 'ot_b' => $pakaiTb && $m->ot_b !== null ? (int) $m->ot_b : null,
                 'tb_a' => $pakaiTb && $m->tb_jenis === 'penalti' ? (int) $m->tb_a : null,
                 'tb_b' => $pakaiTb && $m->tb_jenis === 'penalti' ? (int) $m->tb_b : null,
-            ]);
+            ] + $this->bekukanJam($m));
             $this->catat($m, $wasit, 'selesai');
 
             // Babak gugur: pemenang (dan yang kalah, untuk laga juara 3) langsung naik ke laga berikutnya
@@ -334,7 +438,8 @@ class WasitController extends Controller
                 return 'Pertandingan yang sudah ada skornya tidak bisa dibatalkan. Kurangi skor sampai 0 - 0 dulu.';
             }
 
-            $m->update(['status' => 'scheduled', 'mulai_at' => null, 'skor_a' => null, 'skor_b' => null, 'tb_jenis' => null, 'tb_a' => null, 'tb_b' => null]);
+            $m->update(['status' => 'scheduled', 'mulai_at' => null, 'skor_a' => null, 'skor_b' => null, 'tb_jenis' => null, 'tb_a' => null, 'tb_b' => null, 'ot_a' => null, 'ot_b' => null,
+                'jam_fase' => null, 'jam_sisa' => null, 'jam_mulai_at' => null]);
             $this->catat($m, $wasit, 'batal');
 
             return true;
@@ -427,9 +532,12 @@ class WasitController extends Controller
     }
 
     /** true bila pertandingan boleh diakhiri, selain itu pesan alasan (fungsi murni, mudah diuji). */
-    public static function periksaSelesai(string $kategori, string $tahap, int $a, int $b, ?string $tbJenis, int $otA, int $otB, int $tbA, int $tbB): bool|string
+    public static function periksaSelesai(string $kategori, string $tahap, int $a, int $b, ?string $tbJenis, int $otA, int $otB, int $tbA, int $tbB, bool $penentu = false): bool|string
     {
-        if ($kategori === 'Robot Sumo' && max($a, $b) < self::SUMO_MENANG) {
+        // Sumo grup biasa boleh seri 1-1 (3 ronde, satu ronde imbang). Laga penentu harus ada pemenang.
+        $seriSumoGrup = $kategori === 'Robot Sumo' && $tahap === 'grup' && ! $penentu && $a === $b && $a === 1;
+
+        if ($kategori === 'Robot Sumo' && max($a, $b) < self::SUMO_MENANG && ! $seriSumoGrup) {
             return 'Robot Sumo: pertandingan selesai setelah salah satu tim memenangkan ' . self::SUMO_MENANG . ' ronde.';
         }
         if ($tahap !== 'grup' && $a === $b) {
@@ -449,7 +557,7 @@ class WasitController extends Controller
 
     private function bolehSelesai(Pertandingan $m): bool|string
     {
-        return self::periksaSelesai($m->kategori, $m->tahap, (int) $m->skor_a, (int) $m->skor_b, $m->tb_jenis, (int) $m->ot_a, (int) $m->ot_b, (int) $m->tb_a, (int) $m->tb_b);
+        return self::periksaSelesai($m->kategori, $m->tahap, (int) $m->skor_a, (int) $m->skor_b, $m->tb_jenis, (int) $m->ot_a, (int) $m->ot_b, (int) $m->tb_a, (int) $m->tb_b, (bool) $m->penentu);
     }
 
     /**

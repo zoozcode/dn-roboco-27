@@ -10,6 +10,7 @@
         $labelSkor = $sumo ? 'Ronde dimenangkan' : 'Gol';
         $tim = ['a' => ($m->timA?->nama_tim ?? 'Menunggu'), 'b' => ($m->timB?->nama_tim ?? 'Menunggu')];
         $namaAksi = ['mulai' => 'Pertandingan dimulai', 'tambah' => '+1', 'kurang' => '-1', 'selesai' => 'Pertandingan selesai', 'batal' => 'Mulai dibatalkan',
+                     'jam_mulai' => 'Jam dimulai', 'jam_jeda' => 'Jam dijeda', 'jam_lanjut' => 'Jam dilanjutkan', 'jam_fase' => 'Pindah fase jam', 'jam_ulang' => 'Waktu fase diulang',
                      'tiebreak_mulai' => 'Perpanjangan / penalti dimulai', 'tiebreak_lanjut' => 'Lanjut adu penalti', 'tiebreak_tambah' => '+1 tie-break', 'tiebreak_kurang' => '-1 tie-break', 'tiebreak_batal' => 'Tie-break dibatalkan'];
         $gugur = $m->tahap !== 'grup';
         $namaTb = ['perpanjangan' => 'Perpanjangan waktu', 'penalti' => 'Adu penalti'];
@@ -86,6 +87,26 @@
             </div>
         @endif
     </div>
+
+    {{-- JAM PERTANDINGAN (hanya Robot Soccer): 2 ronde x 3 menit + 1 menit pergantian sisi --}}
+    @if (! $sumo && ($live || $m->jam_fase))
+        <section id="panelJam" class="mt-4 rounded-3xl border border-gray-200 bg-white p-5 text-center shadow-sm">
+            <p class="text-[11px] font-bold uppercase tracking-[.2em] text-gray-400">Jam pertandingan &middot; 2 ronde &times; 3 menit + 1 menit pergantian sisi</p>
+            <p id="jamFase" class="mt-3 text-sm font-bold uppercase tracking-widest text-amber-700">Belum dimulai</p>
+            <p id="jamAngka" class="num mt-1 text-6xl font-bold leading-none text-gray-900 sm:text-7xl">3:00</p>
+            <p id="jamHabis" hidden class="mt-3 animate-pulse text-sm font-extrabold uppercase tracking-widest text-red-600">Waktu habis</p>
+            <p class="mt-3 text-xs text-gray-500">Waktu tetap berjalan saat ronde berlangsung, termasuk saat retry, kecuali wasit menekan Jeda. Waktu habis hanya memberi tanda: pindah fase dengan tombol di bawah.</p>
+            @if ($live)
+                <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+                    <button type="button" id="jamMulai" data-jam="mulai" class="rounded-2xl bg-amber-500 px-6 py-3 text-sm font-bold text-white shadow transition active:scale-95 hover:bg-amber-600 disabled:opacity-50">Mulai Ronde 1</button>
+                    <button type="button" id="jamJeda" data-jam="jeda" class="rounded-2xl bg-gray-800 px-6 py-3 text-sm font-bold text-white shadow transition active:scale-95 hover:bg-gray-900 disabled:opacity-50" hidden>Jeda</button>
+                    <button type="button" id="jamLanjut" data-jam="lanjut" class="rounded-2xl bg-emerald-600 px-6 py-3 text-sm font-bold text-white shadow transition active:scale-95 hover:bg-emerald-700 disabled:opacity-50" hidden>Lanjut</button>
+                    <button type="button" id="jamFaseBtn" data-jam="fase" class="rounded-2xl border border-amber-400 bg-amber-50 px-5 py-3 text-sm font-bold text-amber-800 transition active:scale-95 hover:bg-amber-100 disabled:opacity-50" hidden>Berikutnya</button>
+                    <button type="button" id="jamUlang" data-jam="ulang" class="rounded-xl border border-gray-200 px-4 py-2.5 text-xs font-semibold text-gray-500 transition hover:border-red-300 hover:text-red-600 disabled:opacity-50" hidden>Ulang waktu fase</button>
+                </div>
+            @endif
+        </section>
+    @endif
 
     {{-- PERPANJANGAN & ADU PENALTI (hanya babak gugur, hanya saat live) --}}
     @if ($live && $gugur)
@@ -189,6 +210,73 @@
             pesan.textContent = teks; pesan.classList.remove('hidden');
             clearTimeout(tampilPesan.t); tampilPesan.t = setTimeout(function () { pesan.classList.add('hidden'); }, 4000);
         }
+
+        // ---------- Jam pertandingan Robot Soccer ----------
+        var urlJam = "{{ url('wasit/pertandingan/' . $m->id . '/jam') }}";
+        var jam = @json($m->jamData());
+        var selisihJam = {{ now()->getTimestampMs() }} - Date.now();   // koreksi selisih jam HP/laptop dengan server
+        var bunyiUntuk = null;
+        function sisaJam() {
+            if (!jam) return 180;
+            return jam.jalan ? Math.max(0, Math.ceil((jam.akhir - (Date.now() + selisihJam)) / 1000)) : jam.sisa;
+        }
+        function fmtJam(s) { return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+        function bunyi() {
+            try {
+                var c = new (window.AudioContext || window.webkitAudioContext)();
+                [0, .35, .7].forEach(function (t) {
+                    var o = c.createOscillator(), g = c.createGain();
+                    o.frequency.value = 880; o.connect(g); g.connect(c.destination);
+                    g.gain.setValueAtTime(.25, c.currentTime + t); o.start(c.currentTime + t); o.stop(c.currentTime + t + .25);
+                });
+            } catch (e) {}
+        }
+        var TOMBOL_FASE = { ronde1: 'Akhiri ronde 1 \u2192 pergantian sisi', sisi: 'Selesai \u2192 siapkan ronde 2', ronde2: 'Akhiri waktu pertandingan' };
+        function segarJam() {
+            var angka = document.getElementById('jamAngka'); if (!angka) return;
+            var s = sisaJam(), fase = jam ? jam.fase : null;
+            var habis = !!jam && fase !== 'selesai' && s === 0;
+            angka.textContent = fmtJam(s);
+            angka.classList.toggle('text-red-600', habis || (!!jam && jam.jalan && s <= 10));
+            angka.classList.toggle('text-gray-900', !(habis || (!!jam && jam.jalan && s <= 10)));
+            document.getElementById('jamFase').textContent = jam ? jam.label + (jam.jalan ? '' : (fase === 'selesai' ? '' : ' \u00b7 dijeda')) : 'Belum dimulai';
+            document.getElementById('jamHabis').hidden = !habis;
+            if (habis && jam.jalan && bunyiUntuk !== fase) { bunyiUntuk = fase; bunyi(); }
+
+            var tampil = function (id, ya) { var e = document.getElementById(id); if (e) e.hidden = !ya; };
+            tampil('jamMulai', !jam);
+            tampil('jamJeda', !!jam && jam.jalan);
+            tampil('jamLanjut', !!jam && !jam.jalan && fase !== 'selesai' && s > 0);
+            tampil('jamFaseBtn', !!jam && fase !== 'selesai');
+            tampil('jamUlang', !!jam && fase !== 'selesai');
+            var lanjut = document.getElementById('jamLanjut');
+            if (lanjut && jam) lanjut.textContent = (jam.fase !== 'ronde1' && s === (jam.fase === 'sisi' ? 60 : 180)) ? 'Mulai ' + jam.label.toLowerCase() : 'Lanjut';
+            var fb = document.getElementById('jamFaseBtn'); if (fb && jam) fb.textContent = TOMBOL_FASE[fase] || 'Berikutnya';
+        }
+        function kirimJam(aksi, tombol) {
+            var tanya = null;
+            if (aksi === 'ulang') tanya = { judul: 'Ulang waktu fase?', teks: 'Waktu fase ini dikembalikan penuh dan dijeda.', ya: 'Ya, ulang', warna: '#dc2626', icon: 'warning' };
+            else if (aksi === 'fase' && jam && jam.jalan && sisaJam() > 0) tanya = { judul: 'Pindah fase sekarang?', teks: 'Waktu masih berjalan (' + fmtJam(sisaJam()) + '). Tetap pindah ke fase berikutnya?', ya: 'Ya, pindah', warna: '#d97706', icon: 'question' };
+            if (!tanya) { jalankanJam(aksi, tombol); return; }
+            Swal.fire({
+                icon: tanya.icon, title: tanya.judul, text: tanya.teks,
+                showCancelButton: true, confirmButtonColor: tanya.warna, cancelButtonColor: '#6b7280',
+                confirmButtonText: tanya.ya, cancelButtonText: 'Batal', reverseButtons: true, focusCancel: true
+            }).then(function (r) { if (r.isConfirmed) jalankanJam(aksi, tombol); });
+        }
+        function jalankanJam(aksi, tombol) {
+            tombol.disabled = true;
+            fetch(urlJam, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf }, body: JSON.stringify({ aksi: aksi }) })
+                .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+                .then(function (h) {
+                    if (!h.ok) { tampilPesan(h.d.pesan || 'Gagal mengubah jam.'); return; }
+                    jam = h.d.jam; selisihJam = h.d.ms - Date.now(); segarJam();
+                })
+                .catch(function () { tampilPesan('Koneksi bermasalah. Coba lagi.'); })
+                .then(function () { tombol.disabled = false; });
+        }
+        document.querySelectorAll('[data-jam]').forEach(function (b) { b.addEventListener('click', function () { kirimJam(b.dataset.jam, b); }); });
+        segarJam(); setInterval(segarJam, 250);
         function setSkor(a, b) {
             document.getElementById('skor-a').textContent = a;
             document.getElementById('skor-b').textContent = b;

@@ -61,6 +61,12 @@
         .tb-kecil .pen { background: var(--volt); color: #000; border-color: var(--volt); font-size: 15px; }
         body.tv .tb-kecil span { font-size: 18px; } body.tv .tb-kecil .pen { font-size: 22px; }
         .papan-tb { margin-top: 12px; text-align: center; font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--volt); }
+        .papan-jam { margin-top: 14px; text-align: center; }
+        .papan-jam small { display: block; font-size: 11px; font-weight: 700; letter-spacing: .2em; color: var(--abu); text-transform: uppercase; }
+        .papan-jam b { display: block; margin-top: 2px; font-size: 40px; font-weight: 700; line-height: 1; color: var(--volt); font-variant-numeric: tabular-nums; }
+        .papan-jam.sedikit b { color: #ff5a5a; }
+        .papan-jam.habis b { color: #ff5a5a; animation: kedip .8s steps(2, start) infinite; }
+        @keyframes kedip { to { visibility: hidden; } }
         .papan-bawah { margin-top: 14px; text-align: center; font-size: 12px; letter-spacing: .12em; color: var(--abu); text-transform: uppercase; }
 
         .kosong { padding: 34px 20px; border: 1px dashed var(--garis); color: var(--abu); text-align: center; letter-spacing: .06em; }
@@ -213,9 +219,7 @@
     <section class="seksi" id="sKlasemen">
         <h2>Klasemen</h2>
         <div id="klasemen"></div>
-        <p class="catatan">Menang 3 poin, seri 1, kalah 0. Dua tim teratas tiap grup (garis kuning) lolos ke babak gugur.
-            Bila poin sama: selisih skor, lalu skor masuk, lalu head-to-head (H2H), lalu undian panitia.
-            Babak gugur tidak boleh seri: perpanjangan waktu, lalu adu penalti.</p>
+        <div class="catatan" id="catKlas"></div>
     </section>
 
     <footer class="kaki">DN Roboco 2027 &middot; skor diperbarui otomatis</footer>
@@ -231,6 +235,7 @@
     var SUMO_MENANG = @json($sumoMenang);
     var kategori = @json($kategori);
     var data = @json($awal);
+    var selisihMs = (data.ms || Date.now()) - Date.now();   // koreksi selisih jam perangkat dengan server
 
     var $ = function (id) { return document.getElementById(id); };
     function el(tag, kelas, teks) {
@@ -295,6 +300,11 @@
             // urutan: tim A, pemisah, tim B (pemisah disisipkan sebelum tim B di atas)
             p.appendChild(baris);
             if (m.tb) p.appendChild(el('div', 'papan-tb', m.tb));
+            if (m.jam) {
+                var pj = el('div', 'papan-jam'); pj.dataset.akhir = m.jam.akhir || ''; pj.dataset.sisa = m.jam.sisa; pj.dataset.fase = m.jam.fase; pj.dataset.jalan = m.jam.jalan ? '1' : '';
+                pj.appendChild(el('small', null, m.jam.label + (m.jam.jalan || m.jam.fase === 'selesai' ? '' : ' · dijeda'))); pj.appendChild(el('b', null, '0:00'));
+                p.appendChild(pj);
+            }
             p.appendChild(el('div', 'papan-bawah', (m.sumo ? 'Pemenang: ' + SUMO_MENANG + ' ronde' : 'Sepak bola robot') + (m.wasit ? ' · Wasit ' + m.wasit : '')));
             grid.appendChild(p);
         });
@@ -338,6 +348,12 @@
     function renderKlasemen(list) {
         var box = $('klasemen'); box.textContent = '';
         $('sKlasemen').hidden = !list.length;
+        var cat = $('catKlas'); cat.textContent = '';
+        list.forEach(function (k) {
+            var p = el('p', null, (list.length > 1 ? k.kategori + ': ' : '') + 'Dua tim teratas tiap grup (garis kuning) lolos. ' + (k.aturan || []).join(' '));
+            p.style.marginBottom = '6px'; cat.appendChild(p);
+        });
+        cat.appendChild(el('p', null, 'Babak gugur tidak boleh seri: perpanjangan waktu, lalu adu penalti (Soccer).'));
         list.forEach(function (k) {
             if (list.length > 1) box.appendChild(el('h3', 'kat-judul', k.kategori));
             var grid = el('div', 'grup-grid');
@@ -356,7 +372,7 @@
                     var row = el('tr', b.lolos ? 'lolos' : '');
                     row.appendChild(el('td', 'no', b.no));
                     var tdNama = el('td', null, b.nama);
-                    if (b.cat === 'Head-to-head' || b.cat === 'Undian') { var tg = el('small', null, b.cat === 'Undian' ? 'UNDIAN' : 'H2H'); tg.style.cssText = 'margin-left:6px;padding:1px 6px;border:1px solid var(--abu);color:var(--abu);font-size:10px;letter-spacing:.06em'; tdNama.appendChild(tg); }
+                    if (b.cat === 'Head-to-head' || b.cat === 'Undian' || b.cat === 'Laga penentu') { var tg = el('small', null, b.cat === 'Undian' ? 'UNDIAN' : (b.cat === 'Laga penentu' ? 'PENENTU' : 'H2H')); tg.style.cssText = 'margin-left:6px;padding:1px 6px;border:1px solid var(--abu);color:var(--abu);font-size:10px;letter-spacing:.06em'; tdNama.appendChild(tg); }
                     row.appendChild(tdNama);
                     row.appendChild(el('td', null, b.main)); row.appendChild(el('td', null, b.mn));
                     row.appendChild(el('td', 'opsional', b.s)); row.appendChild(el('td', null, b.k));
@@ -484,7 +500,7 @@
     function render() {
         renderBerikut(data.berikut); renderLive(data.live); renderHasil(data.hasil); renderBagan(data.bagan || []); renderKlasemen(data.klasemen);
         document.querySelectorAll('.tab[data-kat]').forEach(function (t) { t.classList.toggle('aktif', t.dataset.kat === kategori); });
-        hitungMundur();
+        hitungMundur(); tikJam();
     }
 
     /* ---------- Hitung mundur ke pertandingan berikutnya ---------- */
@@ -498,6 +514,18 @@
         h.className = 'ket hitung';
     }
     setInterval(hitungMundur, 1000);
+
+    /* ---------- Jam pertandingan Soccer (2 ronde x 3 menit + 1 menit pergantian sisi) ---------- */
+    function tikJam() {
+        document.querySelectorAll('.papan-jam').forEach(function (e) {
+            var jalan = !!e.dataset.jalan;
+            var s = jalan ? Math.max(0, Math.ceil((+e.dataset.akhir - (Date.now() + selisihMs)) / 1000)) : +e.dataset.sisa;
+            e.querySelector('b').textContent = Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+            e.classList.toggle('sedikit', jalan && s > 0 && s <= 10);
+            e.classList.toggle('habis', e.dataset.fase !== 'selesai' && s === 0);
+        });
+    }
+    setInterval(tikJam, 250);
 
     /* ---------- Polling ---------- */
     var terakhir = JSON.stringify(data), gagal = 0;
@@ -514,7 +542,7 @@
             .then(function (d) {
                 gagal = 0;
                 var s = JSON.stringify(d.live) + JSON.stringify(d.berikut) + JSON.stringify(d.hasil) + JSON.stringify(d.bagan) + JSON.stringify(d.klasemen);
-                data = d;
+                data = d; if (d.ms) selisihMs = d.ms - Date.now();
                 if (s !== terakhir) { terakhir = s; render(); }
                 status(true, labelOk(d.waktu));
             })

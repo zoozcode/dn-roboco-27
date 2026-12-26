@@ -1,20 +1,19 @@
 <?php
 
-use App\Http\Controllers\AdminController;
+use Illuminate\Support\Facades\Route;
+
 use App\Http\Controllers\AuthentikasiController;
-use App\Http\Controllers\GrupController;
-use App\Http\Controllers\KlasemenController;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\PageController;
-use App\Http\Controllers\SkorPublikController;
+use App\Http\Controllers\GrupController;
 use App\Http\Controllers\WasitAdminController;
 use App\Http\Controllers\WasitController;
+use App\Http\Controllers\KlasemenController;
+use App\Http\Controllers\SkorPublikController;
 use App\Http\Controllers\BabakGugurController;
-use Illuminate\Support\Facades\Route;
 
 // ===================== PUBLIK =====================
 Route::get("/", [PageController::class, "home"]);
-Route::get('/skor', [SkorPublikController::class, 'index']);
-Route::get('/skor/data', [SkorPublikController::class, 'json']);
 
 Route::get("/login", [AuthentikasiController::class, "login"])->name("login");
 Route::post("/login", [AuthentikasiController::class, "auth"]);
@@ -22,6 +21,10 @@ Route::post("/login", [AuthentikasiController::class, "auth"]);
 Route::get("/registrasi", [AuthentikasiController::class, "registrasi"]);
 Route::post("/registrasipost", [AuthentikasiController::class, "registrasipost"]);
 Route::get("/registrasi/sukses", [AuthentikasiController::class, "registrasisukses"]);
+
+// Layar skor publik (tanpa login). Mode TV: /skor?tv=1   Satu kategori: /skor?kategori=Robot%20Sumo
+Route::get('/skor', [SkorPublikController::class, 'index']);
+Route::get('/skor/data', [SkorPublikController::class, 'json']);
 
 // ===================== SEMUA AKUN LOGIN (admin & wasit) =====================
 // GET dan POST, karena tombol Keluar di dashboard wasit memakai form POST
@@ -56,6 +59,8 @@ Route::middleware(['auth', 'peran:admin'])->group(function () {
     Route::delete('/grup/jadwal', [GrupController::class, 'hapusJadwal']);
     Route::post('/grup/jadwal', [GrupController::class, 'jadwal']);
     Route::delete('/grup/reset', [GrupController::class, 'reset']);
+    Route::post('/grup/reset-skor', [GrupController::class, 'resetSkor']);
+    Route::delete('/grup/reset-paksa', [GrupController::class, 'resetPaksa']);
     Route::delete('/grup/{grup}/tim/{registrasi}', [GrupController::class, 'hapusTim']);
 
     // Akun wasit
@@ -64,20 +69,22 @@ Route::middleware(['auth', 'peran:admin'])->group(function () {
     Route::put('/akun-wasit/{wasit}', [WasitAdminController::class, 'update']);
     Route::delete('/akun-wasit/{wasit}', [WasitAdminController::class, 'destroy']);
 
+    // Klasemen
+    Route::get('/klasemen', [KlasemenController::class, 'index']);
+    Route::post('/klasemen/undi', [KlasemenController::class, 'undi']);           // undi tim yang peringkatnya sama persis
+    Route::delete('/klasemen/undi', [KlasemenController::class, 'batalUndi']);
+    Route::post('/klasemen/penentu', [KlasemenController::class, 'buatPenentu']);                // buat laga penentu Sumo (Best of Three)
+
+    // Babak gugur
+    Route::get('/babak-gugur', [BabakGugurController::class, 'index']);
+    Route::post('/babak-gugur/generate', [BabakGugurController::class, 'generate']);
+    Route::delete('/babak-gugur', [BabakGugurController::class, 'hapus']);
+
     // Penugasan wasit
     Route::get('/penugasan', [WasitAdminController::class, 'penugasan']);
     Route::post('/penugasan/otomatis', [WasitAdminController::class, 'otomatis']);
     Route::delete('/penugasan/kosongkan', [WasitAdminController::class, 'kosongkan']);
     Route::patch('/penugasan/{pertandingan}', [WasitAdminController::class, 'simpan']);
-
-    Route::get('/klasemen', [KlasemenController::class, 'index']);
-
-    Route::post('/grup/reset-skor', [GrupController::class, 'resetSkor']);
-    Route::delete('/grup/reset-paksa', [GrupController::class, 'resetPaksa']);
-
-    Route::get('/babak-gugur', [BabakGugurController::class, 'index']);
-    Route::post('/babak-gugur/generate', [BabakGugurController::class, 'generate']);
-    Route::delete('/babak-gugur', [BabakGugurController::class, 'hapus']);
 });
 
 // ===================== WASIT =====================
@@ -85,8 +92,9 @@ Route::middleware(['auth', 'peran:wasit'])->prefix('wasit')->group(function () {
     Route::get('/', [WasitController::class, 'index']);                                        // daftar tugas
     Route::get('/pertandingan/{pertandingan}', [WasitController::class, 'ruang']);             // papan skor
     Route::post('/pertandingan/{pertandingan}/mulai', [WasitController::class, 'mulai']);
-    Route::post('/pertandingan/{pertandingan}/skor', [WasitController::class, 'skor']);
-    Route::post('/pertandingan/{pertandingan}/tiebreak', [WasitController::class, 'tiebreak']);     // dipanggil via fetch
+    Route::post('/pertandingan/{pertandingan}/skor', [WasitController::class, 'skor']);        // dipanggil via fetch
+    Route::post('/pertandingan/{pertandingan}/tiebreak', [WasitController::class, 'tiebreak']); // adu penalti / ronde tambahan (fetch)
+    Route::post('/pertandingan/{pertandingan}/jam', [WasitController::class, 'jam']);          // jam Soccer: mulai/jeda/lanjut/fase (fetch)
     Route::post('/pertandingan/{pertandingan}/selesai', [WasitController::class, 'selesai']);
     Route::post('/pertandingan/{pertandingan}/batal', [WasitController::class, 'batalMulai']);
 });

@@ -13,14 +13,40 @@ class Pertandingan extends Model
         'jadwal', 'durasi', 'wasit_id', 'status', 'mulai_at', 'selesai_at',
         'skor_a', 'skor_b', 'pemenang_id',
         'menang_ke_id', 'menang_ke_slot', 'kalah_ke_id', 'kalah_ke_slot',
-        'tb_jenis', 'tb_a', 'tb_b', 'ot_a', 'ot_b',
+        'tb_jenis', 'tb_a', 'tb_b', 'ot_a', 'ot_b', 'penentu',
+        'jam_fase', 'jam_sisa', 'jam_mulai_at',
     ];
 
     protected $casts = [
         'jadwal'     => 'datetime',
         'mulai_at'   => 'datetime',
         'selesai_at' => 'datetime',
+        'jam_mulai_at' => 'datetime',
     ];
+
+    public const FASE_JAM = ['ronde1' => 'Ronde 1', 'sisi' => 'Pergantian sisi', 'ronde2' => 'Ronde 2', 'selesai' => 'Waktu selesai'];
+
+    /**
+     * Keadaan jam pertandingan Robot Soccer, atau null bila jam belum dimulai / bukan Soccer.
+     * 'akhir' = waktu habis dalam milidetik epoch (hanya saat jam berjalan), supaya layar mana pun bisa menghitung mundur sendiri.
+     */
+    public function jamData(): ?array
+    {
+        if ($this->kategori !== 'Robot Soccer' || ! $this->jam_fase) {
+            return null;
+        }
+
+        $jalan = $this->jam_mulai_at !== null && $this->jam_fase !== 'selesai';
+        $sisa  = (int) $this->jam_sisa;
+
+        return [
+            'fase'  => $this->jam_fase,
+            'label' => self::FASE_JAM[$this->jam_fase] ?? $this->jam_fase,
+            'sisa'  => $sisa,
+            'jalan' => $jalan,
+            'akhir' => $jalan ? ($this->jam_mulai_at->getTimestamp() + $sisa) * 1000 : null,
+        ];
+    }
 
     public function grup()  { return $this->belongsTo(Grup::class, 'grup_id'); }
     public function timA()  { return $this->belongsTo(Registrasi::class, 'tim_a_id'); }
