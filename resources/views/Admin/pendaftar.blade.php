@@ -383,4 +383,5 @@
     {{-- Modal registrasi peserta (tombol "+ tambah team") --}}
     @include('Admin.pendaftartambah')
     @include('Admin.pendaftaredit')
+    @include('Admin.pratinjau-berkas')
 @endsection

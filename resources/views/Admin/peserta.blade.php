@@ -330,4 +330,6 @@
             });
         })();
     </script>
+
+     @include('Admin.pratinjau-berkas')
 @endsection
