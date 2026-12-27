@@ -154,6 +154,11 @@ class WasitController extends Controller
                     throw new \DomainException('Tie-break sedang berjalan. Batalkan tie-break dulu bila ingin mengubah skor pertandingan.');
                 }
 
+                // Robot Soccer: gol baru bisa dicatat setelah jam pertandingan dimulai (tombol Mulai Ronde 1)
+                if ($m->kategori === 'Robot Soccer' && $request->aksi === 'tambah' && ! $m->jam_fase) {
+                    throw new \DomainException('Tekan "Mulai Ronde 1" dulu. Skor baru bisa ditambah setelah waktu pertandingan dimulai.');
+                }
+
                 [$a, $b] = self::hitungSkor($m->kategori, (int) $m->skor_a, (int) $m->skor_b, $request->tim, $request->aksi);
 
                 $m->update(['skor_a' => $a, 'skor_b' => $b]);

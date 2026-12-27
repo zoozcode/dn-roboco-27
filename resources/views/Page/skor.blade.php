@@ -90,6 +90,30 @@
         .hasil-pen span { display: inline-block; padding: 2px 8px; background: var(--volt); color: #000; font-size: 12px; font-weight: 700; letter-spacing: .1em; }
         .hasil-skor { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
+
+        /* Antrean "Bersiap" */
+        .bersiap { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+        .siap-kartu { display: grid; grid-template-columns: 84px minmax(0, 1fr) 150px; align-items: center; gap: 16px; padding: 16px 18px; min-height: 104px; background: #dc2626; color: #fff; border: 1px solid #ef4444; }
+        .siap-kartu.tanpa { grid-template-columns: minmax(0, 1fr) 150px; }
+        .siap-kartu.panggil { background: #fff; color: #000; border-color: #fff; box-shadow: 0 0 0 3px var(--volt); animation: denyutPanggil 1.2s ease-in-out infinite; }
+        @keyframes denyutPanggil { 50% { box-shadow: 0 0 0 7px rgba(240,225,0,.35); } }
+        .siap-kartu.lewat { animation: kedip 1.1s ease-in-out infinite; }
+        @keyframes kedip { 50% { background: #991b1b; } }
+        .siap-arena { width: 84px; box-sizing: border-box; padding: 6px 10px; background: #fff; color: #dc2626; text-align: center; }
+        .siap-kartu.panggil .siap-arena { background: #000; color: var(--volt); }
+        .siap-arena small { display: block; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; opacity: .8; }
+        .siap-arena b { display: block; font-size: 26px; line-height: 1.1; font-weight: 800; }
+        .siap-isi { text-align: left; min-width: 0; }
+        .siap-isi small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
+        .siap-isi .tim { margin-top: 2px; font-size: 18px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+        .siap-isi .tim em { margin: 0 6px; font-style: normal; font-weight: 500; font-size: 13px; opacity: .7; }
+        .siap-isi .ket2 { margin-top: 2px; font-size: 12px; opacity: .75; letter-spacing: .04em; }
+        .siap-waktu { width: 150px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .siap-waktu b { display: block; font-size: 28px; letter-spacing: -.02em; font-weight: 800; line-height: 1; }
+        .siap-waktu small { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; }
+        .ket .arena-tag { color: var(--volt); font-weight: 700; }
+        @media (max-width: 520px) { .siap-kartu, .siap-kartu.tanpa { grid-template-columns: minmax(0, 1fr) 130px; } .siap-waktu { width: 130px; } .siap-arena { width: auto; } .siap-arena { grid-column: 1 / -1; display: flex; gap: 8px; align-items: baseline; justify-content: center; } }
+
         /* Klasemen */
         .kat-judul { margin: 22px 0 12px; font-size: 18px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
         .kat-judul:first-child { margin-top: 0; }
@@ -172,6 +196,17 @@
         body.tv .angka { font-size: clamp(80px, 11vw, 150px); }
         body.tv .tim .nama { font-size: clamp(20px, 2.6vw, 36px); }
         body.tv .lawan { font-size: 20px; }
+        /* Mode TV bergantian: Bersiap & Live selalu tampil; Jadwal/Hasil, Babak gugur, Klasemen bergantian */
+        body.rotasi .slide:not(.aktif) { display: none !important; }
+        body.rotasi .wrap { padding-bottom: 90px; }
+        body.rotasi .kontrol .tab[data-kat] { display: none; }
+        .tv-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: none; background: rgba(10,10,10,.94); border-top: 1px solid var(--garis); }
+        body.rotasi .tv-bar { display: block; }
+        .tv-bar .isi { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 10px 20px; }
+        .tv-bar .nama { padding: 6px 14px; border: 1px solid var(--garis); color: var(--abu); font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+        .tv-bar .nama.aktif { background: var(--volt); border-color: var(--volt); color: #000; }
+        .tv-bar .info { margin-left: auto; font-size: 12px; color: var(--abu); letter-spacing: .06em; }
+        .tv-bar .garis-waktu { position: absolute; left: 0; top: -1px; height: 3px; background: var(--volt); width: 0; }
         @media (prefers-reduced-motion: reduce) { .angka.naik, .badge-live i { animation: none; } }
     </style>
 </head>
@@ -189,17 +224,23 @@
             <button class="tab" data-kat="semua">Semua</button>
             <button class="tab" data-kat="Robot Sumo">Sumo</button>
             <button class="tab" data-kat="Robot Soccer">Soccer</button>
+            <button class="tab" id="btnTV" type="button">Mode TV</button>
             <button class="tab" id="btnLayar" type="button">Layar penuh</button>
             <span class="koneksi" id="koneksi"><i></i><span id="koneksiTeks">Menghubungkan…</span></span>
         </div>
     </header>
+
+    <section class="seksi" id="sBersiap" hidden>
+        <h2>Panggilan &amp; bersiap naik arena</h2>
+        <div class="bersiap" id="bersiap"></div>
+    </section>
 
     <section class="seksi" id="sLive">
         <h2>Sedang berlangsung <span class="jml" id="jmlLive" hidden></span></h2>
         <div id="live"></div>
     </section>
 
-    <div class="dua-kolom">
+    <div class="dua-kolom slide" id="sJadwal" data-judul="Jadwal &amp; hasil">
         <section class="seksi" id="sBerikut">
             <h2>Pertandingan berikutnya</h2>
             <div class="daftar" id="berikut"></div>
@@ -210,17 +251,19 @@
         </section>
     </div>
 
-    <section class="seksi" id="sBagan" hidden>
+    <section class="seksi slide" id="sBagan" data-judul="Babak gugur" hidden>
         <h2>Babak gugur</h2>
         <div id="bagan"></div>
         <p class="pos-petunjuk">Lingkaran "?" berarti lawan belum diketahui, terisi otomatis saat babak sebelumnya selesai.</p>
     </section>
 
-    <section class="seksi" id="sKlasemen">
+    <section class="seksi slide" id="sKlasemen" data-judul="Klasemen">
         <h2>Klasemen</h2>
         <div id="klasemen"></div>
         <div class="catatan" id="catKlas"></div>
     </section>
+
+    <div class="tv-bar" id="tvBar"><div class="garis-waktu" id="tvGaris"></div><div class="isi" id="tvIsi"></div></div>
 
     <footer class="kaki">DN Roboco 2027 &middot; skor diperbarui otomatis</footer>
 </div>
@@ -234,6 +277,7 @@
     var URL_DATA = @json(url('skor/data'));
     var SUMO_MENANG = @json($sumoMenang);
     var kategori = @json($kategori);
+    var BERSIAP_DETIK = @json($bersiapMenit) * 60;   // mulai diumumkan sekian menit sebelum jadwal
     var data = @json($awal);
     var selisihMs = (data.ms || Date.now()) - Date.now();   // koreksi selisih jam perangkat dengan server
 
@@ -273,7 +317,7 @@
 
             var p = el('article', 'papan');
             var atas = el('div', 'papan-atas');
-            var kiri = el('span', null, m.kategori + ' · ' + m.tahap);
+            var kiri = el('span', null, m.kategori + ' · ' + m.tahap + (m.arena ? ' · ' + m.arena : ''));
             var badge = el('span', 'badge-live'); badge.appendChild(el('i')); badge.appendChild(document.createTextNode('LIVE'));
             atas.appendChild(kiri); atas.appendChild(badge); p.appendChild(atas);
 
@@ -321,6 +365,7 @@
             var isi = el('div', 'lawan');
             isi.appendChild(document.createTextNode(m.a)); isi.appendChild(el('span', 'vs', 'VS')); isi.appendChild(document.createTextNode(m.b));
             var ket = el('div', 'ket'); ket.appendChild(el('span', 'kat', m.kategori)); ket.appendChild(document.createTextNode(' · ' + m.tahap));
+            if (m.arena) { ket.appendChild(document.createTextNode(' · ')); ket.appendChild(el('span', 'arena-tag', m.arena)); }
             isi.appendChild(ket); r.appendChild(isi);
             box.appendChild(r);
         });
@@ -500,8 +545,50 @@
     function render() {
         renderBerikut(data.berikut); renderLive(data.live); renderHasil(data.hasil); renderBagan(data.bagan || []); renderKlasemen(data.klasemen);
         document.querySelectorAll('.tab[data-kat]').forEach(function (t) { t.classList.toggle('aktif', t.dataset.kat === kategori); });
-        hitungMundur(); tikJam();
+        renderBersiap(true); hitungMundur(); tikJam();
+        if (typeof tv !== 'undefined' && tv.aktif) { var sl = daftarSlide(); document.querySelectorAll('.slide').forEach(function (e) { e.classList.toggle('aktif', e === sl[tv.i]); }); pasPoster(); }
     }
+
+
+    /* ---------- Antrean "Bersiap": laga terjadwal yang tinggal <= BERSIAP_DETIK lagi (atau sudah lewat jadwal tapi belum mulai) ---------- */
+    var kunciBersiap = '';
+    function sisaDetik(m) { return Math.round((new Date(m.iso) - (Date.now() + selisihMs)) / 1000); }
+    function fmtSisa(s) { s = Math.abs(s); var j = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return (j ? j + ':' + ('0' + m).slice(-2) : m) + ':' + ('0' + (s % 60)).slice(-2); }
+    function renderBersiap(paksa) {
+        var dip = (data.panggil || []).filter(function (m) { return m.siap; });
+        var idDip = {}; dip.forEach(function (m) { idDip[m.id] = 1; });
+        var otomatis = BERSIAP_DETIK > 0 ? (data.berikut || []).filter(function (m) { return m.siap && m.iso && !idDip[m.id] && sisaDetik(m) <= BERSIAP_DETIK; }) : [];
+        var daftar = dip.map(function (m) { m.dp = 1; return m; }).concat(otomatis);
+        var kunci = daftar.map(function (m) { return m.id + ':' + (m.arena || '') + ':' + m.a + ':' + m.b + ':' + (m.dp ? 'p' : sisaDetik(m) <= 0 ? 1 : 0); }).join('|');
+        var sek = $('sBersiap'), box = $('bersiap');
+        sek.hidden = !daftar.length;
+        if (kunci !== kunciBersiap || paksa) {
+            kunciBersiap = kunci; box.textContent = '';
+            daftar.forEach(function (m) {
+                var lewat = !m.dp && sisaDetik(m) <= 0;
+                var k = el('div', 'siap-kartu' + (m.dp ? ' panggil' : lewat ? ' lewat' : '')); k.dataset.iso = m.iso;
+                var ar = el('div', 'siap-arena');
+                var parts = (m.arena || '').match(/^(\D*?)\s*(\d+\S*)$/);
+                if (m.arena && parts && parts[1]) { ar.appendChild(el('small', null, parts[1])); ar.appendChild(el('b', null, parts[2])); }
+                else { ar.appendChild(el('small', null, 'Arena')); ar.appendChild(el('b', null, m.arena || '–')); }
+                if (m.arena) k.appendChild(ar); else k.classList.add('tanpa');
+                var isi = el('div', 'siap-isi');
+                isi.appendChild(el('small', null, m.dp ? 'Dipanggil · segera ke ' + (m.arena || 'arena') : lewat ? 'Segera naik arena' : 'Bersiap'));
+                var t = el('div', 'tim'); t.appendChild(document.createTextNode(m.a)); t.appendChild(el('em', null, 'vs')); t.appendChild(document.createTextNode(m.b)); isi.appendChild(t);
+                isi.appendChild(el('div', 'ket2', m.kategori + ' · ' + m.tahap + ' · pukul ' + m.jam + ' WIB'));
+                k.appendChild(isi);
+                var w = el('div', 'siap-waktu'); if (m.dp) { w.appendChild(el('small', null, 'Jadwal')); w.appendChild(el('b', null, m.jam)); } else { w.appendChild(el('small', null, lewat ? 'Terlambat' : 'Mulai dalam')); w.appendChild(el('b', null, '0:00')); }
+                k.appendChild(w);
+                box.appendChild(k);
+            });
+        }
+        box.querySelectorAll('.siap-kartu').forEach(function (k) {
+            if (k.classList.contains('panggil')) return;
+            var s = Math.round((new Date(k.dataset.iso) - (Date.now() + selisihMs)) / 1000);
+            k.querySelector('.siap-waktu b').textContent = (s < 0 ? '+' : '') + fmtSisa(s);
+        });
+    }
+    setInterval(function () { renderBersiap(false); }, 1000);
 
     /* ---------- Hitung mundur ke pertandingan berikutnya ---------- */
     function hitungMundur() {
@@ -541,7 +628,7 @@
             .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
             .then(function (d) {
                 gagal = 0;
-                var s = JSON.stringify(d.live) + JSON.stringify(d.berikut) + JSON.stringify(d.hasil) + JSON.stringify(d.bagan) + JSON.stringify(d.klasemen);
+                var s = JSON.stringify(d.live) + JSON.stringify(d.berikut) + JSON.stringify(d.panggil) + JSON.stringify(d.hasil) + JSON.stringify(d.bagan) + JSON.stringify(d.klasemen);
                 data = d; if (d.ms) selisihMs = d.ms - Date.now();
                 if (s !== terakhir) { terakhir = s; render(); }
                 status(true, labelOk(d.waktu));
@@ -597,9 +684,62 @@
     $('btnLayar').addEventListener('click', function () {
         if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
     });
-    if (new URLSearchParams(location.search).get('tv') === '1') document.body.classList.add('tv');
 
+    /* ---------- Mode TV bergantian ---------- */
+    var DETIK_SLIDE = Math.max(5, parseInt(new URLSearchParams(location.search).get('detik'), 10) || 15);
+    var tv = { aktif: false, i: 0, jeda: false, mulai: 0, timer: null, gulir: null };
+    function daftarSlide() { return Array.prototype.filter.call(document.querySelectorAll('.slide'), function (e) { return !e.hidden; }); }
+    function tampilSlide(idx) {
+        var sl = daftarSlide(); if (!sl.length) return;
+        tv.i = ((idx % sl.length) + sl.length) % sl.length; tv.mulai = Date.now();
+        document.querySelectorAll('.slide').forEach(function (e) { e.classList.toggle('aktif', e === sl[tv.i]); });
+        pasPoster();
+        var bar = $('tvIsi'); bar.textContent = '';
+        sl.forEach(function (e, n) { bar.appendChild(el('span', 'nama' + (n === tv.i ? ' aktif' : ''), e.dataset.judul)); });
+        bar.appendChild(el('span', 'info', tv.jeda ? 'Dijeda · spasi untuk lanjut' : 'Ganti tiap ' + DETIK_SLIDE + ' dtk · ← → pindah · spasi jeda'));
+        var g = $('tvGaris'); g.style.transition = 'none'; g.style.width = '0';
+        if (!tv.jeda) { void g.offsetWidth; g.style.transition = 'width ' + DETIK_SLIDE + 's linear'; g.style.width = '100%'; }
+        guliran();
+    }
+    // Bila isi lebih tinggi dari layar, gulir pelan sampai bawah selama slide tampil
+    function guliran() {
+        cancelAnimationFrame(tv.gulir); window.scrollTo(0, 0);
+        if (tv.jeda) return;
+        var awal = Date.now(), lama = Math.max(3000, DETIK_SLIDE * 1000 - 3500);
+        (function langkah() {
+            var maks = document.documentElement.scrollHeight - window.innerHeight;
+            if (maks > 4) { var t = Math.min(1, Math.max(0, (Date.now() - awal - 1500) / lama)); window.scrollTo(0, maks * t); }
+            if (tv.aktif && !tv.jeda && Date.now() - awal < DETIK_SLIDE * 1000) tv.gulir = requestAnimationFrame(langkah);
+        })();
+    }
+    function tikTV() {
+        if (!tv.aktif || tv.jeda) return;
+        var sl = daftarSlide();
+        if (sl.length && !sl[tv.i]) tampilSlide(0);
+        else if (Date.now() - tv.mulai >= DETIK_SLIDE * 1000) tampilSlide(tv.i + 1);
+    }
+    function modeTV(hidup) {
+        tv.aktif = hidup; tv.jeda = false;
+        document.body.classList.toggle('rotasi', hidup); document.body.classList.toggle('tv', hidup);
+        $('btnTV').textContent = hidup ? 'Keluar mode TV' : 'Mode TV';
+        clearInterval(tv.timer); cancelAnimationFrame(tv.gulir);
+        if (hidup) { tampilSlide(0); tv.timer = setInterval(tikTV, 500); }
+        else { document.querySelectorAll('.slide').forEach(function (e) { e.classList.remove('aktif'); }); window.scrollTo(0, 0); }
+        var u = new URL(location.href); if (hidup) u.searchParams.set('tv', '1'); else u.searchParams.delete('tv'); history.replaceState(null, '', u);
+    }
+    $('btnTV').addEventListener('click', function () {
+        modeTV(!tv.aktif);
+        if (tv.aktif && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
+    });
+    document.addEventListener('keydown', function (e) {
+        if (!tv.aktif) return;
+        if (e.key === 'ArrowRight') { e.preventDefault(); tampilSlide(tv.i + 1); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); tampilSlide(tv.i - 1); }
+        else if (e.key === ' ') { e.preventDefault(); tv.jeda = !tv.jeda; tampilSlide(tv.i); }
+        else if (e.key === 'Escape') modeTV(false);
+    });
     render();
+    if (new URLSearchParams(location.search).get('tv') === '1') modeTV(true);
 })();
 </script>
 </body>

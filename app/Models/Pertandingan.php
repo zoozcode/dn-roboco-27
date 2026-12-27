@@ -14,7 +14,7 @@ class Pertandingan extends Model
         'skor_a', 'skor_b', 'pemenang_id',
         'menang_ke_id', 'menang_ke_slot', 'kalah_ke_id', 'kalah_ke_slot',
         'tb_jenis', 'tb_a', 'tb_b', 'ot_a', 'ot_b', 'penentu', 'pen_urut',
-        'jam_fase', 'jam_sisa', 'jam_mulai_at',
+        'jam_fase', 'jam_sisa', 'jam_mulai_at', 'arena',
     ];
 
     protected $casts = [

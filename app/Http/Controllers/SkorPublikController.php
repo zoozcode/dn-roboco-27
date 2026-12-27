@@ -12,6 +12,9 @@ class SkorPublikController extends Controller
 {
     private const KATEGORI = ['Robot Sumo', 'Robot Soccer'];
 
+    /** Berapa menit sebelum jadwal, tim mulai diumumkan "Bersiap" di layar skor. */
+    public const BERSIAP_MENIT = 10;
+
     /** Halaman: sudah membawa data awal, jadi tidak ada layar kosong saat dibuka. */
     public function index(Request $request, KlasemenService $klasemen)
     {
@@ -21,6 +24,7 @@ class SkorPublikController extends Controller
             'awal'       => $this->data($kategori, $klasemen) + ['ms' => now()->getTimestampMs()],
             'kategori'   => $kategori,
             'sumoMenang' => WasitController::SUMO_MENANG,
+            'bersiapMenit' => self::BERSIAP_MENIT,
             'reverb'     => $this->reverb(),
         ]);
     }
@@ -194,6 +198,8 @@ class SkorPublikController extends Controller
             'iso'      => $wib?->toIso8601String(),
             'pemenang' => $m->pemenang_id ? ((int) $m->pemenang_id === (int) $m->tim_a_id ? 'a' : 'b') : null,
             'wasit'    => $m->wasit?->nama,
+            'arena'    => $m->arena ?: null,                                    // mis. "Arena 2" / "Meja 1"
+            'siap'     => $m->tim_a_id !== null && $m->tim_b_id !== null,       // kedua tim sudah pasti (layak diantrekan)
             'jm'       => $m->status === 'live' ? $m->jamData() : null,   // jam pertandingan Soccer: fase, sisa, jalan, akhir
         ];
     }

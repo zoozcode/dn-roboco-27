@@ -103,6 +103,7 @@
                             <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
                                 <span @class(['rounded-full px-2.5 py-1 font-semibold', 'bg-red-50 text-red-600' => $m->kategori === 'Robot Sumo', 'bg-indigo-50 text-indigo-600' => $m->kategori === 'Robot Soccer'])>{{ $m->kategori }}</span>
                                 <span class="rounded-full bg-amber-50 px-2.5 py-1 font-semibold text-amber-700">{{ $m->grup ? 'Grup ' . $m->grup->nama . ($m->penentu ? ' · Laga penentu' : ' · Ronde ' . $m->ronde) : $m->labelTahap() }}</span>
+                                @if ($m->arena) <span class="rounded-full bg-gray-900 px-2.5 py-1 font-bold text-amber-300">{{ $m->arena }}</span> @endif
                                 <span class="ml-auto inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-semibold {{ $stKelas }}">
                                     @if ($m->status === 'live') <span class="denyut h-1.5 w-1.5 rounded-full bg-red-600"></span> @endif {{ $stLabel }}
                                 </span>

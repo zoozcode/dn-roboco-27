@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\AuthentikasiController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\ArenaController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\GrupController;
 use App\Http\Controllers\WasitAdminController;
@@ -50,6 +51,12 @@ Route::middleware(['auth', 'peran:admin'])->group(function () {
 
     Route::get('/pendaftar/export', [AdminController::class, 'exportPendaftar']);
     Route::get('/peserta/export', [AdminController::class, 'exportPeserta']);
+
+    // Arena / meja + antrean "Bersiap" di layar skor
+    Route::get('/arena', [ArenaController::class, 'index']);
+    Route::post('/arena/simpan', [ArenaController::class, 'simpan']);
+    Route::post('/arena/bagi', [ArenaController::class, 'bagi']);
+    Route::delete('/arena', [ArenaController::class, 'kosongkan']);
 
     // Grup & jadwal
     Route::get('/grup', [GrupController::class, 'index']);
