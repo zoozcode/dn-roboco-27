@@ -291,7 +291,11 @@ class GrupController extends Controller
         return $hasil;
     }
 
-     public function resetSkor(Request $request)
+    /**
+     * Ulangi semua pertandingan grup: skor dan status kembali ke awal,
+     * tetapi isi grup, jadwal, dan wasit TETAP. Cocok untuk uji coba atau salah input massal.
+     */
+    public function resetSkor(Request $request)
     {
         $kategori = $this->kategori($request);
 
@@ -303,6 +307,15 @@ class GrupController extends Controller
             }
             Pertandingan::whereIn('id', $gugur)->delete();
 
+            // Laga penentu (tie-break match) dibuat dari hasil grup, jadi ikut dihapus
+            if (Schema::hasColumn('pertandingans', 'penentu')) {
+                $penentu = Pertandingan::where('kategori', $kategori)->where('penentu', true)->pluck('id');
+                if (Schema::hasTable('pertandingan_logs')) {
+                    DB::table('pertandingan_logs')->whereIn('pertandingan_id', $penentu)->delete();
+                }
+                Pertandingan::whereIn('id', $penentu)->delete();
+            }
+
             $ids = Pertandingan::where('kategori', $kategori)->pluck('id');
 
             if (Schema::hasTable('pertandingan_logs')) {
@@ -312,12 +325,19 @@ class GrupController extends Controller
             Pertandingan::whereIn('id', $ids)->update([
                 'status' => 'scheduled', 'skor_a' => null, 'skor_b' => null,
                 'pemenang_id' => null, 'mulai_at' => null, 'selesai_at' => null,
-            ]);
+                'tb_jenis' => null, 'tb_a' => null, 'tb_b' => null,
+            ] + (Schema::hasColumn('pertandingans', 'pen_urut') ? ['pen_urut' => null, 'ot_a' => null, 'ot_b' => null] : [])
+              + (Schema::hasColumn('pertandingans', 'jam_fase') ? ['jam_fase' => null, 'jam_sisa' => null, 'jam_mulai_at' => null] : []));
+
+            // Hasil undian klasemen ikut dihapus karena hasil grup diulang
+            if (Schema::hasColumn('grup_tim', 'undian')) {
+                DB::table('grup_tim')->whereIn('grup_id', Grup::where('kategori', $kategori)->pluck('id'))->update(['undian' => null]);
+            }
         });
 
         $this->siarkan($kategori);
 
-        return $this->kembali($kategori, 'success', 'Semua skor dan status pertandingan ' . $kategori . ' dikembalikan ke awal. Grup dan jadwal grup tetap; babak gugur (kalau ada) dihapus.');
+        return $this->kembali($kategori, 'success', 'Semua skor dan status pertandingan ' . $kategori . ' dikembalikan ke awal. Grup dan jadwal grup tetap; babak gugur dan laga penentu (kalau ada) dihapus.');
     }
 
     /**

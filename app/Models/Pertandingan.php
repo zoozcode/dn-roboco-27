@@ -13,7 +13,7 @@ class Pertandingan extends Model
         'jadwal', 'durasi', 'wasit_id', 'status', 'mulai_at', 'selesai_at',
         'skor_a', 'skor_b', 'pemenang_id',
         'menang_ke_id', 'menang_ke_slot', 'kalah_ke_id', 'kalah_ke_slot',
-        'tb_jenis', 'tb_a', 'tb_b', 'ot_a', 'ot_b', 'penentu',
+        'tb_jenis', 'tb_a', 'tb_b', 'ot_a', 'ot_b', 'penentu', 'pen_urut',
         'jam_fase', 'jam_sisa', 'jam_mulai_at',
     ];
 
@@ -41,7 +41,8 @@ class Pertandingan extends Model
 
         return [
             'fase'  => $this->jam_fase,
-            'label' => self::FASE_JAM[$this->jam_fase] ?? $this->jam_fase,
+            'label' => ($this->penentu && $this->jam_fase === 'ronde1') ? 'Pertandingan penentu' : (self::FASE_JAM[$this->jam_fase] ?? $this->jam_fase),
+            'penentu' => (bool) $this->penentu,
             'sisa'  => $sisa,
             'jalan' => $jalan,
             'akhir' => $jalan ? ($this->jam_mulai_at->getTimestamp() + $sisa) * 1000 : null,
@@ -57,6 +58,10 @@ class Pertandingan extends Model
     /** Nama tahap untuk ditampilkan, mis. "Perempat Final 2" atau "Final". */
     public function labelTahap(): string
     {
+        if ($this->tahap === 'grup' && $this->penentu) {
+            return 'Laga penentu';
+        }
+
         $judul = [
             'r16' => 'Babak 16 Besar', 'qf' => 'Perempat Final', 'sf' => 'Semi Final',
             'juara3' => 'Perebutan Juara 3', 'final' => 'Final',
@@ -78,35 +83,15 @@ class Pertandingan extends Model
         };
     }
 
-    /**
-     * Penentuan pemenang babak gugur untuk ditampilkan penuh, mis. "perpanjangan 0-0, adu penalti 4-3".
-     * tb_jenis = tahap terakhir yang dicapai: perpanjangan atau penalti. Null bila tidak ada.
-     */
+    /** Hasil adu penalti untuk ditampilkan penuh, mis. "adu penalti 4-3". Null bila tidak ada adu penalti. */
     public function ringkasTiebreak(): ?string
     {
-        if (! $this->tb_jenis) {
-            return null;
-        }
-        $bagian = [];
-        if ($this->ot_a !== null) {
-            $bagian[] = 'perpanjangan ' . (int) $this->ot_a . '-' . (int) $this->ot_b;
-        }
-        if ($this->tb_jenis === 'penalti') {
-            $bagian[] = 'adu penalti ' . (int) $this->tb_a . '-' . (int) $this->tb_b;
-        }
-
-        return implode(', ', $bagian);
+        return $this->tb_jenis === 'penalti' ? 'adu penalti ' . (int) $this->tb_a . '-' . (int) $this->tb_b : null;
     }
 
-    /** Versi pendek untuk tempat sempit: "pen 4-3" atau "perp 1-0". */
+    /** Versi singkat, mis. "pen 4-3". */
     public function singkatTiebreak(): ?string
     {
-        if (! $this->tb_jenis) {
-            return null;
-        }
-
-        return $this->tb_jenis === 'penalti'
-            ? 'pen ' . (int) $this->tb_a . '-' . (int) $this->tb_b
-            : 'perp ' . (int) $this->ot_a . '-' . (int) $this->ot_b;
+        return $this->tb_jenis === 'penalti' ? 'pen ' . (int) $this->tb_a . '-' . (int) $this->tb_b : null;
     }
 }

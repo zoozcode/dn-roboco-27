@@ -36,12 +36,16 @@ class BabakGugurService
         $grups = [];
         $sisa = 0;
         $perluCek = false;
+        $perluUndian = false;
+        $perluPenentu = false;
 
         foreach ($this->klasemen->hitung($kategori) as $d) {
             $baris = $d['baris'];
             $sisa += $d['total'] - $d['selesai'];
-            $cek = self::seriPenentu($baris);
+            $cek = collect([$baris[0] ?? null, $baris[1] ?? null])->filter()->contains(fn ($b) => in_array($b['catatan'], ['Head-to-head', 'Undian', 'Laga penentu'], true));
             $perluCek = $perluCek || $cek;
+            $perluUndian = $perluUndian || $d['perluUndian'];
+            $perluPenentu = $perluPenentu || $d['perluPenentu'];
 
             $grups[] = [
                 'nama'    => $d['grup']->nama,
@@ -68,22 +72,13 @@ class BabakGugurService
             $masalah = 'Setiap grup minimal berisi 2 tim.';
         } elseif ($sisa > 0) {
             $masalah = "Masih {$sisa} pertandingan babak grup yang belum selesai.";
+        } elseif ($perluPenentu) {
+            $masalah = 'Ada grup dengan peringkat yang masih sama persis. Buat dan selesaikan laga penentu di halaman Klasemen dulu.';
+        } elseif ($perluUndian) {
+            $masalah = 'Ada grup dengan peringkat yang masih sama persis (poin, selisih, skor masuk, dan head-to-head). Lakukan undian di halaman Klasemen dulu.';
         }
 
         return ['grups' => $grups, 'sisa' => $sisa, 'masalah' => $masalah, 'perluCek' => $perluCek];
-    }
-
-    /** True bila peringkat 1-2 atau 2-3 setara di poin, selisih, dan skor masuk (ditentukan head-to-head/abjad). */
-    public static function seriPenentu(array $baris): bool
-    {
-        foreach ([0, 1] as $i) {
-            if (isset($baris[$i + 1])
-                && [$baris[$i]['poin'], $baris[$i]['selisih'], $baris[$i]['gm']] === [$baris[$i + 1]['poin'], $baris[$i + 1]['selisih'], $baris[$i + 1]['gm']]) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     // ---------------------------------------------------------------- RANCANGAN

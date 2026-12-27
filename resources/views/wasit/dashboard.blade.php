@@ -60,7 +60,7 @@
                 <p class="min-w-0 flex-1 break-words text-center text-base font-bold leading-snug sm:text-xl min-[1300px]:text-3xl">{{ ($berikut->timB?->nama_tim ?? 'Menunggu') }}</p>
             </div>
 
-            <p class="mt-4 text-center text-xs text-white/50">{{ $berikut->kategori }} &middot; {{ $berikut->grup ? 'Grup ' . $berikut->grup->nama . ' · Ronde ' . $berikut->ronde : $berikut->labelTahap() }}</p>
+            <p class="mt-4 text-center text-xs text-white/50">{{ $berikut->kategori }} &middot; {{ $berikut->grup ? 'Grup ' . $berikut->grup->nama . ($berikut->penentu ? ' · Laga penentu' : ' · Ronde ' . $berikut->ronde) : $berikut->labelTahap() }}</p>
 
             @if ($liveB)
                 <a href="{{ url('wasit/pertandingan/' . $berikut->id) }}" class="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-red-700">
@@ -102,7 +102,7 @@
                         <div class="p-4">
                             <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
                                 <span @class(['rounded-full px-2.5 py-1 font-semibold', 'bg-red-50 text-red-600' => $m->kategori === 'Robot Sumo', 'bg-indigo-50 text-indigo-600' => $m->kategori === 'Robot Soccer'])>{{ $m->kategori }}</span>
-                                <span class="rounded-full bg-amber-50 px-2.5 py-1 font-semibold text-amber-700">{{ $m->grup ? 'Grup ' . $m->grup->nama . ' · Ronde ' . $m->ronde : $m->labelTahap() }}</span>
+                                <span class="rounded-full bg-amber-50 px-2.5 py-1 font-semibold text-amber-700">{{ $m->grup ? 'Grup ' . $m->grup->nama . ($m->penentu ? ' · Laga penentu' : ' · Ronde ' . $m->ronde) : $m->labelTahap() }}</span>
                                 <span class="ml-auto inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-semibold {{ $stKelas }}">
                                     @if ($m->status === 'live') <span class="denyut h-1.5 w-1.5 rounded-full bg-red-600"></span> @endif {{ $stLabel }}
                                 </span>

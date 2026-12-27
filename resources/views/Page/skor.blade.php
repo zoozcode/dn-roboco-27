@@ -300,9 +300,9 @@
             // urutan: tim A, pemisah, tim B (pemisah disisipkan sebelum tim B di atas)
             p.appendChild(baris);
             if (m.tb) p.appendChild(el('div', 'papan-tb', m.tb));
-            if (m.jam) {
-                var pj = el('div', 'papan-jam'); pj.dataset.akhir = m.jam.akhir || ''; pj.dataset.sisa = m.jam.sisa; pj.dataset.fase = m.jam.fase; pj.dataset.jalan = m.jam.jalan ? '1' : '';
-                pj.appendChild(el('small', null, m.jam.label + (m.jam.jalan || m.jam.fase === 'selesai' ? '' : ' · dijeda'))); pj.appendChild(el('b', null, '0:00'));
+            if (m.jm) {
+                var pj = el('div', 'papan-jam'); pj.dataset.akhir = m.jm.akhir || ''; pj.dataset.sisa = m.jm.sisa; pj.dataset.fase = m.jm.fase; pj.dataset.jalan = m.jm.jalan ? '1' : '';
+                pj.appendChild(el('small', null, m.jm.label + (m.jm.jalan || m.jm.fase === 'selesai' ? '' : ' · dijeda'))); pj.appendChild(el('b', null, '0:00'));
                 p.appendChild(pj);
             }
             p.appendChild(el('div', 'papan-bawah', (m.sumo ? 'Pemenang: ' + SUMO_MENANG + ' ronde' : 'Sepak bola robot') + (m.wasit ? ' · Wasit ' + m.wasit : '')));
@@ -353,7 +353,7 @@
             var p = el('p', null, (list.length > 1 ? k.kategori + ': ' : '') + 'Dua tim teratas tiap grup (garis kuning) lolos. ' + (k.aturan || []).join(' '));
             p.style.marginBottom = '6px'; cat.appendChild(p);
         });
-        cat.appendChild(el('p', null, 'Babak gugur tidak boleh seri: perpanjangan waktu, lalu adu penalti (Soccer).'));
+        cat.appendChild(el('p', null, 'Babak gugur tidak boleh seri. Soccer: skor seri langsung adu penalti (3 tendangan, lalu sudden death).'));
         list.forEach(function (k) {
             if (list.length > 1) box.appendChild(el('h3', 'kat-judul', k.kategori));
             var grid = el('div', 'grup-grid');

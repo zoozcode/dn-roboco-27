@@ -186,7 +186,6 @@ class SkorPublikController extends Controller
             'tb'       => $m->ringkasTiebreak(),   // mis. "adu penalti 4-3"
             'tbp'      => $m->singkatTiebreak(),   // mis. "pen 4-3"
             'tbd'      => $m->tb_jenis ? [
-                'ot'  => $m->ot_a === null ? null : [(int) $m->ot_a, (int) $m->ot_b],     // skor perpanjangan [a, b]
                 'pen' => $m->tb_jenis === 'penalti' ? [(int) $m->tb_a, (int) $m->tb_b] : null, // skor adu penalti [a, b]
             ] : null,
             'status'   => $m->status,
@@ -195,14 +194,14 @@ class SkorPublikController extends Controller
             'iso'      => $wib?->toIso8601String(),
             'pemenang' => $m->pemenang_id ? ((int) $m->pemenang_id === (int) $m->tim_a_id ? 'a' : 'b') : null,
             'wasit'    => $m->wasit?->nama,
-            'jam'      => $m->status === 'live' ? $m->jamData() : null,   // jam Soccer: fase, sisa, jalan, akhir
+            'jm'       => $m->status === 'live' ? $m->jamData() : null,   // jam pertandingan Soccer: fase, sisa, jalan, akhir
         ];
     }
 
     private function labelTahap(Pertandingan $m): string
     {
         if ($m->grup) {
-            return 'Grup ' . $m->grup->nama . ' · Ronde ' . $m->ronde;
+            return 'Grup ' . $m->grup->nama . ($m->penentu ? ' · Laga penentu' : ' · Ronde ' . $m->ronde);
         }
 
         return $m->labelTahap();

@@ -8,6 +8,7 @@ use App\Models\Pertandingan;
 use App\Services\KlasemenService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class KlasemenController extends Controller
 {
@@ -84,6 +85,51 @@ class KlasemenController extends Controller
         $this->siarkan($kategori);
 
         return $this->kembali($kategori, 'success', 'Undian Grup ' . $grup->nama . ' selesai. Urutan: ' . implode('; ', $ringkas) . '.');
+    }
+
+    /** Buat laga penentu untuk tim yang masih sama persis (Sumo: Best of Three, Soccer: 1 ronde 2 menit lalu adu penalti). Hasilnya hanya menentukan peringkat. */
+    public function buatPenentu(Request $request, KlasemenService $klasemen)
+    {
+        $kategori = $this->kategori($request);
+        $request->validate(['grup_id' => 'required|integer']);
+
+        if (! Schema::hasColumn('pertandingans', 'penentu')) {
+            return $this->kembali($kategori, 'error', 'Jalankan "php artisan migrate" dulu (kolom penentu belum ada).');
+        }
+        if ($this->gugurSudahAda($kategori)) {
+            return $this->kembali($kategori, 'error', 'Babak gugur sudah dibuat, jadi laga penentu tidak bisa ditambah.');
+        }
+
+        $grup = Grup::where('kategori', $kategori)->find($request->grup_id);
+        $d    = $grup ? $klasemen->hitung($kategori)->first(fn ($x) => $x['grup']->id === $grup->id) : null;
+        if (! $d || ! $d['tuntas']) {
+            return $this->kembali($kategori, 'error', 'Laga penentu baru bisa dibuat setelah semua pertandingan grup selesai.');
+        }
+        if (! $d['perluPenentu']) {
+            return $this->kembali($kategori, 'error', 'Tidak ada tim yang perlu laga penentu di Grup ' . $grup->nama . '.');
+        }
+
+        $baru = 0;
+        DB::transaction(function () use ($d, $grup, $kategori, &$baru) {
+            $ronde = (int) Pertandingan::where('grup_id', $grup->id)->max('ronde');
+            foreach ($d['penentu'] as $p) {
+                if ($p['laga']) {
+                    continue;   // sudah dibuat
+                }
+                Pertandingan::create([
+                    'kategori' => $kategori, 'tahap' => 'grup', 'grup_id' => $grup->id, 'ronde' => ++$ronde,
+                    'tim_a_id' => $p['a']['id'], 'tim_b_id' => $p['b']['id'],
+                    'status'   => 'scheduled', 'penentu' => true,
+                ]);
+                $baru++;
+            }
+        });
+
+        $this->siarkan($kategori);
+
+        return $this->kembali($kategori, 'success', $baru
+            ? $baru . ' laga penentu dibuat untuk Grup ' . $grup->nama . '. Tugaskan wasit dan jadwalkan seperti pertandingan biasa.'
+            : 'Laga penentu sudah dibuat. Selesaikan dulu pertandingannya.');
     }
 
     /** Hapus hasil undian satu grup (hanya bila babak gugur belum dibuat). */

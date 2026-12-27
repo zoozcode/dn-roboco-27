@@ -52,10 +52,15 @@
             <div class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
                 <h2 class="text-sm font-bold text-gray-700">Seri</h2>
                 <ul class="mt-3 list-disc space-y-1.5 pl-5 text-sm text-gray-600">
-                    <li><b>Babak grup:</b> tidak ada perpanjangan. Hasil seri diperbolehkan (soccer), masing-masing tim mendapat 1 poin, dan peringkat yang sama dipisahkan head-to-head.</li>
-                    <li><b>Babak gugur:</b> tidak boleh seri. Seri dilanjutkan <b>perpanjangan waktu</b>, bila masih seri dilanjutkan <b>adu penalti</b>. Skornya dicatat terpisah dan hanya menentukan pemenang.</li>
-                    <li>Robot Sumo memakai sistem {{ \App\Http\Controllers\WasitController::SUMO_MENANG }} ronde menang, jadi tidak pernah seri.</li>
-                    <li>Skor perpanjangan dan adu penalti tidak dihitung di klasemen.</li>
+                    @if ($sumo)
+                        <li><b>Babak grup:</b> maksimal 3 ronde, selesai saat salah satu tim menang {{ \App\Http\Controllers\WasitController::SUMO_MENANG }} ronde. Skor akhir sama (mis. 1-1) dinyatakan seri. Bila peringkat masih sama persis dan memengaruhi kelolosan: laga penentu Best of Three.</li>
+                        <li><b>Babak gugur:</b> tidak ada seri (pemenang = menang {{ \App\Http\Controllers\WasitController::SUMO_MENANG }} ronde).</li>
+                    @else
+                        <li><b>Babak grup:</b> seri diperbolehkan tanpa adu penalti (menang 3 poin, seri 1 poin, kalah 0). Bila peringkat masih sama persis dan memengaruhi kelolosan: laga penentu 1 ronde (2 menit), gol terbanyak menang, bila masih seri adu penalti.</li>
+                        <li><b>Babak gugur:</b> tidak boleh seri. Skor seri setelah 2 ronde langsung <b>adu penalti</b> (tanpa perpanjangan waktu): 3 tendangan per tim bergantian, bila masih sama <b>sudden death</b> satu tendangan per tim tiap putaran.</li>
+                        <li>Skor adu penalti hanya menentukan pemenang dan tidak dihitung di klasemen.</li>
+                    @endif
+                    <li>Hasil laga penentu hanya menentukan peringkat, tidak menambah poin atau skor klasemen.</li>
                 </ul>
             </div>
         </div>
@@ -88,6 +93,35 @@
                                 {{ $d['tuntas'] ? 'Selesai' : $d['selesai'] . '/' . $d['total'] . ' laga' }}
                             </span>
                         </header>
+
+                        @if ($d['perluPenentu'])
+                            <div class="m-4 rounded-xl border border-amber-300 bg-amber-50 p-4">
+                                <p class="text-sm font-bold text-amber-900">Perlu laga penentu{{ $sumo ? ' (Best of Three)' : ' (1 ronde 2 menit)' }}</p>
+                                <p class="mt-1 text-sm text-amber-800">Poin, selisih, {{ $sumo ? 'ronde' : 'gol' }}, dan head-to-head masih sama. @if ($sumo) Laga penentu dimainkan Best of Three. @else Laga penentu 1 ronde (2 menit), gol terbanyak menang, bila seri adu penalti. @endif Hasilnya hanya menentukan peringkat, tidak menambah poin atau skor klasemen.</p>
+                                <ul class="mt-2 space-y-1 text-sm text-amber-900">
+                                    @foreach ($d['penentu'] as $p)
+                                        <li>
+                                            <b>{{ $p['a']['nama'] }}</b> vs <b>{{ $p['b']['nama'] }}</b>
+                                            <span class="text-xs text-amber-700">
+                                                @if (! $p['laga']) belum dibuat @elseif ($p['selesai']) selesai @else menunggu dimainkan @endif
+                                            </span>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                                @if ($gugurAda)
+                                    <p class="mt-2 text-xs text-amber-700">Babak gugur sudah dibuat, laga penentu dikunci.</p>
+                                @elseif (collect($d['penentu'])->contains(fn ($p) => ! $p['laga']))
+                                    <form action="{{ url('klasemen/penentu') }}" method="POST" class="mt-3">
+                                        @csrf
+                                        <input type="hidden" name="kategori" value="{{ $kategori }}">
+                                        <input type="hidden" name="grup_id" value="{{ $d['grup']->id }}">
+                                        <button type="submit" class="rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-600">Buat laga penentu</button>
+                                    </form>
+                                @else
+                                    <p class="mt-2 text-xs text-amber-700">Laga penentu sudah dibuat. Tugaskan wasit di halaman Grup &amp; Jadwal, lalu mainkan.</p>
+                                @endif
+                            </div>
+                        @endif
 
                         @if ($d['perluUndian'])
                             <div class="m-4 rounded-xl border border-amber-300 bg-amber-50 p-4">
@@ -144,6 +178,7 @@
                                             <td class="font-semibold text-gray-800">
                                                 {{ $b['nama'] }}
                                                 @if ($b['catatan'] === 'Head-to-head') <span class="cat h2h" title="Dipisahkan oleh hasil pertemuan langsung">H2H</span> @endif
+                                                @if ($b['catatan'] === 'Laga penentu') <span class="cat h2h" title="Dipisahkan oleh laga penentu Best of Three">PENENTU</span> @endif
                                                 @if ($b['catatan'] === 'Undian') <span class="cat undian" title="Dipisahkan oleh undian panitia">Undian</span> @endif
                                                 @if ($b['lolos'] && $d['tuntas'] && ! $b['perlu_undian'])
                                                     <span class="ml-1 rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold uppercase text-white">Lolos</span>
