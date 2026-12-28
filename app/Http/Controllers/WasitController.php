@@ -17,7 +17,14 @@ class WasitController extends Controller
     public const MENIT_BOLEH_MULAI = 30;
 
     /** Robot Sumo: jumlah ronde yang harus dimenangkan (best of 3 = 2). Ubah di sini bila aturan lomba berbeda. */
-    public const SUMO_MENANG = 2;
+    public const SUMO_MENANG = 2;        // BO3: menang 2 ronde
+    public const SUMO_MENANG_FINAL = 3;  // Final Robot Sumo: BO5, menang 3 ronde
+
+    /** Ronde yang harus dimenangkan untuk menang. Sumo: final BO5 (3), selain itu BO3 (2). */
+    public static function targetMenang(string $kategori, string $tahap): int
+    {
+        return $kategori === 'Robot Sumo' && $tahap === 'final' ? self::SUMO_MENANG_FINAL : self::SUMO_MENANG;
+    }
 
     /** Robot Soccer: 2 ronde x 3 menit, pergantian sisi 1 menit (detik). */
     public const DETIK_RONDE = 180;
@@ -82,7 +89,7 @@ class WasitController extends Controller
         return view('wasit.ruang', [
             'm'          => $pertandingan,
             'sumo'       => $pertandingan->kategori === 'Robot Sumo',
-            'targetSumo' => self::SUMO_MENANG,
+            'targetSumo' => self::targetMenang($pertandingan->kategori, $pertandingan->tahap),
             'logs'       => $pertandingan->logs()->latest('id')->limit(10)->get(),
         ]);
     }
@@ -159,7 +166,7 @@ class WasitController extends Controller
                     throw new \DomainException('Tekan "Mulai Ronde 1" dulu. Skor baru bisa ditambah setelah waktu pertandingan dimulai.');
                 }
 
-                [$a, $b] = self::hitungSkor($m->kategori, (int) $m->skor_a, (int) $m->skor_b, $request->tim, $request->aksi);
+                [$a, $b] = self::hitungSkor($m->kategori, (int) $m->skor_a, (int) $m->skor_b, $request->tim, $request->aksi, self::targetMenang($m->kategori, $m->tahap));
 
                 $m->update(['skor_a' => $a, 'skor_b' => $b]);
                 $this->catat($m, $wasit, $request->aksi, $request->tim);
@@ -480,7 +487,7 @@ class WasitController extends Controller
      *
      * @return array{0:int,1:int} [skorA, skorB]
      */
-    public static function hitungSkor(string $kategori, int $a, int $b, string $tim, string $aksi): array
+    public static function hitungSkor(string $kategori, int $a, int $b, string $tim, string $aksi, int $target = self::SUMO_MENANG): array
     {
         $nilai = ['a' => $a, 'b' => $b];
         $lawan = $tim === 'a' ? 'b' : 'a';
@@ -492,11 +499,11 @@ class WasitController extends Controller
             $nilai[$tim]--;
         } else {
             if ($kategori === 'Robot Sumo') {
-                if ($nilai[$lawan] >= self::SUMO_MENANG) {
+                if ($nilai[$lawan] >= $target) {
                     throw new \DomainException('Lawan sudah memenangkan pertandingan. Kurangi skornya dulu bila ada salah input.');
                 }
-                if ($nilai[$tim] >= self::SUMO_MENANG) {
-                    throw new \DomainException('Tim ini sudah menang ' . self::SUMO_MENANG . ' ronde.');
+                if ($nilai[$tim] >= $target) {
+                    throw new \DomainException('Tim ini sudah menang ' . $target . ' ronde.');
                 }
             } elseif ($nilai[$tim] >= 99) {
                 throw new \DomainException('Skor maksimal 99.');
@@ -554,13 +561,13 @@ class WasitController extends Controller
     }
 
     /** true bila pertandingan boleh diakhiri, selain itu pesan alasan (fungsi murni, mudah diuji). */
-    public static function periksaSelesai(string $kategori, string $tahap, int $a, int $b, ?string $tbJenis, string $urut, bool $penentu = false): bool|string
+    public static function periksaSelesai(string $kategori, string $tahap, int $a, int $b, ?string $tbJenis, string $urut, bool $penentu = false, int $target = self::SUMO_MENANG): bool|string
     {
         // Sumo grup biasa boleh seri 1-1 (3 ronde, satu ronde imbang). Laga penentu harus ada pemenang.
         $seriSumoGrup = $kategori === 'Robot Sumo' && $tahap === 'grup' && ! $penentu && $a === $b && $a === 1;
 
-        if ($kategori === 'Robot Sumo' && max($a, $b) < self::SUMO_MENANG && ! $seriSumoGrup) {
-            return 'Robot Sumo: pertandingan selesai setelah salah satu tim memenangkan ' . self::SUMO_MENANG . ' ronde.';
+        if ($kategori === 'Robot Sumo' && max($a, $b) < $target && ! $seriSumoGrup) {
+            return 'Robot Sumo: pertandingan selesai setelah salah satu tim memenangkan ' . $target . ' ronde' . ($target > 2 ? ' (final BO5)' : '') . '.';
         }
         if (($tahap !== 'grup' || $penentu) && $a === $b) {
             if ($tbJenis !== 'penalti') {
@@ -576,7 +583,7 @@ class WasitController extends Controller
 
     private function bolehSelesai(Pertandingan $m): bool|string
     {
-        return self::periksaSelesai($m->kategori, $m->tahap, (int) $m->skor_a, (int) $m->skor_b, $m->tb_jenis, (string) $m->pen_urut, (bool) $m->penentu);
+        return self::periksaSelesai($m->kategori, $m->tahap, (int) $m->skor_a, (int) $m->skor_b, $m->tb_jenis, (string) $m->pen_urut, (bool) $m->penentu, self::targetMenang($m->kategori, $m->tahap));
     }
 
     /**

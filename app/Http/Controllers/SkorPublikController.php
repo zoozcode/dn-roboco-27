@@ -6,6 +6,7 @@ use App\Models\Pertandingan;
 use App\Services\KlasemenService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
 
 /** Layar skor publik: tanpa login, aman ditampilkan di TV / HP penonton. */
 class SkorPublikController extends Controller
@@ -13,7 +14,7 @@ class SkorPublikController extends Controller
     private const KATEGORI = ['Robot Sumo', 'Robot Soccer'];
 
     /** Berapa menit sebelum jadwal, tim mulai diumumkan "Bersiap" di layar skor. */
-    public const BERSIAP_MENIT = 10;
+    public const BERSIAP_MENIT = 10;   // isi 0 untuk mematikan antrean otomatis (hanya laga yang dipanggil operator yang tampil)
 
     /** Halaman: sudah membawa data awal, jadi tidak ada layar kosong saat dibuka. */
     public function index(Request $request, KlasemenService $klasemen)
@@ -79,6 +80,11 @@ class SkorPublikController extends Controller
             $berikut = $saring(Pertandingan::where('status', 'scheduled')->whereNotNull('jadwal')->with($muat))
                 ->orderBy('jadwal')->limit(6)->get();
 
+            // Laga yang sedang dipanggil operator (pengeras suara), bisa di luar 6 laga berikutnya
+            $dipanggil = Schema::hasColumn('pertandingans', 'dipanggil_at')
+                ? $saring(Pertandingan::where('status', 'scheduled')->whereNotNull('dipanggil_at')->with($muat))->orderBy('dipanggil_at')->get()
+                : collect();
+
             $hasil = $saring(Pertandingan::where('status', 'finished')->with($muat))
                 ->orderByDesc('selesai_at')->limit(8)->get();
 
@@ -87,6 +93,7 @@ class SkorPublikController extends Controller
             return [
                 'waktu'    => now('Asia/Jakarta')->format('H.i.s'),
                 'live'     => $live->map(fn ($m) => $this->laga($m))->values(),
+                'panggil'  => $dipanggil->map(fn ($m) => $this->laga($m))->values(),
                 'berikut'  => $berikut->map(fn ($m) => $this->laga($m))->values(),
                 'hasil'    => $hasil->map(fn ($m) => $this->laga($m))->values(),
                 'bagan'    => collect($daftarKategori)->map(fn ($k) => $this->bagan($k))->filter()->values(),
@@ -182,6 +189,7 @@ class SkorPublikController extends Controller
             'id'       => $m->id,
             'kategori' => $m->kategori,
             'sumo'     => $m->kategori === 'Robot Sumo',
+            'target'   => WasitController::targetMenang($m->kategori, $m->tahap),   // ronde yang harus dimenangkan (BO3 = 2, final Sumo BO5 = 3)
             'tahap'    => $this->labelTahap($m),
             'a'        => $m->timA?->nama_tim ?? 'Menunggu pemenang',
             'b'        => $m->timB?->nama_tim ?? 'Menunggu pemenang',

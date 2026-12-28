@@ -224,6 +224,7 @@
             <button class="tab" data-kat="semua">Semua</button>
             <button class="tab" data-kat="Robot Sumo">Sumo</button>
             <button class="tab" data-kat="Robot Soccer">Soccer</button>
+            <a class="tab" href="{{ url('statistik') }}" style="text-decoration:none">Statistik</a>
             <button class="tab" id="btnTV" type="button">Mode TV</button>
             <button class="tab" id="btnLayar" type="button">Layar penuh</button>
             <span class="koneksi" id="koneksi"><i></i><span id="koneksiTeks">Menghubungkan…</span></span>
@@ -335,7 +336,7 @@
                 }
                 if (m.sumo) {
                     var titik = el('div', 'titik');
-                    for (var k = 1; k <= SUMO_MENANG; k++) titik.appendChild(el('b', t[2] >= k ? 'isi' : ''));
+                    for (var k = 1; k <= (m.target || SUMO_MENANG); k++) titik.appendChild(el('b', t[2] >= k ? 'isi' : ''));
                     tim.appendChild(titik);
                 }
                 if (i === 1) baris.appendChild(el('div', 'pemisah', ':'));
@@ -349,7 +350,7 @@
                 pj.appendChild(el('small', null, m.jm.label + (m.jm.jalan || m.jm.fase === 'selesai' ? '' : ' · dijeda'))); pj.appendChild(el('b', null, '0:00'));
                 p.appendChild(pj);
             }
-            p.appendChild(el('div', 'papan-bawah', (m.sumo ? 'Pemenang: ' + SUMO_MENANG + ' ronde' : 'Sepak bola robot') + (m.wasit ? ' · Wasit ' + m.wasit : '')));
+            p.appendChild(el('div', 'papan-bawah', (m.sumo ? (m.target > 2 ? 'Final BO5 · menang ' : 'BO3 · menang ') + (m.target || SUMO_MENANG) + ' ronde' : 'Sepak bola robot') + (m.wasit ? ' · Wasit ' + m.wasit : '')));
             grid.appendChild(p);
         });
         box.appendChild(grid);

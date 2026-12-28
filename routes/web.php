@@ -5,6 +5,9 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthentikasiController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ArenaController;
+use App\Http\Controllers\KoreksiController;
+use App\Http\Controllers\StatistikController;
+use App\Http\Controllers\BackupController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\GrupController;
 use App\Http\Controllers\WasitAdminController;
@@ -25,6 +28,7 @@ Route::get("/registrasi/sukses", [AuthentikasiController::class, "registrasisuks
 
 // Layar skor publik (tanpa login). Mode TV: /skor?tv=1   Satu kategori: /skor?kategori=Robot%20Sumo
 Route::get('/skor', [SkorPublikController::class, 'index']);
+Route::get('/statistik', [StatistikController::class, 'index']);
 Route::get('/skor/data', [SkorPublikController::class, 'json']);
 
 // ===================== SEMUA AKUN LOGIN (admin & wasit) =====================
@@ -52,11 +56,25 @@ Route::middleware(['auth', 'peran:admin'])->group(function () {
     Route::get('/pendaftar/export', [AdminController::class, 'exportPendaftar']);
     Route::get('/peserta/export', [AdminController::class, 'exportPeserta']);
 
+    // Koreksi skor oleh admin
+    Route::get('/koreksi', [KoreksiController::class, 'index']);
+    Route::get('/koreksi/{pertandingan}', [KoreksiController::class, 'edit']);
+    Route::put('/koreksi/{pertandingan}', [KoreksiController::class, 'update']);
+    Route::post('/koreksi/{pertandingan}/buka', [KoreksiController::class, 'buka']);
+
+    // Backup database
+    Route::get('/backup', [BackupController::class, 'index']);
+    Route::post('/backup', [BackupController::class, 'buat']);
+    Route::get('/backup/{nama}', [BackupController::class, 'unduh']);
+    Route::delete('/backup/{nama}', [BackupController::class, 'hapus']);
+
     // Arena / meja + antrean "Bersiap" di layar skor
     Route::get('/arena', [ArenaController::class, 'index']);
     Route::post('/arena/simpan', [ArenaController::class, 'simpan']);
     Route::post('/arena/bagi', [ArenaController::class, 'bagi']);
     Route::delete('/arena', [ArenaController::class, 'kosongkan']);
+    Route::post('/arena/{pertandingan}/panggil', [ArenaController::class, 'panggil']);
+    Route::delete('/arena/{pertandingan}/panggil', [ArenaController::class, 'batalPanggil']);
 
     // Grup & jadwal
     Route::get('/grup', [GrupController::class, 'index']);

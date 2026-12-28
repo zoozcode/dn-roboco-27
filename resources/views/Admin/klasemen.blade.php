@@ -54,7 +54,7 @@
                 <ul class="mt-3 list-disc space-y-1.5 pl-5 text-sm text-gray-600">
                     @if ($sumo)
                         <li><b>Babak grup:</b> maksimal 3 ronde, selesai saat salah satu tim menang {{ \App\Http\Controllers\WasitController::SUMO_MENANG }} ronde. Skor akhir sama (mis. 1-1) dinyatakan seri. Bila peringkat masih sama persis dan memengaruhi kelolosan: laga penentu Best of Three.</li>
-                        <li><b>Babak gugur:</b> tidak ada seri (pemenang = menang {{ \App\Http\Controllers\WasitController::SUMO_MENANG }} ronde).</li>
+                        <li><b>Babak gugur:</b> tidak ada seri. BO3: menang {{ \App\Http\Controllers\WasitController::SUMO_MENANG }} ronde. <b>Final BO5</b>: menang {{ \App\Http\Controllers\WasitController::SUMO_MENANG_FINAL }} ronde.</li>
                     @else
                         <li><b>Babak grup:</b> seri diperbolehkan tanpa adu penalti (menang 3 poin, seri 1 poin, kalah 0). Bila peringkat masih sama persis dan memengaruhi kelolosan: laga penentu 1 ronde (2 menit), gol terbanyak menang, bila masih seri adu penalti.</li>
                         <li><b>Babak gugur:</b> tidak boleh seri. Skor seri setelah 2 ronde langsung <b>adu penalti</b> (tanpa perpanjangan waktu): 3 tendangan per tim bergantian, bila masih sama <b>sudden death</b> satu tendangan per tim tiap putaran.</li>
@@ -205,7 +205,7 @@
 
             <p class="mt-5 text-xs leading-relaxed text-gray-400">
                 Keterangan: M = main, Mn = menang, S = seri, K = kalah, {{ $sumo ? 'RM/RK = ronde menang/kalah, SR = selisih ronde' : 'GM/GK = gol masuk/kemasukan, SG = selisih gol' }}.
-                Menang = 3 poin, seri = 1, kalah = 0. Urutan peringkat lengkap ada di kartu Aturan di atas. H2H = dipisahkan hasil pertemuan langsung.
+                {{ $sumo ? 'Menang = 1 poin, kalah = 0 (menang 2-0 atau 2-1 sama-sama 1 poin; seri bila ada = 1).' : 'Menang = 3 poin, seri = 1, kalah = 0.' }} Urutan peringkat lengkap ada di kartu Aturan di atas. H2H = dipisahkan hasil pertemuan langsung.
                 Baris berlatar kuning adalah zona lolos ({{ $lolosPerGrup }} teratas).
             </p>
         @endif

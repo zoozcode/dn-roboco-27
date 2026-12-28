@@ -42,7 +42,7 @@ class KlasemenService
     {
         if ($sumo) {
             return [
-                'Poin: menang 1, seri 1, kalah 0. Poin klasemen berbeda dengan skor ronde.',
+                'Poin: menang 1, kalah 0. Menang 2-0 atau 2-1 sama-sama dapat 1 poin (seri, bila ada, 1 poin). Poin klasemen berbeda dengan skor ronde.',
                 'Selisih ronde (ronde dimenangkan dikurangi ronde kalah).',
                 'Ronde dimenangkan terbanyak.',
                 'Head-to-head (hasil pertemuan langsung), hanya bila tepat dua tim yang masih sama.',
