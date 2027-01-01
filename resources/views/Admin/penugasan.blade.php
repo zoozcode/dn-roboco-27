@@ -140,7 +140,7 @@
                                             <span class="text-red-500">Belum diatur</span>
                                         @endif
                                     </td>
-                                    <td class="px-5 py-3"><span class="chip !bg-amber-50 !text-amber-700">{{ $m->grup ? 'Grup ' . $m->grup->nama . ' · R' . $m->ronde : $m->labelTahap() }}</span></td>
+                                    <td class="px-5 py-3"><span class="chip !bg-amber-50 !text-amber-700">{{ $m->grup ? 'Grup ' . $m->grup->nama . ' · R' . $m->ronde : $m->labelTahap() }}</span>@if ($m->penentu) <span class="chip !bg-red-50 !text-red-700">PENENTU</span> @endif</td>
                                     <td class="px-5 py-3 font-medium text-gray-800">{{ ($m->timA?->nama_tim ?? 'Menunggu') }} <span class="mx-1 text-gray-400">vs</span> {{ ($m->timB?->nama_tim ?? 'Menunggu') }}</td>
                                     <td class="px-5 py-3">
                                         @if ($m->wasit)
@@ -162,7 +162,7 @@
                                             <button type="button" class="btn btn-line" data-atur
                                                 data-id="{{ $m->id }}"
                                                 data-judul="{{ ($m->timA?->nama_tim ?? 'Menunggu') }} vs {{ ($m->timB?->nama_tim ?? 'Menunggu') }}"
-                                                data-info="{{ $m->grup ? 'Grup ' . $m->grup->nama . ' · Ronde ' . $m->ronde : $m->labelTahap() }} · durasi {{ $m->durasi ?: 15 }} menit"
+                                                data-info="{{ $m->grup ? 'Grup ' . $m->grup->nama . ' · Ronde ' . $m->ronde : $m->labelTahap() }}{{ $m->penentu ? ' · LAGA PENENTU' : '' }} · durasi {{ $m->durasi ?: 15 }} menit"
                                                 data-jadwal="{{ $wib?->format('Y-m-d\TH:i') }}"
                                                 data-wasit="{{ $m->wasit_id }}">Atur</button>
                                         @else

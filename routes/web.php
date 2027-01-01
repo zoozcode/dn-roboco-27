@@ -7,7 +7,6 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ArenaController;
 use App\Http\Controllers\KoreksiController;
 use App\Http\Controllers\StatistikController;
-use App\Http\Controllers\BackupController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\GrupController;
 use App\Http\Controllers\WasitAdminController;
@@ -60,13 +59,6 @@ Route::middleware(['auth', 'peran:admin'])->group(function () {
     Route::get('/koreksi', [KoreksiController::class, 'index']);
     Route::get('/koreksi/{pertandingan}', [KoreksiController::class, 'edit']);
     Route::put('/koreksi/{pertandingan}', [KoreksiController::class, 'update']);
-    Route::post('/koreksi/{pertandingan}/buka', [KoreksiController::class, 'buka']);
-
-    // Backup database
-    Route::get('/backup', [BackupController::class, 'index']);
-    Route::post('/backup', [BackupController::class, 'buat']);
-    Route::get('/backup/{nama}', [BackupController::class, 'unduh']);
-    Route::delete('/backup/{nama}', [BackupController::class, 'hapus']);
 
     // Arena / meja + antrean "Bersiap" di layar skor
     Route::get('/arena', [ArenaController::class, 'index']);
@@ -98,7 +90,9 @@ Route::middleware(['auth', 'peran:admin'])->group(function () {
     Route::get('/klasemen', [KlasemenController::class, 'index']);
     Route::post('/klasemen/undi', [KlasemenController::class, 'undi']);           // undi tim yang peringkatnya sama persis
     Route::delete('/klasemen/undi', [KlasemenController::class, 'batalUndi']);
+    Route::get('/penentu', [KlasemenController::class, 'halamanPenentu']);                       // halaman laga penentu
     Route::post('/klasemen/penentu', [KlasemenController::class, 'buatPenentu']);                // buat laga penentu Sumo (Best of Three)
+    Route::post('/klasemen/penentu/lengkapi', [KlasemenController::class, 'lengkapiPenentu']);
 
     // Babak gugur
     Route::get('/babak-gugur', [BabakGugurController::class, 'index']);

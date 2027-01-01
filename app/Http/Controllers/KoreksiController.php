@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Admin: koreksi skor laga yang sudah selesai, atau buka kunci supaya wasit bisa melanjutkan.
+ * Admin: koreksi skor laga yang sudah selesai.
  * Klasemen dihitung langsung dari hasil laga, jadi otomatis ikut. Untuk babak gugur, pemenang/yang kalah
  * dipindahkan ulang ke laga berikutnya, selama laga itu belum dimulai. Semua perubahan dicatat siapa, kapan, dan alasannya.
  */
@@ -131,7 +131,7 @@ class KoreksiController extends Controller
                         }
                         $next = Pertandingan::whereKey($id)->lockForUpdate()->first();
                         if ($next->status !== 'scheduled') {
-                            throw new \DomainException('Perubahan ini mengganti ' . $peran . ' yang sudah melaju ke ' . $next->labelTahap() . ', padahal laga itu sudah ' . ($next->status === 'live' ? 'berjalan' : 'selesai') . '. Koreksi atau buka kunci laga tersebut dulu.');
+                            throw new \DomainException('Perubahan ini mengganti ' . $peran . ' yang sudah melaju ke ' . $next->labelTahap() . ', padahal laga itu sudah ' . ($next->status === 'live' ? 'berjalan' : 'selesai') . '. Koreksi laga tersebut dulu.');
                         }
                         $next->update([$slot === 'a' ? 'tim_a_id' : 'tim_b_id' => $baru]);
                         $catatan[] = $peran . ' dipindahkan ulang ke ' . $next->labelTahap();
@@ -165,56 +165,6 @@ class KoreksiController extends Controller
             });
         } catch (\DomainException $e) {
             return back()->withInput()->with('error', $e->getMessage());
-        }
-
-        $this->siarkan($pertandingan->kategori);
-
-        return redirect('/koreksi?kategori=' . urlencode($pertandingan->kategori))->with('success', $pesan);
-    }
-
-    // ------------------------------------------------------------------ buka kunci
-
-    /** Kembalikan laga selesai menjadi "berlangsung" supaya wasit bisa melanjutkan / memperbaiki sendiri. */
-    public function buka(Request $request, Pertandingan $pertandingan)
-    {
-        $data = $request->validate(['alasan' => 'required|string|min:5|max:255'], ['alasan.required' => 'Alasan wajib diisi.', 'alasan.min' => 'Alasan terlalu singkat.']);
-
-        try {
-            $pesan = DB::transaction(function () use ($data, $pertandingan) {
-                $m = Pertandingan::whereKey($pertandingan->id)->lockForUpdate()->with(['grup', 'timA', 'timB'])->first();
-                if ($m->status !== 'finished') {
-                    throw new \DomainException('Pertandingan ini belum selesai.');
-                }
-                $sebelum = $this->keadaan($m);
-
-                if ($m->tahap === 'grup') {
-                    if (Pertandingan::where('kategori', $m->kategori)->where('tahap', '!=', 'grup')->exists()) {
-                        throw new \DomainException('Babak gugur sudah dibuat, hasil grup tidak bisa dibuka kembali. Hapus babak gugur dulu.');
-                    }
-                    if (Schema::hasColumn('grup_tim', 'undian') && $m->grup_id) {
-                        DB::table('grup_tim')->where('grup_id', $m->grup_id)->update(['undian' => null]);
-                    }
-                } else {
-                    // Tim yang sudah melaju ditarik lagi dari laga berikutnya
-                    foreach ([[$m->menang_ke_id, $m->menang_ke_slot], [$m->kalah_ke_id, $m->kalah_ke_slot]] as [$id, $slot]) {
-                        if (! $id || ! in_array($slot, ['a', 'b'], true)) {
-                            continue;
-                        }
-                        $next = Pertandingan::whereKey($id)->lockForUpdate()->first();
-                        if ($next->status !== 'scheduled') {
-                            throw new \DomainException('Laga berikutnya (' . $next->labelTahap() . ') sudah dimulai atau selesai, jadi laga ini tidak bisa dibuka. Buka laga berikutnya dulu.');
-                        }
-                        $next->update([$slot === 'a' ? 'tim_a_id' : 'tim_b_id' => null]);
-                    }
-                }
-
-                $m->update(['status' => 'live', 'selesai_at' => null, 'pemenang_id' => null]);
-                $this->catat($m, 'buka', $data['alasan'], $sebelum, $this->keadaan($m->fresh()));
-
-                return 'Dibuka kembali: ' . $this->label($m) . '. Wasit bisa memperbaiki skor lalu menekan Selesai lagi.';
-            });
-        } catch (\DomainException $e) {
-            return back()->with('error', $e->getMessage());
         }
 
         $this->siarkan($pertandingan->kategori);

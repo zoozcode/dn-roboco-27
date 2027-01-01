@@ -35,10 +35,6 @@
                     </div>
                     <div class="text-lg font-bold tabular-nums text-gray-800">{{ (int) $m->skor_a }} - {{ (int) $m->skor_b }}@if ($m->singkatTiebreak()) <span class="ml-1 text-xs font-semibold text-amber-700">{{ $m->singkatTiebreak() }}</span>@endif</div>
                     <a href="{{ url('koreksi/' . $m->id) }}" class="rounded-xl bg-amber-500 px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-amber-600">Koreksi skor</a>
-                    <form method="POST" action="{{ url('koreksi/' . $m->id . '/buka') }}" class="form-buka" data-judul="{{ $m->timA?->nama_tim }} vs {{ $m->timB?->nama_tim }}">
-                        @csrf <input type="hidden" name="alasan" value="">
-                        <button type="submit" class="rounded-xl border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-600 transition hover:border-amber-400 hover:text-amber-700">Buka kunci</button>
-                    </form>
                 </div>
             @empty
                 <div class="p-10 text-center text-gray-400">Belum ada pertandingan selesai.</div>
@@ -58,7 +54,7 @@
                         <span class="text-xs text-gray-400">{{ \Carbon\Carbon::parse($r->created_at)->timezone('Asia/Jakarta')->format('d M, H.i') }} WIB · {{ $r->nama }}</span>
                     </div>
                     <div class="mt-0.5 text-gray-600">
-                        <span @class(['rounded-full px-2 py-0.5 text-[11px] font-bold', 'bg-amber-100 text-amber-800' => $r->jenis === 'koreksi', 'bg-gray-100 text-gray-600' => $r->jenis !== 'koreksi'])>{{ $r->jenis === 'koreksi' ? 'Koreksi' : 'Buka kunci' }}</span>
+                        <span @class(['rounded-full px-2 py-0.5 text-[11px] font-bold', 'bg-amber-100 text-amber-800' => $r->jenis === 'koreksi', 'bg-gray-100 text-gray-600' => $r->jenis !== 'koreksi'])>Koreksi</span>
                         <span class="ml-1 tabular-nums">{{ $fmt($s) }} &rarr; {{ $fmt($t) }}</span>
                     </div>
                     <div class="mt-0.5 text-xs text-gray-500">Alasan: {{ $r->alasan }}</div>
@@ -69,20 +65,4 @@
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
-    <script>
-        document.querySelectorAll('.form-buka').forEach(function (f) {
-            f.addEventListener('submit', function (e) {
-                if (f.dataset.ok) return;
-                e.preventDefault();
-                Swal.fire({
-                    title: 'Buka kunci laga ini?', html: '<b></b><br>Laga kembali "berlangsung" supaya wasit bisa memperbaikinya. Tim yang sudah melaju ditarik lagi dari babak berikutnya.',
-                    input: 'text', inputLabel: 'Alasan (wajib)', inputPlaceholder: 'mis. wasit salah menekan skor',
-                    showCancelButton: true, confirmButtonText: 'Buka kunci', cancelButtonText: 'Batal', confirmButtonColor: '#f59e0b',
-                    didOpen: function () { Swal.getHtmlContainer().querySelector('b').textContent = f.dataset.judul; },
-                    inputValidator: function (v) { if (!v || v.trim().length < 5) return 'Isi alasan minimal 5 huruf.'; }
-                }).then(function (r) { if (r.isConfirmed) { f.alasan.value = r.value.trim(); f.dataset.ok = 1; f.submit(); } });
-            });
-        });
-    </script>
 @endsection
