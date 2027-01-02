@@ -53,7 +53,7 @@
                 <h2 class="text-sm font-bold text-gray-700">Seri</h2>
                 <ul class="mt-3 list-disc space-y-1.5 pl-5 text-sm text-gray-600">
                     @if ($sumo)
-                        <li><b>Babak grup:</b> maksimal 3 ronde, selesai saat salah satu tim menang {{ \App\Http\Controllers\WasitController::SUMO_MENANG }} ronde. Skor akhir sama (mis. 1-1) dinyatakan seri. Bila peringkat masih sama persis dan memengaruhi kelolosan: laga penentu Best of Three.</li>
+                        <li><b>Babak grup:</b> selesai saat salah satu tim menang {{ \App\Http\Controllers\WasitController::SUMO_MENANG }} ronde (skor akhir 2-0 atau 2-1). Tidak ada seri. Bila peringkat masih sama persis dan memengaruhi kelolosan: laga penentu Best of Three.</li>
                         <li><b>Babak gugur:</b> tidak ada seri. BO3: menang {{ \App\Http\Controllers\WasitController::SUMO_MENANG }} ronde. <b>Final BO5</b>: menang {{ \App\Http\Controllers\WasitController::SUMO_MENANG_FINAL }} ronde.</li>
                     @else
                         <li><b>Babak grup:</b> seri diperbolehkan tanpa adu penalti (menang 3 poin, seri 1 poin, kalah 0). Bila peringkat masih sama persis dan memengaruhi kelolosan: laga penentu 1 ronde (2 menit), gol terbanyak menang, bila masih seri adu penalti.</li>
@@ -235,6 +235,7 @@
                                                 {{ $b['nama'] }}
                                                 @if ($b['catatan'] === 'Head-to-head') <span class="cat h2h" title="Dipisahkan oleh hasil pertemuan langsung">H2H</span> @endif
                                                 @if ($b['catatan'] === 'Laga penentu') <span class="cat h2h" title="Dipisahkan oleh laga penentu Best of Three">PENENTU</span> @endif
+                                                @if ($b['catatan'] === 'Tercepat') <span class="cat h2h" title="Dipisahkan oleh kecepatan memenangkan laga penentu">TERCEPAT</span> @endif
                                                 @if ($b['catatan'] === 'Undian') <span class="cat undian" title="Dipisahkan oleh undian panitia">Undian</span> @endif
                                                 @if ($b['lolos'] && $d['tuntas'] && ! $b['perlu_undian'])
                                                     <span class="ml-1 rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold uppercase text-white">Lolos</span>
@@ -261,7 +262,7 @@
 
             <p class="mt-5 text-xs leading-relaxed text-gray-400">
                 Keterangan: M = main, Mn = menang, S = seri, K = kalah, {{ $sumo ? 'RM/RK = ronde menang/kalah, SR = selisih ronde' : 'GM/GK = gol masuk/kemasukan, SG = selisih gol' }}.
-                {{ $sumo ? 'Menang = 1 poin, kalah = 0 (menang 2-0 atau 2-1 sama-sama 1 poin; seri bila ada = 1).' : 'Menang = 3 poin, seri = 1, kalah = 0.' }} Urutan peringkat lengkap ada di kartu Aturan di atas. H2H = dipisahkan hasil pertemuan langsung.
+                {{ $sumo ? 'Menang = 1 poin, kalah = 0 (menang 2-0 atau 2-1 sama-sama 1 poin; tidak ada seri).' : 'Menang = 3 poin, seri = 1, kalah = 0.' }} Urutan peringkat lengkap ada di kartu Aturan di atas. H2H = dipisahkan hasil pertemuan langsung.
                 Baris berlatar kuning adalah zona lolos ({{ $lolosPerGrup }} teratas).
             </p>
         @endif

@@ -117,6 +117,11 @@
                         <i data-lucide="medal" class="w-5 h-5 shrink-0"></i>
                         <span class="sidebar-text whitespace-nowrap"> Klasemen</span>
                     </a>
+                    <a href="/penentu"
+                        class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm sm:text-lg font-semibold smooth hover:bg-amber-500 hover:text-white {{ request()->is('penentu*') ? 'bg-amber-500 text-white' : '' }}">
+                        <i data-lucide="scale" class="w-5 h-5 shrink-0"></i>
+                        <span class="sidebar-text whitespace-nowrap"> Penentu</span>
+                    </a>
                     <a href="/babak-gugur"
                         class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm sm:text-lg font-semibold smooth hover:bg-amber-500 hover:text-white {{ request()->is('babak-gugur*') ? 'bg-amber-500 text-white' : '' }}">
                         <i data-lucide="trophy" class="w-5 h-5 shrink-0"></i>
@@ -126,11 +131,6 @@
                         class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm sm:text-lg font-semibold smooth hover:bg-amber-500 hover:text-white {{ request()->is('koreksi*') ? 'bg-amber-500 text-white' : '' }}">
                         <i data-lucide="arrow-left-right" class="w-5 h-5 shrink-0"></i>
                         <span class="sidebar-text whitespace-nowrap"> Koreksi</span>
-                    </a>
-                    <a href="/penentu"
-                        class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm sm:text-lg font-semibold smooth hover:bg-amber-500 hover:text-white {{ request()->is('penentu*') ? 'bg-amber-500 text-white' : '' }}">
-                        <i data-lucide="arrow-left-right" class="w-5 h-5 shrink-0"></i>
-                        <span class="sidebar-text whitespace-nowrap"> Penentu</span>
                     </a>
 
 

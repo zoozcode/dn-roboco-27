@@ -42,12 +42,13 @@ class KlasemenService
     {
         if ($sumo) {
             return [
-                'Poin: menang 1, kalah 0. Menang 2-0 atau 2-1 sama-sama dapat 1 poin (seri, bila ada, 1 poin). Poin klasemen berbeda dengan skor ronde.',
+                'Poin: menang 1, kalah 0. Menang 2-0 atau 2-1 sama-sama dapat 1 poin. Robot Sumo tidak ada seri. Poin klasemen berbeda dengan skor ronde.',
                 'Selisih ronde (ronde dimenangkan dikurangi ronde kalah).',
                 'Ronde dimenangkan terbanyak.',
                 'Head-to-head (hasil pertemuan langsung), hanya bila tepat dua tim yang masih sama.',
                 'Pertandingan penentu Best of Three bila semua kriteria masih sama dan memengaruhi kelolosan. Hasilnya hanya menentukan peringkat, tidak menambah poin atau skor klasemen.',
-                'Undian hanya cadangan terakhir, bila laga penentu tiga tim atau lebih saling mengalahkan melingkar.',
+                'Bila laga penentu tiga tim atau lebih saling mengalahkan melingkar (mis. 1-1-1): tim yang lebih cepat memenangkan laganya (lebih cepat mencapai skor menang) peringkatnya di atas.',
+                'Robot Sumo tidak memakai undian. Bila waktu menangnya persis sama, yang lebih dulu menyelesaikan laganya di atas.',
             ];
         }
 
@@ -96,7 +97,9 @@ class KlasemenService
             $tuntas    = $semua->count() > 0 && $selesai->count() === $semua->count();
 
             // 'w' = id tim pemenang laga penentu (dari pemenang_id: gol terbanyak, atau adu penalti bila seri)
-            $penentu = $penentuDb->map(fn ($m) => ['id' => $m->id, 'a' => $m->tim_a_id, 'b' => $m->tim_b_id, 'w' => $m->pemenang_id ? (int) $m->pemenang_id : null, 'selesai' => $m->status === 'finished'])->all();
+            $penentu = $penentuDb->map(fn ($m) => ['id' => $m->id, 'a' => $m->tim_a_id, 'b' => $m->tim_b_id, 'w' => $m->pemenang_id ? (int) $m->pemenang_id : null, 'selesai' => $m->status === 'finished',
+                'dur' => ($m->mulai_at && $m->selesai_at) ? max(1, $m->selesai_at->getTimestamp() - $m->mulai_at->getTimestamp()) : null,
+                'fin' => $m->selesai_at ? $m->selesai_at->getTimestamp() : null])->all();
 
             $baris = self::susun(
                 $g->tims->pluck('nama_tim', 'id')->all(),
@@ -247,7 +250,7 @@ class KlasemenService
 
         $hasil = [];
         foreach (self::potong($kelompok, [self::class, 'kunci']) as $blok) {
-            array_push($hasil, ...(count($blok) === 1 ? $blok : self::pecahPenentu($blok, $laga, $undian, $pt, $penentu)));
+            array_push($hasil, ...(count($blok) === 1 ? $blok : self::pecahPenentu($blok, $laga, $undian, $pt, $penentu, $sumo)));
         }
 
         return $hasil;
@@ -292,9 +295,9 @@ class KlasemenService
      * Head-to-head hanya bila tepat dua tim yang sama, lalu laga penentu (Sumo: Best of Three, Soccer: 1 ronde 2 menit
      * lalu adu penalti), dan undian hanya bila laga penentu melingkar.
      *
-     * @param array<int,array{a:int,b:int,w:?int,selesai:bool}> $penentu
+     * @param array<int,array{a:int,b:int,w:?int,selesai:bool,dur:?int,fin:?int}> $penentu
      */
-    private static function pecahPenentu(array $blok, array $laga, array $undian, array $pt, array $penentu): array
+    private static function pecahPenentu(array $blok, array $laga, array $undian, array $pt, array $penentu, bool $sumo = false): array
     {
         $ids   = array_column($blok, 'id');
         $tanda = json_encode([self::kunci($blok[0]), 'penentu', $ids]);
@@ -328,19 +331,26 @@ class KlasemenService
 
         // 2) laga penentu: semua pasangan harus sudah selesai, lalu urut menurut jumlah kemenangan
         $menang  = array_fill_keys($ids, 0);
+        $waktu   = array_fill_keys($ids, 0);   // total detik tim itu memenangkan laga penentu (kecil = lebih cepat)
+        $selesaiAt = array_fill_keys($ids, PHP_INT_MAX);
         $lengkap = true;
         for ($i = 0; $i < count($ids); $i++) {
             for ($j = $i + 1; $j < count($ids); $j++) {
                 $ketemu = null;
+                $durLaga = null;
                 foreach ($penentu as $p) {
                     if ($p['selesai'] && $p['w'] && (($p['a'] === $ids[$i] && $p['b'] === $ids[$j]) || ($p['a'] === $ids[$j] && $p['b'] === $ids[$i]))) {
                         $ketemu = $p['w'];
+                        $durLaga = $p['dur'] ?? null;
+                        $finLaga = $p['fin'] ?? PHP_INT_MAX;
                     }
                 }
                 if ($ketemu === null) {
                     $lengkap = false;
                 } else {
                     $menang[$ketemu]++;
+                    $waktu[$ketemu] += $durLaga ?? PHP_INT_MAX / 8;   // waktu tak tercatat = dianggap paling lambat
+                    $selesaiAt[$ketemu] = min($selesaiAt[$ketemu], $finLaga);
                 }
             }
         }
@@ -365,7 +375,16 @@ class KlasemenService
                 $kel[0]['catatan'] = 'Laga penentu';
                 $hasil[] = $kel[0];
             } else {
-                // saling mengalahkan melingkar: undian sebagai cadangan terakhir
+                // saling mengalahkan melingkar. Sumo: yang lebih cepat memenangkan laganya (lebih cepat mencapai skor menang)
+                // di atas, tanpa undian. Bila waktunya persis sama, yang lebih dulu selesai; terakhir urut nama.
+                if ($sumo) {
+                    usort($kel, fn ($x, $y) => $waktu[$x['id']] <=> $waktu[$y['id']] ?: $selesaiAt[$x['id']] <=> $selesaiAt[$y['id']] ?: strcasecmp($x['nama'], $y['nama']));
+                    foreach ($kel as $b) {
+                        $b['catatan'] = 'Tercepat';
+                        $hasil[] = $b;
+                    }
+                    continue;
+                }
                 array_push($hasil, ...self::denganUndian($kel, $undian, $tanda . '|u' . $menang[$kel[0]['id']]));
             }
         }

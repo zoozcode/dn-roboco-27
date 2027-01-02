@@ -563,10 +563,8 @@ class WasitController extends Controller
     /** true bila pertandingan boleh diakhiri, selain itu pesan alasan (fungsi murni, mudah diuji). */
     public static function periksaSelesai(string $kategori, string $tahap, int $a, int $b, ?string $tbJenis, string $urut, bool $penentu = false, int $target = self::SUMO_MENANG): bool|string
     {
-        // Sumo grup biasa boleh seri 1-1 (3 ronde, satu ronde imbang). Laga penentu harus ada pemenang.
-        $seriSumoGrup = $kategori === 'Robot Sumo' && $tahap === 'grup' && ! $penentu && $a === $b && $a === 1;
-
-        if ($kategori === 'Robot Sumo' && max($a, $b) < $target && ! $seriSumoGrup) {
+        // Sumo tidak ada seri (grup, penentu, maupun gugur): selesai hanya setelah salah satu tim menang $target ronde.
+        if ($kategori === 'Robot Sumo' && max($a, $b) < $target) {
             return 'Robot Sumo: pertandingan selesai setelah salah satu tim memenangkan ' . $target . ' ronde' . ($target > 2 ? ' (final BO5)' : '') . '.';
         }
         if (($tahap !== 'grup' || $penentu) && $a === $b) {

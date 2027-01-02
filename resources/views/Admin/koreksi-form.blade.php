@@ -9,7 +9,7 @@
         @if (session('error')) <div class="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ session('error') }}</div> @endif
         @if ($errors->any()) <div class="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">@foreach ($errors->all() as $e) <div>{{ $e }}</div> @endforeach</div> @endif
 
-        <form method="POST" action="{{ url('koreksi/' . $m->id) }}" class="mt-5 max-w-2xl rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+        <form method="POST" action="{{ url('koreksi/' . $m->id) }}" class="mt-5 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
             @csrf @method('PUT')
             <div class="grid grid-cols-[1fr_auto_1fr] items-end gap-3">
                 <label class="block text-center text-sm font-semibold text-gray-700">{{ $m->timA?->nama_tim }}

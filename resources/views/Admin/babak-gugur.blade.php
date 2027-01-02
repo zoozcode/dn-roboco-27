@@ -205,10 +205,7 @@
                         <label class="text-sm font-medium text-gray-600">Jeda antar laga (menit)
                             <input type="number" name="jeda" value="5" min="0" max="240" class="mt-1.5 w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
                         </label>
-                        <label class="flex items-center gap-2.5 text-sm font-medium text-gray-600 sm:col-span-2">
-                            <input type="checkbox" name="juara3" value="1" class="h-4 w-4 rounded border-gray-300 text-amber-500 focus:ring-amber-300">
-                            Buat pertandingan perebutan juara 3
-                        </label>
+                        <p class="text-sm text-gray-500 sm:col-span-2">Pertandingan perebutan juara 3 ikut dibuat otomatis.</p>
                         <div class="sm:col-span-2 lg:col-span-4">
                             <button type="submit" class="btn btn-amber"
                                 data-konfirmasi="Pasangan dibuat dari klasemen grup saat ini. Setelah dibuat, hasil babak grup tidak boleh diubah lagi."
