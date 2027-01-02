@@ -39,6 +39,14 @@
 
         /* Pertandingan LIVE */
         .live-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); }
+        .live-grid.empat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        @media (max-width: 760px) { .live-grid.empat { grid-template-columns: minmax(0, 1fr); } }
+        .papan.kosongan { border: 1px dashed var(--garis); background: transparent; display: flex; flex-direction: column; }
+        .papan.kosongan::before { display: none; }
+        .papan.kosongan .isi-kosong { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 18px 0; color: var(--abu); letter-spacing: .08em; }
+        .papan.kosongan .isi-kosong strong { display: block; font-size: 16px; letter-spacing: .14em; text-transform: uppercase; color: #ddd; margin-bottom: 6px; }
+        .papan.kosongan .isi-kosong span { font-size: 13px; }
+        .papan-atas .meja-tag { color: var(--volt); font-weight: 700; }
         .papan { position: relative; background: var(--panel); border: 1px solid #3a3300; padding: 20px 20px 18px;
                  clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%); box-shadow: inset 0 0 60px rgba(240,225,0,.05); }
         .papan::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--volt), transparent); }
@@ -278,7 +286,6 @@
     var URL_DATA = @json(url('skor/data'));
     var SUMO_MENANG = @json($sumoMenang);
     var kategori = @json($kategori);
-    var BERSIAP_DETIK = @json($bersiapMenit) * 60;   // mulai diumumkan sekian menit sebelum jadwal
     var data = @json($awal);
     var selisihMs = (data.ms || Date.now()) - Date.now();   // koreksi selisih jam perangkat dengan server
 
@@ -298,19 +305,9 @@
     var skorLama = {};   // id laga -> "sa-sb", untuk animasi saat skor berubah
 
     /* ---------- LIVE ---------- */
-    function renderLive(list) {
-        var box = $('live'); box.textContent = '';
-        var jml = $('jmlLive'); jml.hidden = !list.length; jml.textContent = list.length;
+    var MEJA = { 'Robot Sumo': ['A1', 'A2'], 'Robot Soccer': ['B1', 'B2'] };
 
-        if (!list.length) {
-            var next = data.berikut[0];
-            var d = kosong('Belum ada pertandingan berlangsung', next ? 'Berikutnya: ' + next.a + ' vs ' + next.b + ' pukul ' + next.jam + ' WIB' : 'Nantikan jadwal pertandingan.');
-            if (next && next.iso) { var h = el('div', 'ket'); h.id = 'hitung'; h.dataset.iso = next.iso; d.appendChild(h); }
-            box.appendChild(d); return;
-        }
-
-        var grid = el('div', 'live-grid');
-        list.forEach(function (m) {
+    function kartuLive(m) {
             var kunci = m.sa + '-' + m.sb, lama = skorLama[m.id];
             var berubah = lama !== undefined && lama !== kunci;
             var pecah = lama ? lama.split('-') : [m.sa, m.sb];
@@ -318,7 +315,7 @@
 
             var p = el('article', 'papan');
             var atas = el('div', 'papan-atas');
-            var kiri = el('span', null, m.kategori + ' · ' + m.tahap + (m.arena ? ' · ' + m.arena : ''));
+            var kiri = el('span', null, m.kategori + ' · '); kiri.appendChild(el('span', 'meja-tag', 'Meja ' + (m.arena || '–'))); kiri.appendChild(document.createTextNode(' · ' + m.tahap));
             var badge = el('span', 'badge-live'); badge.appendChild(el('i')); badge.appendChild(document.createTextNode('LIVE'));
             atas.appendChild(kiri); atas.appendChild(badge); p.appendChild(atas);
 
@@ -351,18 +348,47 @@
                 p.appendChild(pj);
             }
             p.appendChild(el('div', 'papan-bawah', (m.sumo ? (m.target > 2 ? 'Final BO5 · menang ' : 'BO3 · menang ') + (m.target || SUMO_MENANG) + ' ronde' : 'Sepak bola robot') + (m.wasit ? ' · Wasit ' + m.wasit : '')));
-            grid.appendChild(p);
+        return p;
+    }
+
+    /* Meja tanpa pertandingan berlangsung: kotak tetap tampil supaya penonton melihat semua meja */
+    function kartuKosong(kat, meja) {
+        var p = el('article', 'papan kosongan');
+        var atas = el('div', 'papan-atas');
+        var kiri = el('span', null, kat + ' · '); kiri.appendChild(el('span', 'meja-tag', 'Meja ' + meja));
+        atas.appendChild(kiri); p.appendChild(atas);
+        var isi = el('div', 'isi-kosong'); isi.appendChild(el('strong', null, 'Meja kosong'));
+        var nx = (data.bersiap || []).filter(function (x) { return x.kategori === kat && x.arena === meja; })[0];
+        isi.appendChild(el('span', null, nx ? 'Berikutnya: ' + nx.a + ' vs ' + nx.b : 'Belum ada pertandingan di meja ini'));
+        p.appendChild(isi);
+        return p;
+    }
+
+    function renderLive(list) {
+        var box = $('live'); box.textContent = '';
+        var jml = $('jmlLive'); jml.hidden = !list.length; jml.textContent = list.length;
+
+        var kats = kategori === 'semua' ? ['Robot Sumo', 'Robot Soccer'] : [kategori];
+        var grid = el('div', 'live-grid empat');
+        var terpakai = {};
+        kats.forEach(function (kat) {
+            (MEJA[kat] || []).forEach(function (meja) {
+                var m = list.filter(function (x) { return x.kategori === kat && x.arena === meja; })[0];
+                if (m) { terpakai[m.id] = 1; grid.appendChild(kartuLive(m)); } else grid.appendChild(kartuKosong(kat, meja));
+            });
         });
+        // Laga live di luar meja baku (mis. belum diberi meja) tetap ditampilkan
+        list.forEach(function (m) { if (!terpakai[m.id]) grid.appendChild(kartuLive(m)); });
         box.appendChild(grid);
     }
 
     /* ---------- BERIKUTNYA & HASIL ---------- */
     function renderBerikut(list) {
         var box = $('berikut'); box.textContent = '';
-        if (!list.length) { box.appendChild(kosong('Tidak ada jadwal lagi')); return; }
+        if (!list.length) { box.appendChild(kosong('Tidak ada pertandingan menunggu')); return; }
         list.forEach(function (m) {
             var r = el('div', 'baris');
-            var jam = el('div', 'jam'); jam.appendChild(el('b', null, m.jam)); jam.appendChild(el('span', null, m.tgl)); r.appendChild(jam);
+            var jam = el('div', 'jam'); jam.appendChild(el('b', null, m.arena || '–')); jam.appendChild(el('span', null, m.urutan ? 'Urutan ' + m.urutan : 'Meja')); r.appendChild(jam);
             var isi = el('div', 'lawan');
             isi.appendChild(document.createTextNode(m.a)); isi.appendChild(el('span', 'vs', 'VS')); isi.appendChild(document.createTextNode(m.b));
             var ket = el('div', 'ket'); ket.appendChild(el('span', 'kat', m.kategori)); ket.appendChild(document.createTextNode(' · ' + m.tahap));
@@ -376,7 +402,7 @@
         if (!list.length) { box.appendChild(kosong('Belum ada hasil')); return; }
         list.forEach(function (m) {
             var r = el('div', 'baris');
-            var jam = el('div', 'jam'); jam.appendChild(el('b', null, m.jam || '-')); jam.appendChild(el('span', null, m.tgl || '')); r.appendChild(jam);
+            var jam = el('div', 'jam'); jam.appendChild(el('b', null, m.arena || '-')); jam.appendChild(el('span', null, 'Meja')); r.appendChild(jam);
             var isi = el('div', 'lawan');
             isi.appendChild(el('span', m.pemenang === 'a' ? 'menang' : '', m.a));
             isi.appendChild(el('span', 'vs', 'VS'));
@@ -467,7 +493,7 @@
         });
         c.appendChild(baris);
         var ket = el('div', 'pk-ket'); ket.appendChild(el('b', null, m.kode));
-        ket.appendChild(document.createTextNode(' · ' + (m.jam || '--.--') + ' WIB'));
+        ket.appendChild(document.createTextNode(' · Meja ' + (m.meja || '–')));
         if (m.status === 'live') ket.appendChild(el('em', null, 'LIVE'));
         c.appendChild(ket);
         return c;
@@ -546,62 +572,39 @@
     function render() {
         renderBerikut(data.berikut); renderLive(data.live); renderHasil(data.hasil); renderBagan(data.bagan || []); renderKlasemen(data.klasemen);
         document.querySelectorAll('.tab[data-kat]').forEach(function (t) { t.classList.toggle('aktif', t.dataset.kat === kategori); });
-        renderBersiap(true); hitungMundur(); tikJam();
+        renderBersiap(true); tikJam();
         if (typeof tv !== 'undefined' && tv.aktif) { var sl = daftarSlide(); document.querySelectorAll('.slide').forEach(function (e) { e.classList.toggle('aktif', e === sl[tv.i]); }); pasPoster(); }
     }
 
 
-    /* ---------- Antrean "Bersiap": laga terjadwal yang tinggal <= BERSIAP_DETIK lagi (atau sudah lewat jadwal tapi belum mulai) ---------- */
+    /* ---------- Antrean "Bersiap": laga berikutnya di tiap meja + laga yang sedang dipanggil operator ---------- */
     var kunciBersiap = '';
-    function sisaDetik(m) { return Math.round((new Date(m.iso) - (Date.now() + selisihMs)) / 1000); }
-    function fmtSisa(s) { s = Math.abs(s); var j = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return (j ? j + ':' + ('0' + m).slice(-2) : m) + ':' + ('0' + (s % 60)).slice(-2); }
     function renderBersiap(paksa) {
         var dip = (data.panggil || []).filter(function (m) { return m.siap; });
         var idDip = {}; dip.forEach(function (m) { idDip[m.id] = 1; });
-        var otomatis = BERSIAP_DETIK > 0 ? (data.berikut || []).filter(function (m) { return m.siap && m.iso && !idDip[m.id] && sisaDetik(m) <= BERSIAP_DETIK; }) : [];
+        var otomatis = (data.bersiap || []).filter(function (m) { return m.siap && !idDip[m.id]; });
         var daftar = dip.map(function (m) { m.dp = 1; return m; }).concat(otomatis);
-        var kunci = daftar.map(function (m) { return m.id + ':' + (m.arena || '') + ':' + m.a + ':' + m.b + ':' + (m.dp ? 'p' : sisaDetik(m) <= 0 ? 1 : 0); }).join('|');
+        var kunci = daftar.map(function (m) { return m.id + ':' + (m.arena || '') + ':' + (m.urutan || '') + ':' + m.a + ':' + m.b + ':' + (m.dp ? 'p' : 0); }).join('|');
         var sek = $('sBersiap'), box = $('bersiap');
         sek.hidden = !daftar.length;
         if (kunci !== kunciBersiap || paksa) {
             kunciBersiap = kunci; box.textContent = '';
             daftar.forEach(function (m) {
-                var lewat = !m.dp && sisaDetik(m) <= 0;
-                var k = el('div', 'siap-kartu' + (m.dp ? ' panggil' : lewat ? ' lewat' : '')); k.dataset.iso = m.iso;
+                var k = el('div', 'siap-kartu' + (m.dp ? ' panggil' : ''));
                 var ar = el('div', 'siap-arena');
-                var parts = (m.arena || '').match(/^(\D*?)\s*(\d+\S*)$/);
-                if (m.arena && parts && parts[1]) { ar.appendChild(el('small', null, parts[1])); ar.appendChild(el('b', null, parts[2])); }
-                else { ar.appendChild(el('small', null, 'Arena')); ar.appendChild(el('b', null, m.arena || '–')); }
+                ar.appendChild(el('small', null, 'Meja')); ar.appendChild(el('b', null, m.arena || '–'));
                 if (m.arena) k.appendChild(ar); else k.classList.add('tanpa');
                 var isi = el('div', 'siap-isi');
-                isi.appendChild(el('small', null, m.dp ? 'Dipanggil · segera ke ' + (m.arena || 'arena') : lewat ? 'Segera naik arena' : 'Bersiap'));
+                isi.appendChild(el('small', null, m.dp ? 'Dipanggil · segera ke meja ' + (m.arena || '') : 'Bersiap'));
                 var t = el('div', 'tim'); t.appendChild(document.createTextNode(m.a)); t.appendChild(el('em', null, 'vs')); t.appendChild(document.createTextNode(m.b)); isi.appendChild(t);
-                isi.appendChild(el('div', 'ket2', m.kategori + ' · ' + m.tahap + ' · pukul ' + m.jam + ' WIB'));
+                isi.appendChild(el('div', 'ket2', m.kategori + ' · ' + m.tahap));
                 k.appendChild(isi);
-                var w = el('div', 'siap-waktu'); if (m.dp) { w.appendChild(el('small', null, 'Jadwal')); w.appendChild(el('b', null, m.jam)); } else { w.appendChild(el('small', null, lewat ? 'Terlambat' : 'Mulai dalam')); w.appendChild(el('b', null, '0:00')); }
+                var w = el('div', 'siap-waktu'); w.appendChild(el('small', null, 'Urutan')); w.appendChild(el('b', null, m.urutan ? String(m.urutan) : '–'));
                 k.appendChild(w);
                 box.appendChild(k);
             });
         }
-        box.querySelectorAll('.siap-kartu').forEach(function (k) {
-            if (k.classList.contains('panggil')) return;
-            var s = Math.round((new Date(k.dataset.iso) - (Date.now() + selisihMs)) / 1000);
-            k.querySelector('.siap-waktu b').textContent = (s < 0 ? '+' : '') + fmtSisa(s);
-        });
     }
-    setInterval(function () { renderBersiap(false); }, 1000);
-
-    /* ---------- Hitung mundur ke pertandingan berikutnya ---------- */
-    function hitungMundur() {
-        var h = $('hitung'); if (!h) return;
-        var sisa = Math.round((new Date(h.dataset.iso) - new Date()) / 1000);
-        if (isNaN(sisa)) { h.textContent = ''; return; }
-        if (sisa <= 0) { h.textContent = 'Segera dimulai'; return; }
-        var m = Math.floor(sisa / 60), j = Math.floor(m / 60), hr = Math.floor(j / 24);
-        h.textContent = 'Mulai dalam ' + (hr ? hr + ' hari ' + (j % 24) + ' jam' : j ? j + ' jam ' + (m % 60) + ' menit' : m + ' menit ' + (sisa % 60) + ' detik');
-        h.className = 'ket hitung';
-    }
-    setInterval(hitungMundur, 1000);
 
     /* ---------- Jam pertandingan Soccer (2 ronde x 3 menit + 1 menit pergantian sisi) ---------- */
     function tikJam() {
@@ -629,7 +632,7 @@
             .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
             .then(function (d) {
                 gagal = 0;
-                var s = JSON.stringify(d.live) + JSON.stringify(d.berikut) + JSON.stringify(d.panggil) + JSON.stringify(d.hasil) + JSON.stringify(d.bagan) + JSON.stringify(d.klasemen);
+                var s = JSON.stringify(d.live) + JSON.stringify(d.berikut) + JSON.stringify(d.bersiap) + JSON.stringify(d.panggil) + JSON.stringify(d.hasil) + JSON.stringify(d.bagan) + JSON.stringify(d.klasemen);
                 data = d; if (d.ms) selisihMs = d.ms - Date.now();
                 if (s !== terakhir) { terakhir = s; render(); }
                 status(true, labelOk(d.waktu));

@@ -17,8 +17,6 @@
         $sumo = $kategori === 'Robot Sumo';
         $perluAda = $data->filter(fn ($d) => $d['perluPenentu'] || $laga->has($d['grup']->id));
         $lain = $data->reject(fn ($d) => $d['perluPenentu'] || $laga->has($d['grup']->id));
-        $t = now('Asia/Jakarta')->addMinutes(10)->second(0);
-        $t->addMinutes((5 - $t->minute % 5) % 5);
     @endphp
 
     <div class="min-h-screen bg-gray-50 py-2 sm:p-6 lg:p-8">
@@ -51,7 +49,7 @@
             <p class="font-semibold text-gray-700">Alur</p>
             <ol class="mt-2 list-decimal space-y-1 pl-5">
                 <li>Semua laga grup harus selesai. Bila ada tim yang masih sama persis, grupnya muncul di bawah.</li>
-                <li>Isi jam mulai, wasit, dan arena, lalu klik <b>Buat laga penentu</b>.</li>
+                <li>Pilih wasit (atau biarkan otomatis), lalu klik <b>Buat laga penentu</b>. Laga langsung masuk antrean meja {{ implode(' / ', \App\Models\Pertandingan::daftarMeja($kategori)) }}.</li>
                 <li>Wasit melihat laganya di akun wasit dan memainkannya seperti laga biasa ({{ $sumo ? 'Best of Three' : '1 ronde 2 menit, bila seri adu penalti' }}).</li>
                 <li>Setelah selesai, klasemen dan status lolos otomatis diperbarui.</li>
             </ol>
@@ -72,7 +70,7 @@
                 $g = $d['grup'];
                 $lagaG = $laga->get($g->id, collect());
                 $belumDibuat = collect($d['penentu'])->contains(fn ($p) => ! $p['laga']);
-                $kurang = $lagaG->contains(fn ($m) => $m->status === 'scheduled' && (! $m->jadwal || ! $m->wasit_id));
+                $kurang = $lagaG->contains(fn ($m) => $m->status === 'scheduled' && (! $m->arena || ! $m->urutan || ! $m->wasit_id));
                 $semuaSelesai = $lagaG->isNotEmpty() && $lagaG->every(fn ($m) => $m->status === 'finished');
             @endphp
             <div class="mb-6 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
@@ -83,7 +81,7 @@
                     @elseif ($belumDibuat)
                         <span class="lencana bg-amber-100 text-amber-800">Perlu dibuat</span>
                     @elseif ($kurang)
-                        <span class="lencana bg-red-100 text-red-700">Belum ada jadwal / wasit</span>
+                        <span class="lencana bg-red-100 text-red-700">Belum ada meja / wasit</span>
                     @else
                         <span class="lencana bg-sky-100 text-sky-700">Menunggu dimainkan</span>
                     @endif
@@ -103,16 +101,15 @@
                         <div class="mb-4 overflow-x-auto rounded-xl border border-gray-200">
                             <table class="w-full min-w-[560px] text-left text-sm">
                                 <thead class="bg-gray-100 text-xs uppercase tracking-wider text-gray-600">
-                                    <tr><th class="px-4 py-3">Laga</th><th class="px-4 py-3">Waktu (WIB)</th><th class="px-4 py-3">Wasit</th><th class="px-4 py-3">Arena</th><th class="px-4 py-3">Status</th></tr>
+                                    <tr><th class="px-4 py-3">Laga</th><th class="px-4 py-3">Meja</th><th class="px-4 py-3">Urutan</th><th class="px-4 py-3">Wasit</th><th class="px-4 py-3">Status</th></tr>
                                 </thead>
                                 <tbody>
                                     @foreach ($lagaG as $m)
-                                        @php $wib = $m->jadwal?->copy()->timezone('Asia/Jakarta'); @endphp
                                         <tr class="border-t border-gray-100">
                                             <td class="px-4 py-3 font-medium text-gray-800">{{ $m->timA?->nama_tim }} <span class="text-gray-400">vs</span> {{ $m->timB?->nama_tim }}</td>
-                                            <td class="px-4 py-3">@if ($wib) {{ $wib->locale('id')->translatedFormat('H.i · d M Y') }} @else <span class="font-semibold text-red-600">Belum diatur</span> @endif</td>
+                                            <td class="px-4 py-3">@if ($m->arena) {{ $m->arena }} @else <span class="font-semibold text-red-600">Belum diatur</span> @endif</td>
+                                            <td class="px-4 py-3">{{ $m->urutan ?: '-' }}</td>
                                             <td class="px-4 py-3">@if ($m->wasit) {{ $m->wasit->nama }} @else <span class="font-semibold text-red-600">Belum ada</span> @endif</td>
-                                            <td class="px-4 py-3">{{ $m->arena ?: '-' }}</td>
                                             <td class="px-4 py-3">
                                                 @if ($m->status === 'finished') Selesai
                                                     @if ($m->skor_a !== null) <span class="text-gray-500">({{ $m->skor_a }}-{{ $m->skor_b }})</span> @endif
@@ -132,17 +129,8 @@
                             <input type="hidden" name="kategori" value="{{ $kategori }}">
                             <input type="hidden" name="grup_id" value="{{ $g->id }}">
                             <input type="hidden" name="dari" value="penentu">
-                            <p class="mb-3 text-sm font-bold {{ $belumDibuat ? 'text-amber-900' : 'text-red-700' }}">{{ $belumDibuat ? 'Buat laga penentu' : 'Lengkapi jadwal & wasit' }}</p>
-                            <div class="grid gap-3 sm:grid-cols-3">
-                                <label class="text-xs font-semibold text-gray-600">Mulai pukul (WIB)
-                                    <input type="datetime-local" name="mulai" value="{{ $t->format('Y-m-d\TH:i') }}" class="isian">
-                                </label>
-                                <label class="text-xs font-semibold text-gray-600">Selang antar laga (menit)
-                                    <input type="number" name="selang" min="1" max="180" value="{{ $sumo ? 15 : 8 }}" class="isian">
-                                </label>
-                                <label class="text-xs font-semibold text-gray-600">Arena (opsional)
-                                    <input type="text" name="arena" maxlength="30" placeholder="mis. Arena 1" class="isian">
-                                </label>
+                            <p class="mb-3 text-sm font-bold {{ $belumDibuat ? 'text-amber-900' : 'text-red-700' }}">{{ $belumDibuat ? 'Buat laga penentu' : 'Lengkapi meja & wasit' }}</p>
+                            <div class="grid gap-3">
                                 <label class="text-xs font-semibold text-gray-600 sm:col-span-3">Wasit
                                     <select name="wasit_id" class="isian">
                                         <option value="">Otomatis (wasit laga grup terakhir)</option>
@@ -150,12 +138,12 @@
                                     </select>
                                 </label>
                             </div>
-                            <button type="submit" class="btn {{ $belumDibuat ? 'btn-amber' : 'btn-merah' }} mt-4">{{ $belumDibuat ? 'Buat laga penentu' : 'Lengkapi jadwal & wasit' }}</button>
+                            <button type="submit" class="btn {{ $belumDibuat ? 'btn-amber' : 'btn-merah' }} mt-4">{{ $belumDibuat ? 'Buat laga penentu' : 'Lengkapi meja & wasit' }}</button>
                         </form>
                     @endif
 
                     @if ($lagaG->isNotEmpty())
-                        <p class="mt-3 text-xs text-gray-500">Wasit atau waktu bisa diganti di halaman <a href="{{ url('penugasan?kategori=' . urlencode($kategori)) }}" class="font-semibold text-amber-600 underline">Penugasan</a>; laganya berlabel PENENTU.</p>
+                        <p class="mt-3 text-xs text-gray-500">Wasit bisa diganti di halaman <a href="{{ url('penugasan?kategori=' . urlencode($kategori)) }}" class="font-semibold text-amber-600 underline">Penugasan</a>, meja dan urutan di halaman <a href="{{ url('arena?kategori=' . urlencode($kategori)) }}" class="font-semibold text-amber-600 underline">Meja &amp; Urutan</a>; laganya berlabel PENENTU.</p>
                     @endif
                 </div>
             </div>

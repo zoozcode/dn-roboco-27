@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-/** Admin: nomor arena / meja tiap pertandingan, dipakai di layar skor (antrean "Bersiap"), jadwal, dan ruang wasit. */
+/** Admin: meja (Sumo A1/A2, Soccer B1/B2) dan nomor urutan antrean tiap pertandingan. Dipakai di layar skor ("Bersiap"), ruang wasit, dan giliran mulai. */
 class ArenaController extends Controller
 {
     private const KATEGORI = ['Robot Sumo', 'Robot Soccer'];
@@ -43,68 +43,105 @@ class ArenaController extends Controller
 
         $laga = $siap
             ? Pertandingan::where('kategori', $kategori)->where('status', '!=', 'finished')
-                ->with(['grup', 'timA', 'timB'])->orderBy('jadwal')->orderBy('id')->get()
+                ->with(['grup', 'timA', 'timB'])->orderByRaw('arena is null')->orderBy('arena')->orderByRaw('urutan is null')->orderBy('urutan')->orderBy('id')->get()
             : collect();
 
         return view('Admin.arena', [
             'kategori' => $kategori,
-            'siap'     => $siap,
+            'siap'     => $siap && Schema::hasColumn('pertandingans', 'urutan'),
+            'daftarMeja' => Pertandingan::daftarMeja($kategori),
             'laga'     => $laga,
             'jumlah'   => $laga->whereNotNull('arena')->count(),
         ]);
     }
 
-    /** Simpan nomor arena tiap laga sekaligus: arena[id] = "Arena 2" (kosong = hapus). */
+    /** Simpan meja + urutan tiap laga sekaligus: arena[id] = "A1", urutan[id] = 3. Urutan tidak boleh kembar di satu meja. */
     public function simpan(Request $request)
     {
         $kategori = $this->kategori($request);
-        $data     = $request->validate(['arena' => 'array', 'arena.*' => 'nullable|string|max:30']);
+        $mejaSah  = Pertandingan::daftarMeja($kategori);
+        $data     = $request->validate([
+            'arena'    => 'array', 'arena.*' => ['nullable', \Illuminate\Validation\Rule::in($mejaSah)],
+            'urutan'   => 'array', 'urutan.*' => 'nullable|integer|min:1|max:999',
+        ]);
 
-        DB::transaction(function () use ($data, $kategori) {
-            foreach ($data['arena'] ?? [] as $id => $nilai) {
-                Pertandingan::where('id', (int) $id)->where('kategori', $kategori)
-                    ->update(['arena' => trim((string) $nilai) ?: null]);
+        $laga = Pertandingan::where('kategori', $kategori)->pluck('id')->all();
+        $baru = [];   // id => [meja, urutan]
+        foreach ($data['arena'] ?? [] as $id => $meja) {
+            if (! in_array((int) $id, $laga, true)) {
+                continue;
+            }
+            $urutan = $data['urutan'][$id] ?? null;
+            if ($meja && ! $urutan) {
+                return $this->kembali($kategori, 'error', 'Laga dengan meja ' . $meja . ' harus diberi nomor urutan.');
+            }
+            $baru[(int) $id] = [$meja ?: null, $meja ? (int) $urutan : null];
+        }
+
+        // Gabungkan dengan laga yang tidak ikut diubah (mis. sudah selesai), lalu cari pasangan meja+urutan yang kembar
+        $ada = Pertandingan::where('kategori', $kategori)->whereNotNull('arena')->whereNotNull('urutan')->get(['id', 'arena', 'urutan'])
+            ->mapWithKeys(fn ($m) => [$m->id => [$m->arena, (int) $m->urutan]])->all();
+        $semua = $baru + $ada;
+        $pakai = [];
+        foreach ($semua as $id => [$meja, $urutan]) {
+            if (! $meja) {
+                continue;
+            }
+            $k = $meja . '#' . $urutan;
+            if (isset($pakai[$k])) {
+                return $this->kembali($kategori, 'error', 'Urutan ' . $urutan . ' di Meja ' . $meja . ' dipakai dua pertandingan. Ubah salah satunya, tidak ada yang disimpan.');
+            }
+            $pakai[$k] = $id;
+        }
+
+        DB::transaction(function () use ($baru) {
+            foreach ($baru as $id => [$meja, $urutan]) {
+                Pertandingan::where('id', $id)->update(['arena' => $meja, 'urutan' => $urutan]);
             }
         });
         $this->siarkan($kategori);
 
-        return $this->kembali($kategori, 'success', 'Nomor arena disimpan.');
+        return $this->kembali($kategori, 'success', 'Meja dan urutan disimpan.');
     }
 
-    /** Bagi otomatis: laga yang belum selesai dibagi bergiliran ke arena 1..N menurut urutan jadwal. */
+    /** Bagi otomatis: laga yang belum selesai dibagi bergiliran ke meja kategori ini, urutan lanjut setelah laga yang sudah selesai. */
     public function bagi(Request $request)
     {
         $kategori = $this->kategori($request);
-        $data     = $request->validate([
-            'jumlah' => 'required|integer|min:1|max:20',
-            'nama'   => 'required|string|max:20',
-            'timpa'  => 'nullable|boolean',
-        ]);
+        $daftar   = Pertandingan::daftarMeja($kategori);
 
         $laga = Pertandingan::where('kategori', $kategori)->where('status', '!=', 'finished')
-            ->orderBy('jadwal')->orderBy('id')->get();
+            ->orderByRaw('urutan is null')->orderBy('urutan')->orderBy('ronde')->orderBy('id')->get();
         if (! $request->boolean('timpa')) {
-            $laga = $laga->filter(fn ($m) => ! $m->arena)->values();
+            $laga = $laga->filter(fn ($m) => ! $m->arena || ! $m->urutan)->values();
         }
 
-        // Laga satu jam jadwal yang sama dibagi ke arena berbeda; urutan berputar 1..N
         $i = 0;
-        foreach ($laga as $m) {
-            $m->update(['arena' => trim($data['nama']) . ' ' . (($i % $data['jumlah']) + 1)]);
-            $i++;
-        }
+        DB::transaction(function () use ($laga, $daftar, $kategori, &$i) {
+            // Nomor terakhir yang sudah terpakai oleh laga yang tidak ikut dibagi ulang
+            $nomor = [];
+            $tetap = $laga->pluck('id')->all();
+            foreach ($daftar as $meja) {
+                $nomor[$meja] = (int) Pertandingan::where('kategori', $kategori)->where('arena', $meja)->whereNotIn('id', $tetap)->max('urutan');
+            }
+            foreach ($laga as $m) {
+                $meja = $daftar[$i % count($daftar)];
+                $m->update(['arena' => $meja, 'urutan' => ++$nomor[$meja]]);
+                $i++;
+            }
+        });
         $this->siarkan($kategori);
 
-        return $this->kembali($kategori, 'success', $i . ' pertandingan dibagi ke ' . $data['jumlah'] . ' ' . trim($data['nama']) . '.');
+        return $this->kembali($kategori, 'success', $i . ' pertandingan dibagi ke meja ' . implode(' dan ', $daftar) . '.');
     }
 
     public function kosongkan(Request $request)
     {
         $kategori = $this->kategori($request);
-        Pertandingan::where('kategori', $kategori)->where('status', '!=', 'finished')->update(['arena' => null, 'dipanggil_at' => null]);
+        Pertandingan::where('kategori', $kategori)->where('status', '!=', 'finished')->update(['arena' => null, 'urutan' => null, 'dipanggil_at' => null]);
         $this->siarkan($kategori);
 
-        return $this->kembali($kategori, 'success', 'Nomor arena dikosongkan.');
+        return $this->kembali($kategori, 'success', 'Meja dan urutan dikosongkan.');
     }
 
     /** Operator memanggil tim lewat pengeras suara; layar skor menampilkan "Dipanggil" sampai laga dimulai atau panggilan dibatalkan. */

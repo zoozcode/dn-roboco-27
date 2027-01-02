@@ -13,8 +13,6 @@ use Illuminate\Support\Facades\DB;
 /** Halaman wasit: daftar tugas, mulai, input skor, selesai. */
 class WasitController extends Controller
 {
-    /** Pertandingan baru bisa dimulai sekian menit sebelum jadwal. */
-    public const MENIT_BOLEH_MULAI = 30;
 
     /** Robot Sumo: jumlah ronde yang harus dimenangkan (best of 3 = 2). Ubah di sini bila aturan lomba berbeda. */
     public const SUMO_MENANG = 2;        // BO3: menang 2 ronde
@@ -42,39 +40,71 @@ class WasitController extends Controller
 
         $semua = Pertandingan::where('wasit_id', $wasit->id)
             ->with(['grup', 'timA', 'timB'])
-            ->orderByRaw('jadwal is null')->orderBy('jadwal')->orderBy('id')
+            ->orderByRaw('arena is null')->orderBy('arena')->orderByRaw('urutan is null')->orderBy('urutan')->orderBy('id')
             ->get();
 
-        $sekarang = now();
-        $hariIni  = now('Asia/Jakarta')->toDateString();
-        $tanggal  = fn ($m) => $m->jadwal?->copy()->timezone('Asia/Jakarta')->toDateString();
+        $filter = in_array($request->query('filter'), ['giliran', 'mendatang', 'selesai'], true) ? $request->query('filter') : 'semua';
 
-        $filter = in_array($request->query('filter'), ['hari-ini', 'mendatang', 'selesai'], true) ? $request->query('filter') : 'semua';
+        // Laga yang sudah boleh dimulai sekarang (giliran mejanya tiba)
+        $giliran = fn ($m) => $m->status === 'scheduled' && $m->tim_a_id && $m->tim_b_id && self::cekGiliran($m) === true;
+        $boleh   = $semua->filter($giliran);
 
         $tampil = match ($filter) {
-            'hari-ini'  => $semua->filter(fn ($m) => $tanggal($m) === $hariIni),
+            'giliran'   => $boleh,
             'mendatang' => $semua->filter(fn ($m) => $m->status !== 'finished'),
             'selesai'   => $semua->filter(fn ($m) => $m->status === 'finished'),
             default     => $semua,
         };
 
-        $berikut = $semua->first(fn ($m) => $m->status === 'live')
-            ?? $semua->first(fn ($m) => $m->status === 'scheduled' && $m->jadwal && $m->jadwal->gte($sekarang->copy()->subMinutes($m->durasi ?: 15)));
+        $berikut = $semua->first(fn ($m) => $m->status === 'live') ?? $boleh->first();
 
         return view('wasit.dashboard', [
             'wasit'      => $wasit,
             'filter'     => $filter,
             'berikut'    => $berikut,
-            'perHari'    => $tampil->groupBy(fn ($m) => $tanggal($m) ?? 'tanpa'),
-            'hariIni'    => $hariIni,
-            'menitMulai' => self::MENIT_BOLEH_MULAI,
+            'perMeja'    => $tampil->groupBy(fn ($m) => $m->arena ?: 'tanpa'),
+            'bolehIds'   => $boleh->pluck('id')->flip(),
             'hitung'     => [
                 'total'   => $semua->count(),
-                'hariIni' => $semua->filter(fn ($m) => $tanggal($m) === $hariIni)->count(),
+                'giliran' => $boleh->count(),
                 'live'    => $semua->where('status', 'live')->count(),
                 'selesai' => $semua->where('status', 'finished')->count(),
             ],
         ]);
+    }
+
+    /**
+     * Giliran di meja: laga baru boleh dimulai bila semua laga dengan urutan lebih kecil di meja yang sama sudah selesai
+     * dan tidak ada laga lain yang sedang berlangsung di meja itu. Laga tanpa meja atau urutan boleh dimulai kapan saja.
+     *
+     * @return true|string true bila boleh, selain itu pesan alasannya
+     */
+    public static function cekGiliran(Pertandingan $m): bool|string
+    {
+        if (! $m->arena) {
+            return true;
+        }
+
+        $meja = Pertandingan::where('kategori', $m->kategori)->where('arena', $m->arena)->where('id', '!=', $m->id);
+
+        if ((clone $meja)->where('status', 'live')->exists()) {
+            return 'Meja ' . $m->arena . ' masih dipakai pertandingan lain. Tunggu sampai selesai.';
+        }
+
+        if ($m->urutan) {
+            $depan = (clone $meja)->where('status', '!=', 'finished')->where('urutan', '<', $m->urutan)->orderBy('urutan')->with(['timA', 'timB'])->first();
+            if ($depan) {
+                return 'Belum giliran. Di Meja ' . $m->arena . ' masih ada urutan ' . $depan->urutan . ' (' . $depan->timA?->nama_tim . ' vs ' . $depan->timB?->nama_tim . ') yang belum selesai. Bila tim tidak hadir, minta admin mengubah urutannya.';
+            }
+        }
+
+        return true;
+    }
+
+    /** Wasit berperan satu kategori (Robot Sumo / Robot Soccer). Tanpa peran (kosong) = boleh keduanya, untuk akun lama. */
+    public static function cocokKategori(?string $peranWasit, string $kategoriLaga): bool
+    {
+        return ! $peranWasit || $peranWasit === $kategoriLaga;
     }
 
     // =====================================================================
@@ -112,9 +142,12 @@ class WasitController extends Controller
                 return 'Lawan belum ditentukan. Tunggu hasil pertandingan babak sebelumnya selesai.';
             }
 
-            $buka = $m->jadwal?->copy()->subMinutes(self::MENIT_BOLEH_MULAI);
-            if ($buka && now()->lt($buka)) {
-                return 'Belum waktunya. Pertandingan bisa dimulai mulai pukul ' . $buka->timezone('Asia/Jakarta')->format('H.i') . ' WIB.';
+            if (! self::cocokKategori($wasit->kategori, $m->kategori)) {
+                return 'Kamu terdaftar sebagai wasit ' . $wasit->kategori . ', jadi tidak bisa memulai pertandingan ' . $m->kategori . '. Hubungi admin bila penugasan ini keliru.';
+            }
+
+            if (($giliran = self::cekGiliran($m)) !== true) {
+                return $giliran;
             }
 
             if (Pertandingan::where('wasit_id', $wasit->id)->where('status', 'live')->where('id', '!=', $m->id)->exists()) {

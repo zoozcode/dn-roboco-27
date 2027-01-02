@@ -98,7 +98,7 @@
                             @php
                                 $daftarWasit = \App\Models\Wasit::orderBy('nama')->get();
                                 $lagaPenentu = \App\Models\Pertandingan::whereIn('id', collect($d['penentu'])->pluck('laga')->filter())->where('status', 'scheduled')->get();
-                                $kurang = $lagaPenentu->contains(fn ($x) => ! $x->jadwal || ! $x->wasit_id);
+                                $kurang = $lagaPenentu->contains(fn ($x) => ! $x->arena || ! $x->urutan || ! $x->wasit_id);
                             @endphp
                             <div class="m-4 rounded-xl border border-amber-300 bg-amber-50 p-4">
                                 <p class="text-sm font-bold text-amber-900">Perlu laga penentu{{ $sumo ? ' (Best of Three)' : ' (1 ronde 2 menit)' }}</p>
@@ -116,64 +116,38 @@
                                 @if ($gugurAda)
                                     <p class="mt-2 text-xs text-amber-700">Babak gugur sudah dibuat, laga penentu dikunci.</p>
                                 @elseif (collect($d['penentu'])->contains(fn ($p) => ! $p['laga']))
-                                    @php
-                                        $t = now('Asia/Jakarta')->addMinutes(10)->second(0);
-                                        $t->addMinutes((5 - $t->minute % 5) % 5);
-                                    @endphp
                                     <form action="{{ url('klasemen/penentu') }}" method="POST" class="mt-3">
                                         @csrf
                                         <input type="hidden" name="kategori" value="{{ $kategori }}">
                                         <input type="hidden" name="grup_id" value="{{ $d['grup']->id }}">
-                                        <div class="grid gap-3 sm:grid-cols-3">
-                                            <label class="text-xs font-semibold text-amber-900">Mulai pukul (WIB)
-                                                <input type="datetime-local" name="mulai" value="{{ $t->format('Y-m-d\TH:i') }}" class="mt-1 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm">
-                                            </label>
-                                            <label class="text-xs font-semibold text-amber-900">Selang antar laga (menit)
-                                                <input type="number" name="selang" min="1" max="180" value="{{ $sumo ? 15 : 8 }}" class="mt-1 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm">
-                                            </label>
-                                            <label class="text-xs font-semibold text-amber-900">{{ $sumo ? 'Arena' : 'Arena / meja' }} (opsional)
-                                                <input type="text" name="arena" maxlength="30" placeholder="mis. Arena 1" class="mt-1 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm">
-                                            </label>
-                                            <label class="text-xs font-semibold text-amber-900 sm:col-span-3">Wasit
-                                                <select name="wasit_id" class="mt-1 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm">
-                                                    <option value="">Otomatis (wasit laga grup terakhir)</option>
-                                                    @foreach ($daftarWasit as $w) <option value="{{ $w->id }}">{{ $w->nama }}</option> @endforeach
-                                                </select>
-                                            </label>
-                                        </div>
+                                        <label class="block text-xs font-semibold text-amber-900">Wasit
+                                            <select name="wasit_id" class="mt-1 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm">
+                                                <option value="">Otomatis (wasit laga grup terakhir)</option>
+                                                @foreach ($daftarWasit as $w) <option value="{{ $w->id }}">{{ $w->nama }}</option> @endforeach
+                                            </select>
+                                        </label>
                                         <button type="submit" class="mt-3 rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-600">Buat laga penentu</button>
-                                        <p class="mt-2 text-xs text-amber-700">Alur: buat laga &rarr; wasit memainkan (sama seperti laga biasa) &rarr; hasilnya otomatis menentukan peringkat. Wasit mengikuti laga grup terakhir; bisa diganti di halaman Penugasan.</p>
+                                        <p class="mt-2 text-xs text-amber-700">Alur: buat laga (masuk antrean meja) &rarr; wasit memainkan seperti laga biasa &rarr; hasilnya otomatis menentukan peringkat. Bisa juga dikelola di halaman Laga Penentu.</p>
                                     </form>
                                 @else
                                     @if ($kurang && ! $gugurAda)
                                         <div class="mt-3 rounded-lg border border-red-200 bg-red-50 p-3">
-                                            <p class="text-sm font-bold text-red-700">Ada laga penentu tanpa jadwal atau wasit, jadi belum bisa dimainkan.</p>
+                                            <p class="text-sm font-bold text-red-700">Ada laga penentu tanpa meja atau wasit, jadi belum bisa dimainkan.</p>
                                             <form action="{{ url('klasemen/penentu/lengkapi') }}" method="POST" class="mt-2">
                                                 @csrf
                                                 <input type="hidden" name="kategori" value="{{ $kategori }}">
                                                 <input type="hidden" name="grup_id" value="{{ $d['grup']->id }}">
-                                                <div class="grid gap-3 sm:grid-cols-3">
-                                                    <label class="text-xs font-semibold text-red-800">Mulai pukul (WIB)
-                                                        <input type="datetime-local" name="mulai" value="{{ now('Asia/Jakarta')->format('Y-m-d\TH:i') }}" class="mt-1 w-full rounded-lg border border-red-200 bg-white px-3 py-2 text-sm">
-                                                    </label>
-                                                    <label class="text-xs font-semibold text-red-800">Selang (menit)
-                                                        <input type="number" name="selang" min="1" max="180" value="{{ $sumo ? 15 : 8 }}" class="mt-1 w-full rounded-lg border border-red-200 bg-white px-3 py-2 text-sm">
-                                                    </label>
-                                                    <label class="text-xs font-semibold text-red-800">Arena (opsional)
-                                                        <input type="text" name="arena" maxlength="30" class="mt-1 w-full rounded-lg border border-red-200 bg-white px-3 py-2 text-sm">
-                                                    </label>
-                                                    <label class="text-xs font-semibold text-red-800 sm:col-span-3">Wasit
-                                                        <select name="wasit_id" class="mt-1 w-full rounded-lg border border-red-200 bg-white px-3 py-2 text-sm">
-                                                            <option value="">Otomatis</option>
-                                                            @foreach ($daftarWasit as $w) <option value="{{ $w->id }}">{{ $w->nama }}</option> @endforeach
-                                                        </select>
-                                                    </label>
-                                                </div>
-                                                <button type="submit" class="mt-3 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">Lengkapi jadwal &amp; wasit</button>
+                                                <label class="block text-xs font-semibold text-red-800">Wasit
+                                                    <select name="wasit_id" class="mt-1 w-full rounded-lg border border-red-200 bg-white px-3 py-2 text-sm">
+                                                        <option value="">Otomatis</option>
+                                                        @foreach ($daftarWasit as $w) <option value="{{ $w->id }}">{{ $w->nama }}</option> @endforeach
+                                                    </select>
+                                                </label>
+                                                <button type="submit" class="mt-3 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">Lengkapi meja &amp; wasit</button>
                                             </form>
                                         </div>
                                     @else
-                                        <p class="mt-2 text-xs text-amber-700">Laga penentu sudah dibuat dan dijadwalkan. Wasit memainkannya seperti laga biasa; peringkat terisi otomatis setelah selesai.</p>
+                                        <p class="mt-2 text-xs text-amber-700">Laga penentu sudah dibuat dan masuk antrean meja. Wasit memainkannya seperti laga biasa; peringkat terisi otomatis setelah selesai.</p>
                                     @endif
                                 @endif
                             </div>

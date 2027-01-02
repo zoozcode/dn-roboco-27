@@ -10,19 +10,55 @@ class Pertandingan extends Model
 
     protected $fillable = [
         'kategori', 'tahap', 'grup_id', 'ronde', 'posisi', 'tim_a_id', 'tim_b_id',
-        'jadwal', 'durasi', 'wasit_id', 'status', 'mulai_at', 'selesai_at',
+        'urutan', 'durasi', 'wasit_id', 'status', 'mulai_at', 'selesai_at',
         'skor_a', 'skor_b', 'pemenang_id',
         'menang_ke_id', 'menang_ke_slot', 'kalah_ke_id', 'kalah_ke_slot',
         'tb_jenis', 'tb_a', 'tb_b', 'ot_a', 'ot_b', 'penentu', 'pen_urut',
-        'jam_fase', 'jam_sisa', 'jam_mulai_at', 'arena',
+        'jam_fase', 'jam_sisa', 'jam_mulai_at', 'arena', 'dipanggil_at',
     ];
 
     protected $casts = [
-        'jadwal'     => 'datetime',
         'mulai_at'   => 'datetime',
         'selesai_at' => 'datetime',
         'jam_mulai_at' => 'datetime',
+        'dipanggil_at' => 'datetime',
     ];
+
+    /** Meja tiap kategori: Robot Sumo A1 & A2, Robot Soccer B1 & B2. Kolom 'arena' menyimpan kode mejanya, 'urutan' nomor antrean di meja itu. */
+    public const MEJA = [
+        'Robot Sumo'   => ['A1', 'A2'],
+        'Robot Soccer' => ['B1', 'B2'],
+    ];
+
+    public static function daftarMeja(string $kategori): array
+    {
+        return self::MEJA[$kategori] ?? ['A1', 'A2'];
+    }
+
+    /**
+     * Meja dan nomor urutan untuk laga baru: meja yang antreannya paling pendek, di belakang antrean itu.
+     *
+     * @return array{0:string,1:int} [kode meja, nomor urutan]
+     */
+    public static function tempatBerikut(string $kategori): array
+    {
+        $muatan = [];
+        foreach (self::daftarMeja($kategori) as $meja) {
+            $muatan[$meja] = (int) static::where('kategori', $kategori)->where('arena', $meja)->max('urutan');
+        }
+        asort($muatan);
+        $pilih = array_key_first($muatan);
+
+        return [$pilih, $muatan[$pilih] + 1];
+    }
+
+    /** Teks tempat laga, mis. "Meja A1 · Urutan 3". */
+    public function labelMeja(): string
+    {
+        return $this->arena
+            ? 'Meja ' . $this->arena . ($this->urutan ? ' · Urutan ' . $this->urutan : '')
+            : 'Belum ada meja';
+    }
 
     public const FASE_JAM = ['ronde1' => 'Ronde 1', 'sisi' => 'Pergantian sisi', 'ronde2' => 'Ronde 2', 'selesai' => 'Waktu selesai'];
 

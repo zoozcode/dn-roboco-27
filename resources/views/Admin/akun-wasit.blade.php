@@ -71,7 +71,7 @@
                             <th class="px-5 py-4 font-semibold">No</th>
                             <th class="px-5 py-4 font-semibold">Wasit</th>
                             <th class="px-5 py-4 font-semibold">Email (login)</th>
-
+                            <th class="px-5 py-4 font-semibold">Peran</th>
                             <th class="px-5 py-4 font-semibold">Tugas</th>
                             <th class="px-5 py-4 font-semibold">Status</th>
                             <th class="px-5 py-4 font-semibold">Aksi</th>
@@ -88,7 +88,13 @@
                                     </div>
                                 </td>
                                 <td class="px-5 py-4 text-gray-600">{{ $w->user?->email }}</td>
-
+                                <td class="px-5 py-4">
+                                    @if ($w->kategori)
+                                        <span @class(['inline-flex whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold', 'bg-red-50 text-red-700' => $w->kategori === 'Robot Sumo', 'bg-indigo-50 text-indigo-700' => $w->kategori === 'Robot Soccer'])>{{ $w->kategori }}</span>
+                                    @else
+                                        <span class="inline-flex whitespace-nowrap rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-500" title="Belum dipilih: boleh memimpin kedua kategori. Klik ubah untuk menentukan.">Belum dipilih</span>
+                                    @endif
+                                </td>
                                 <td class="whitespace-nowrap px-5 py-4 text-gray-600">{{ $w->tugas_count }} laga <span class="text-gray-400">({{ $w->selesai_count }} selesai)</span></td>
                                 <td class="px-5 py-4">
                                     <span @class(['inline-flex rounded-full px-3 py-1 text-xs font-medium', 'bg-emerald-50 text-emerald-700' => $w->aktif, 'bg-gray-100 text-gray-500' => ! $w->aktif])>{{ $w->aktif ? 'Aktif' : 'Nonaktif' }}</span>
@@ -97,7 +103,7 @@
                                     <div class="flex items-center gap-2">
                                         <button type="button" class="inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-gray-300 bg-amber-500 px-2 py-2 text-xs font-semibold text-gray-700 transition hover:border-amber-500 hover:bg-amber-600 hover:text-amber-700" data-edit
                                             data-id="{{ $w->id }}" data-nama="{{ $w->nama }}" data-email="{{ $w->user?->email }}"
-                                            data-telpon="{{ $w->no_telpon }}" data-aktif="{{ $w->aktif ? 1 : 0 }}"><i data-lucide="square-pen" class="w-5 h-5 shrink-0 text-white"></i></button>
+                                            data-telpon="{{ $w->no_telpon }}" data-kategori="{{ $w->kategori }}" data-aktif="{{ $w->aktif ? 1 : 0 }}"><i data-lucide="square-pen" class="w-5 h-5 shrink-0 text-white"></i></button>
                                         <form action="{{ url('akun-wasit/' . $w->id) }}" method="POST">
                                             @csrf @method('DELETE')
                                             <button type="submit" class="btn-del" title="Hapus {{ $w->nama }}" aria-label="Hapus {{ $w->nama }}"
@@ -132,6 +138,14 @@
                 <label class="block text-sm font-medium text-gray-600">Nama wasit
                     <input type="text" name="nama" id="fNama" required maxlength="100" class="isian" placeholder="Nama lengkap">
                 </label>
+                <label class="block text-sm font-medium text-gray-600">Peran wasit
+                    <select name="kategori" id="fKategori" required class="isian bg-white">
+                        <option value="">Pilih peran</option>
+                        <option value="Robot Sumo">Robot Sumo</option>
+                        <option value="Robot Soccer">Robot Soccer</option>
+                    </select>
+                    <span class="mt-1 block text-xs font-normal text-gray-400">Wasit hanya bisa ditugaskan dan memulai pertandingan sesuai perannya.</span>
+                </label>
                 <label class="block text-sm font-medium text-gray-600">Email (untuk login)
                     <input type="email" name="email" id="fEmail" required maxlength="150" class="isian" placeholder="wasit@email.com">
                 </label>
@@ -139,7 +153,7 @@
                     <label class="block text-sm font-medium text-gray-600" for="fPass">Password <span id="ketPass" class="font-normal text-gray-400"></span></label>
                     <div class="mt-1 flex gap-2">
                         <input type="text" name="password" id="fPass" minlength="6" maxlength="50" class="isian !mt-0 font-mono" autocomplete="off">
-                        <button type="button" id="btnAcak" class="btn btn-line shrink-0">Buat acak</button>
+                        {{-- <button type="button" id="btnAcak" class="btn btn-line shrink-0">Buat acak</button> --}}
                     </div>
                 </div>
                 <label id="barisAktif" class="flex items-center gap-3 rounded-xl border border-gray-200 px-4 py-3 text-sm font-medium text-gray-600" style="display:none">
@@ -165,7 +179,7 @@
             function bukaTambah() {
                 form.action = base; $('spoof').disabled = true;
                 $('dlgJudul').textContent = 'Tambah wasit';
-                ['fNama', 'fEmail', 'fPass'].forEach(function (i) { $(i).value = ''; });
+                ['fNama', 'fEmail', 'fPass', 'fKategori'].forEach(function (i) { $(i).value = ''; });
                 $('fPass').required = true; $('ketPass').textContent = '(wajib, min. 6 karakter)';
                 $('barisAktif').style.display = 'none'; $('fAktif').checked = true;
                 dlg.showModal(); $('fNama').focus();
@@ -174,6 +188,7 @@
                 form.action = base + '/' + b.dataset.id; $('spoof').disabled = false;
                 $('dlgJudul').textContent = 'Edit wasit';
                 $('fNama').value = b.dataset.nama; $('fEmail').value = b.dataset.email;
+                $('fKategori').value = b.dataset.kategori || '';
 
                 $('fPass').required = false; $('ketPass').textContent = '(kosongkan jika tidak diganti)';
                 $('barisAktif').style.display = 'flex'; $('fAktif').checked = b.dataset.aktif === '1';

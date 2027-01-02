@@ -168,10 +168,6 @@ class GrupController extends Controller
     // ================= LANGKAH 3: GENERATE JADWAL =================
     public function jadwal(Request $request)
     {
-        $request->validate([
-            'mulai'  => 'nullable|date',
-            'selang' => 'nullable|integer|min:1|max:240',
-        ]);
         $kategori = $this->kategori($request);
 
         if ($this->adaJadwal($kategori)) {
@@ -207,13 +203,10 @@ class GrupController extends Controller
         // Urut per ronde lalu per grup, agar tim punya jeda istirahat antar laganya
         usort($laga, fn ($x, $y) => [$x['ronde'], $x['grup_id']] <=> [$y['ronde'], $y['grup_id']]);
 
-        $mulai  = $request->filled('mulai')
-            ? Carbon::parse($request->mulai, 'Asia/Jakarta')->setTimezone(config('app.timezone'))
-            : null;
-        $selang = (int) ($request->selang ?: 15);
-
-        DB::transaction(function () use ($laga, $kategori, $mulai, $selang) {
-            foreach ($laga as $i => $l) {
+        // Tiap laga dapat meja + nomor urutan: meja dengan antrean terpendek, di belakang antrean itu (Sumo A1/A2, Soccer B1/B2)
+        DB::transaction(function () use ($laga, $kategori) {
+            foreach ($laga as $l) {
+                [$meja, $urutan] = Pertandingan::tempatBerikut($kategori);
                 Pertandingan::create([
                     'kategori' => $kategori,
                     'tahap'    => 'grup',
@@ -221,7 +214,8 @@ class GrupController extends Controller
                     'ronde'    => $l['ronde'],
                     'tim_a_id' => $l['a'],
                     'tim_b_id' => $l['b'],
-                    'jadwal'   => $mulai ? $mulai->copy()->addMinutes($i * $selang) : null,
+                    'arena'    => $meja,
+                    'urutan'   => $urutan,
                     'status'   => 'scheduled',
                 ]);
             }

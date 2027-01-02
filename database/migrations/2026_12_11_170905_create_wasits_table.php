@@ -26,6 +26,7 @@ return new class extends Migration
                 $table->foreignId('user_id')->unique()->constrained('users')->cascadeOnDelete();
                 $table->string('nama', 100);
                 $table->string('no_telpon', 20)->nullable();
+                $table->string('kategori', 20)->nullable();   // peran wasit: 'Robot Sumo' atau 'Robot Soccer' (kosong = boleh keduanya)
                 $table->boolean('aktif')->default(true);
                 $table->timestamps();
             });

@@ -271,12 +271,7 @@
                         <form action="{{ url('grup/jadwal') }}" method="POST" class="flex flex-wrap items-end gap-3">
                             @csrf
                             <input type="hidden" name="kategori" value="{{ $kategori }}">
-                            <label class="text-xs text-gray-500">Mulai (WIB)
-                                <input type="datetime-local" name="mulai" class="mt-1 block rounded-xl border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-amber-400">
-                            </label>
-                            <label class="text-xs text-gray-500">Jeda antar laga (menit)
-                                <input type="number" name="selang" min="1" max="240" value="15" class="mt-1 block w-28 rounded-xl border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-amber-400">
-                            </label>
+                            <p class="max-w-sm text-xs text-gray-500">Laga dibagi otomatis ke meja {{ implode(' dan ', \App\Models\Pertandingan::daftarMeja($kategori)) }} dengan nomor urutan. Bisa diubah di halaman Meja &amp; Urutan.</p>
                             <button type="submit" class="btn btn-amber" @disabled(! $semuaMasuk)
                                 data-konfirmasi="Jadwal dibuat otomatis dari isi grup saat ini." data-judul="Generate jadwal?" data-ya="Ya, generate" data-warna="#f59e0b" data-icon="question">Generate jadwal</button>
                         </form>
@@ -292,7 +287,7 @@
                                     <th class="px-5 py-4 font-semibold">Ronde</th>
                                     <th class="px-5 py-4 font-semibold">Grup</th>
                                     <th class="px-5 py-4 font-semibold">Pertandingan</th>
-                                    <th class="px-5 py-4 font-semibold">Waktu</th>
+                                    <th class="px-5 py-4 font-semibold">Meja · Urutan</th>
                                     <th class="px-5 py-4 font-semibold">Wasit</th>
                                     <th class="px-5 py-4 font-semibold">Status</th>
                                 </tr>
@@ -307,9 +302,9 @@
                                             {{ $m->timA?->nama_tim }} <span class="mx-1 text-gray-400">vs</span> {{ $m->timB?->nama_tim }}
                                         </td>
                                         <td class="whitespace-nowrap px-5 py-3 text-gray-600">
-                                            {{ $m->jadwal ? $m->jadwal->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d M, H.i') : 'Belum diatur' }}
+                                            {{ $m->arena ? 'Meja ' . $m->arena . ($m->urutan ? ' · #' . $m->urutan : '') : 'Belum diatur' }}
                                         </td>
-                                        <td class="px-5 py-3 {{ $m->wasit ? 'font-medium text-gray-700' : 'text-gray-400' }}">{{ $m->wasit?->nama ?? 'Belum ditugaskan' }}</td>
+                                        <td class="px-5 py-3 text-gray-400">{{ $m->wasit_id ? 'Wasit #' . $m->wasit_id : 'Belum ditugaskan' }}</td>
                                         <td class="px-5 py-3">
                                             <span @class([
                                                 'inline-flex rounded-full px-3 py-1 text-xs font-medium',

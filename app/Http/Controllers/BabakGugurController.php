@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Events\SkorBerubah;
 use App\Models\Pertandingan;
 use App\Services\BabakGugurService;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -103,11 +102,6 @@ class BabakGugurController extends Controller
     // ================= GENERATE =================
     public function generate(Request $request)
     {
-        $request->validate([
-            'mulai'  => 'nullable|date',
-            'durasi' => 'nullable|integer|min:1|max:240',
-            'jeda'   => 'nullable|integer|min:0|max:240',
-        ]);
         $kategori = $this->kategori($request);
 
         if (Pertandingan::where('kategori', $kategori)->where('tahap', '!=', 'grup')->exists()) {
@@ -124,15 +118,10 @@ class BabakGugurController extends Controller
             true   // perebutan juara 3 selalu dibuat (minimal 2 grup = ada semifinal)
         );
 
-        $mulai  = $request->filled('mulai')
-            ? Carbon::parse($request->mulai, 'Asia/Jakarta')->setTimezone(config('app.timezone'))
-            : null;
-        $durasi = (int) ($request->durasi ?: 15);
-        $jeda   = (int) ($request->jeda ?? 5);
-
-        DB::transaction(function () use ($rencana, $kategori, $mulai, $durasi, $jeda) {
+        DB::transaction(function () use ($rencana, $kategori) {
             $id = [];
             foreach ($rencana as $i => $r) {
+                [$meja, $urutan] = Pertandingan::tempatBerikut($kategori);   // masuk antrean meja (Sumo A1/A2, Soccer B1/B2)
                 $m = Pertandingan::create([
                     'kategori' => $kategori,
                     'tahap'    => $r['tahap'],
@@ -140,8 +129,8 @@ class BabakGugurController extends Controller
                     'posisi'   => $r['posisi'],
                     'tim_a_id' => $r['a'],
                     'tim_b_id' => $r['b'],
-                    'jadwal'   => $mulai ? $mulai->copy()->addMinutes($i * ($durasi + $jeda)) : null,
-                    'durasi'   => $durasi,
+                    'arena'    => $meja,
+                    'urutan'   => $urutan,
                     'status'   => 'scheduled',
                 ]);
                 $id[$r['tahap'] . '-' . $r['posisi']] = $m->id;

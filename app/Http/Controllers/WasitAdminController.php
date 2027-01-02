@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Pertandingan;
 use App\Models\User;
 use App\Models\Wasit;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -14,7 +13,6 @@ use Illuminate\Validation\Rule;
 class WasitAdminController extends Controller
 {
     private const KATEGORI = ['Robot Sumo', 'Robot Soccer'];
-    private const DURASI_BAWAAN = 15; // menit, bila kolom durasi kosong
 
     // =====================================================================
     //  AKUN WASIT
@@ -38,6 +36,7 @@ class WasitAdminController extends Controller
             'nama'      => 'required|string|max:100',
             'email'     => 'required|email|max:150|unique:users,email',
             'no_telpon' => 'nullable|string|max:20',
+            'kategori'  => ['required', Rule::in(self::KATEGORI)],
             'password'  => 'required|string|min:6|max:50',
         ]);
 
@@ -50,12 +49,13 @@ class WasitAdminController extends Controller
                 'role'     => 'wasit',
             ])->save();
 
-            Wasit::create([
+            (new Wasit())->forceFill([
                 'user_id'   => $user->id,
                 'nama'      => $data['nama'],
                 'no_telpon' => $data['no_telpon'] ?? null,
+                'kategori'  => $data['kategori'],   // peran: Robot Sumo atau Robot Soccer
                 'aktif'     => true,
-            ]);
+            ])->save();
         });
 
         return redirect('/akun-wasit')
@@ -69,8 +69,15 @@ class WasitAdminController extends Controller
             'nama'      => 'required|string|max:100',
             'email'     => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($wasit->user_id)],
             'no_telpon' => 'nullable|string|max:20',
+            'kategori'  => ['required', Rule::in(self::KATEGORI)],
             'password'  => 'nullable|string|min:6|max:50',
         ]);
+
+        // Peran tidak boleh diganti selagi masih punya tugas belum selesai di kategori lain
+        if ($wasit->kategori !== $data['kategori']
+            && $wasit->pertandingans()->where('kategori', '!=', $data['kategori'])->where('status', '!=', 'finished')->exists()) {
+            return redirect('/akun-wasit')->with('error', $wasit->nama . ' masih punya tugas ' . ($wasit->kategori ?: 'kategori lain') . ' yang belum selesai. Lepas penugasannya dulu di halaman Penugasan sebelum mengganti peran.');
+        }
 
         DB::transaction(function () use ($data, $wasit, $request) {
             $user = $wasit->user;
@@ -81,11 +88,12 @@ class WasitAdminController extends Controller
             }
             $user->save();
 
-            $wasit->update([
+            $wasit->forceFill([
                 'nama'      => $data['nama'],
                 'no_telpon' => $data['no_telpon'] ?? null,
+                'kategori'  => $data['kategori'],
                 'aktif'     => $request->boolean('aktif'),
-            ]);
+            ])->save();
         });
 
         $resp = redirect('/akun-wasit')->with('success', 'Data wasit ' . $data['nama'] . ' diperbarui.');
@@ -117,10 +125,12 @@ class WasitAdminController extends Controller
 
         $semua = Pertandingan::where('kategori', $kategori)
             ->with(['grup', 'timA', 'timB', 'wasit'])
-            ->orderByRaw('jadwal is null')->orderBy('jadwal')->orderBy('id')
+            ->orderByRaw('arena is null')->orderBy('arena')->orderByRaw('urutan is null')->orderBy('urutan')->orderBy('id')
             ->get();
 
-        $wasits = Wasit::where('aktif', true)->withCount('pertandingans')->orderBy('nama')->get();
+        // Hanya wasit yang perannya cocok dengan kategori ini (peran kosong = akun lama, boleh keduanya)
+        $wasits = Wasit::where('aktif', true)->where(fn ($q) => $q->whereNull('kategori')->orWhere('kategori', $kategori))
+            ->withCount('pertandingans')->orderBy('nama')->get();
 
         return view('Admin.penugasan', [
             'kategori'       => $kategori,
@@ -132,12 +142,13 @@ class WasitAdminController extends Controller
         ]);
     }
 
-    /** Simpan wasit + waktu untuk satu pertandingan, dengan cek bentrok. */
+    /** Simpan wasit, meja, dan urutan untuk satu pertandingan. Urutan tidak boleh kembar di meja yang sama. */
     public function simpan(Request $request, Pertandingan $pertandingan)
     {
         $request->validate([
             'wasit_id' => 'nullable|exists:wasits,id',
-            'jadwal'   => 'nullable|date',
+            'arena'    => ['nullable', Rule::in(Pertandingan::daftarMeja($pertandingan->kategori))],
+            'urutan'   => 'nullable|integer|min:1|max:999',
         ]);
 
         $kembali = fn (string $tipe, string $pesan) => redirect('/penugasan?kategori=' . urlencode($pertandingan->kategori))->with($tipe, $pesan);
@@ -146,96 +157,69 @@ class WasitAdminController extends Controller
             return $kembali('error', 'Pertandingan ini sudah dimulai atau selesai, penugasan dikunci.');
         }
 
-        $mulai = $request->filled('jadwal')
-            ? Carbon::parse($request->jadwal, 'Asia/Jakarta')->setTimezone(config('app.timezone'))
-            : null;
-        $durasi = $pertandingan->durasi ?: self::DURASI_BAWAAN;
+        $meja    = $request->filled('arena') ? $request->arena : null;
+        $urutan  = $request->filled('urutan') ? (int) $request->urutan : null;
         $wasitId = $request->filled('wasit_id') ? (int) $request->wasit_id : null;
 
-        if ($wasitId && ! $mulai) {
-            return $kembali('error', 'Isi waktu pertandingan dulu supaya bentrok jadwal wasit bisa dicek.');
+        if ($meja && ! $urutan) {
+            return $kembali('error', 'Isi nomor urutan untuk meja ' . $meja . '.');
+        }
+        if ($urutan && ! $meja) {
+            return $kembali('error', 'Pilih mejanya dulu untuk urutan ' . $urutan . '.');
         }
 
-        // 1) Satu tim tidak boleh bermain di dua laga yang waktunya bertumpuk
-        if ($mulai) {
-            $a = $pertandingan->tim_a_id;
-            $b = $pertandingan->tim_b_id;
-            $tabrak = $this->cariBentrok($mulai, $durasi, $pertandingan->id,
-                fn ($q) => $q->whereIn('tim_a_id', [$a, $b])->orWhereIn('tim_b_id', [$a, $b]));
-            if ($tabrak) {
-                return $kembali('error', 'Waktu bentrok: salah satu tim sudah punya laga ' . $this->deskripsi($tabrak) . '.');
+        // Satu urutan di satu meja hanya untuk satu pertandingan
+        if ($meja && $urutan) {
+            $kembar = Pertandingan::where('kategori', $pertandingan->kategori)->where('arena', $meja)->where('urutan', $urutan)
+                ->where('id', '!=', $pertandingan->id)->with(['timA', 'timB'])->first();
+            if ($kembar) {
+                return $kembali('error', 'Urutan ' . $urutan . ' di Meja ' . $meja . ' sudah dipakai ' . $this->deskripsi($kembar) . '. Pilih nomor lain.');
             }
         }
 
-        // 2) Satu wasit tidak boleh memegang dua laga yang waktunya bertumpuk
         if ($wasitId) {
             $wasit = Wasit::findOrFail($wasitId);
             if (! $wasit->aktif) {
                 return $kembali('error', 'Wasit ' . $wasit->nama . ' tidak aktif.');
             }
-            $tabrak = $this->cariBentrok($mulai, $durasi, $pertandingan->id, fn ($q) => $q->where('wasit_id', $wasitId));
-            if ($tabrak) {
-                return $kembali('error', 'Wasit ' . $wasit->nama . ' bentrok: sudah bertugas di laga ' . $this->deskripsi($tabrak) . '.');
+            if (! WasitController::cocokKategori($wasit->kategori, $pertandingan->kategori)) {
+                return $kembali('error', $wasit->nama . ' berperan wasit ' . $wasit->kategori . ', jadi tidak bisa ditugaskan di pertandingan ' . $pertandingan->kategori . '.');
             }
         }
 
-        $pertandingan->update(['jadwal' => $mulai, 'wasit_id' => $wasitId]);
+        $pertandingan->update(['arena' => $meja, 'urutan' => $urutan, 'wasit_id' => $wasitId]);
 
         return $kembali('success', 'Penugasan disimpan.');
     }
 
-    /** Tugaskan otomatis: beban dibagi rata, tanpa bentrok. */
+    /** Tugaskan otomatis: beban dibagi rata antar wasit aktif. */
     public function otomatis(Request $request)
     {
         $kategori = $this->kategori($request);
         $kembali = fn (string $tipe, string $pesan) => redirect('/penugasan?kategori=' . urlencode($kategori))->with($tipe, $pesan);
 
-        $wasits = Wasit::where('aktif', true)->withCount('pertandingans')->get();
+        $wasits = Wasit::where('aktif', true)->where(fn ($q) => $q->whereNull('kategori')->orWhere('kategori', $kategori))->withCount('pertandingans')->get();
         if ($wasits->isEmpty()) {
-            return $kembali('error', 'Belum ada wasit aktif. Tambahkan akun wasit dulu.');
+            return $kembali('error', 'Belum ada wasit aktif berperan ' . $kategori . '. Tambahkan atau ubah peran akun wasit dulu.');
         }
 
-        $laga = Pertandingan::where('kategori', $kategori)->where('status', 'scheduled')
-            ->whereNull('wasit_id')->whereNotNull('jadwal')
-            ->orderBy('jadwal')->orderBy('id')->get();
+        $laga = Pertandingan::where('kategori', $kategori)->where('status', 'scheduled')->whereNull('wasit_id')
+            ->orderByRaw('urutan is null')->orderBy('urutan')->orderBy('arena')->orderBy('id')->get();
         if ($laga->isEmpty()) {
-            return $kembali('error', 'Tidak ada pertandingan berjadwal yang masih butuh wasit.');
+            return $kembali('error', 'Tidak ada pertandingan yang masih butuh wasit.');
         }
 
         $beban = $wasits->pluck('pertandingans_count', 'id')->all();
-        $berhasil = 0;
-        $dilewati = 0;
 
-        DB::transaction(function () use ($laga, $wasits, &$beban, &$berhasil, &$dilewati) {
+        DB::transaction(function () use ($laga, $wasits, &$beban) {
             foreach ($laga as $m) {
-                $durasi = $m->durasi ?: self::DURASI_BAWAAN;
-                // wasit dengan beban paling sedikit dulu
-                $urut = $wasits->sortBy(fn ($w) => $beban[$w->id])->values();
-
-                $dipilih = null;
-                foreach ($urut as $w) {
-                    if (! $this->cariBentrok($m->jadwal, $durasi, $m->id, fn ($q) => $q->where('wasit_id', $w->id))) {
-                        $dipilih = $w;
-                        break;
-                    }
-                }
-
-                if ($dipilih) {
-                    $m->update(['wasit_id' => $dipilih->id]);
-                    $beban[$dipilih->id]++;
-                    $berhasil++;
-                } else {
-                    $dilewati++;
-                }
+                $dipilih = $wasits->sortBy(fn ($w) => $beban[$w->id])->first();   // beban paling sedikit
+                $m->update(['wasit_id' => $dipilih->id]);
+                $beban[$dipilih->id]++;
             }
         });
 
-        $pesan = $berhasil . ' pertandingan ditugaskan otomatis.';
-        if ($dilewati) {
-            $pesan .= ' ' . $dilewati . ' dilewati karena semua wasit bentrok; tambah wasit atau atur ulang waktunya.';
-        }
-
-        return $kembali($dilewati ? 'error' : 'success', $pesan);
+        return $kembali('success', $laga->count() . ' pertandingan ditugaskan otomatis, beban dibagi rata.');
     }
 
     public function kosongkan(Request $request)
@@ -257,28 +241,8 @@ class WasitAdminController extends Controller
         return in_array($k, self::KATEGORI, true) ? $k : self::KATEGORI[0];
     }
 
-    /**
-     * Cari pertandingan lain yang waktunya bertumpuk dengan [mulai, mulai + durasi).
-     * Dua laga bentrok bila: mulaiA < akhirB  DAN  mulaiB < akhirA.
-     */
-    private function cariBentrok(Carbon $mulai, int $durasi, int $kecualiId, \Closure $filter): ?Pertandingan
-    {
-        $akhir = $mulai->copy()->addMinutes($durasi);
-
-        return Pertandingan::query()
-            ->where('id', '!=', $kecualiId)
-            ->whereNotNull('jadwal')
-            ->where('jadwal', '<', $akhir)
-            ->where('jadwal', '>', $mulai->copy()->subMinutes(360)) // batas aman durasi terpanjang
-            ->where($filter)
-            ->with(['timA', 'timB'])
-            ->get()
-            ->first(fn ($p) => $p->jadwal->copy()->addMinutes($p->durasi ?: self::DURASI_BAWAAN)->gt($mulai));
-    }
-
     private function deskripsi(Pertandingan $p): string
     {
-        return $p->timA?->nama_tim . ' vs ' . $p->timB?->nama_tim
-            . ' (' . $p->jadwal->copy()->timezone('Asia/Jakarta')->format('d M, H.i') . ' WIB)';
+        return 'oleh ' . $p->timA?->nama_tim . ' vs ' . $p->timB?->nama_tim;
     }
 }

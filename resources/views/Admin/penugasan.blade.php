@@ -25,7 +25,8 @@
     @php
         $total = $semua->count();
         $adaWasit = $semua->whereNotNull('wasit_id')->count();
-        $tanpaWaktu = $semua->whereNull('jadwal')->count();
+        $tanpaMeja = $semua->filter(fn ($x) => ! $x->arena || ! $x->urutan)->count();
+        $daftarMeja = \App\Models\Pertandingan::daftarMeja($kategori);
     @endphp
 
     <div class="min-h-screen bg-gray-50 py-2 sm:p-6 lg:p-8">
@@ -45,7 +46,7 @@
 
         <div class="mb-6">
             <h1 class="text-2xl font-bold text-gray-600">Penugasan Wasit</h1>
-            <p class="mt-1 text-sm text-gray-400">Tentukan wasit dan waktu tiap pertandingan. Sistem menolak penugasan yang bentrok.</p>
+            <p class="mt-1 text-sm text-gray-400">Tentukan wasit, meja ({{ implode(' / ', $daftarMeja) }}), dan nomor urutan tiap pertandingan. Urutan tidak boleh kembar di meja yang sama.</p>
         </div>
 
         <div class="mb-6 flex flex-wrap gap-2">
@@ -97,7 +98,7 @@
                     <div class="flex flex-wrap gap-2">
                         <form action="{{ url('penugasan/otomatis') }}" method="POST">
                             @csrf <input type="hidden" name="kategori" value="{{ $kategori }}">
-                            <button type="submit" class="btn btn-amber" @disabled($wasits->isEmpty() || ($total - $adaWasit - $tanpaWaktu) < 1)
+                            <button type="submit" class="btn btn-amber" @disabled($wasits->isEmpty() || ($total - $adaWasit) < 1)
                                 data-konfirmasi="Pertandingan yang belum punya wasit diisi otomatis, beban dibagi rata dan tanpa bentrok." data-judul="Tugaskan otomatis?" data-ya="Ya, tugaskan" data-warna="#f59e0b" data-icon="question">Tugaskan otomatis</button>
                         </form>
                         <form action="{{ url('penugasan/kosongkan') }}" method="POST">
@@ -108,9 +109,9 @@
                     </div>
                 </div>
 
-                @if ($tanpaWaktu > 0)
+                @if ($tanpaMeja > 0)
                     <p class="border-b border-amber-100 bg-amber-50 px-5 py-3 text-sm text-amber-700">
-                        {{ $tanpaWaktu }} pertandingan belum punya waktu. Klik <strong>Atur</strong> untuk mengisi waktu, karena wasit hanya bisa ditugaskan pada pertandingan yang sudah berwaktu.
+                        {{ $tanpaMeja }} pertandingan belum punya meja atau urutan. Klik <strong>Atur</strong> untuk mengisinya.
                     </p>
                 @endif
 
@@ -119,7 +120,7 @@
                         <thead class="bg-gray-100 text-xs uppercase tracking-wider text-gray-600">
                             <tr>
                                 <th class="px-5 py-4 font-semibold">No</th>
-                                <th class="px-5 py-4 font-semibold">Waktu (WIB)</th>
+                                <th class="px-5 py-4 font-semibold">Meja · Urutan</th>
                                 <th class="px-5 py-4 font-semibold">Grup</th>
                                 <th class="px-5 py-4 font-semibold">Pertandingan</th>
                                 <th class="px-5 py-4 font-semibold">Wasit</th>
@@ -129,13 +130,12 @@
                         </thead>
                         <tbody>
                             @forelse ($tampil as $m)
-                                @php $wib = $m->jadwal?->copy()->timezone('Asia/Jakarta'); @endphp
                                 <tr class="transition hover:bg-gray-50">
                                     <td class="px-5 py-3 text-gray-400">{{ $loop->iteration }}</td>
                                     <td class="whitespace-nowrap px-5 py-3">
-                                        @if ($wib)
-                                            <span class="font-semibold text-gray-800">{{ $wib->locale('id')->translatedFormat('H.i') }}</span>
-                                            <span class="text-gray-500">{{ $wib->locale('id')->translatedFormat('d M Y') }}</span>
+                                        @if ($m->arena)
+                                            <span class="font-semibold text-gray-800">Meja {{ $m->arena }}</span>
+                                            <span class="text-gray-500">· urutan {{ $m->urutan ?: '–' }}</span>
                                         @else
                                             <span class="text-red-500">Belum diatur</span>
                                         @endif
@@ -162,8 +162,8 @@
                                             <button type="button" class="btn btn-line" data-atur
                                                 data-id="{{ $m->id }}"
                                                 data-judul="{{ ($m->timA?->nama_tim ?? 'Menunggu') }} vs {{ ($m->timB?->nama_tim ?? 'Menunggu') }}"
-                                                data-info="{{ $m->grup ? 'Grup ' . $m->grup->nama . ' · Ronde ' . $m->ronde : $m->labelTahap() }}{{ $m->penentu ? ' · LAGA PENENTU' : '' }} · durasi {{ $m->durasi ?: 15 }} menit"
-                                                data-jadwal="{{ $wib?->format('Y-m-d\TH:i') }}"
+                                                data-info="{{ $m->grup ? 'Grup ' . $m->grup->nama . ' · Ronde ' . $m->ronde : $m->labelTahap() }}{{ $m->penentu ? ' · LAGA PENENTU' : '' }}"
+                                                data-meja="{{ $m->arena }}" data-urutan="{{ $m->urutan }}"
                                                 data-wasit="{{ $m->wasit_id }}">Atur</button>
                                         @else
                                             <span class="text-xs text-gray-400">Terkunci</span>
@@ -193,9 +193,17 @@
                 <button type="button" data-tutup aria-label="Tutup" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gray-200 text-2xl leading-none text-gray-500 hover:bg-gray-50">&times;</button>
             </div>
             <div class="space-y-4 p-5">
-                <label class="block text-sm font-medium text-gray-600">Waktu pertandingan (WIB)
-                    <input type="datetime-local" name="jadwal" id="aturJadwal" class="isian">
-                </label>
+                <div class="grid grid-cols-2 gap-3">
+                    <label class="block text-sm font-medium text-gray-600">Meja
+                        <select name="arena" id="aturMeja" class="isian">
+                            <option value="">Belum diatur</option>
+                            @foreach ($daftarMeja as $mj) <option value="{{ $mj }}">{{ $mj }}</option> @endforeach
+                        </select>
+                    </label>
+                    <label class="block text-sm font-medium text-gray-600">Urutan di meja
+                        <input type="number" name="urutan" id="aturUrutan" min="1" max="999" class="isian" placeholder="mis. 3">
+                    </label>
+                </div>
                 <label class="block text-sm font-medium text-gray-600">Wasit
                     <select name="wasit_id" id="aturWasit" class="isian">
                         <option value="">Belum ditugaskan</option>
@@ -205,7 +213,7 @@
                     </select>
                 </label>
                 <p class="rounded-xl bg-gray-50 px-4 py-3 text-xs leading-relaxed text-gray-500">
-                    Ditolak otomatis bila wasit atau salah satu tim sudah punya pertandingan yang waktunya bertumpuk.
+                    Ditolak otomatis bila urutan itu sudah dipakai pertandingan lain di meja yang sama.
                 </p>
             </div>
             <div class="flex gap-3 border-t border-gray-200 bg-gray-50 px-5 py-4">
@@ -227,7 +235,8 @@
                     form.action = base + '/' + a.dataset.id;
                     document.getElementById('aturJudul').textContent = a.dataset.judul;
                     document.getElementById('aturInfo').textContent = a.dataset.info;
-                    document.getElementById('aturJadwal').value = a.dataset.jadwal || '';
+                    document.getElementById('aturMeja').value = a.dataset.meja || '';
+                    document.getElementById('aturUrutan').value = a.dataset.urutan || '';
                     document.getElementById('aturWasit').value = a.dataset.wasit || '';
                     dlg.showModal();
                     return;

@@ -7,7 +7,6 @@ use App\Models\Grup;
 use App\Models\Pertandingan;
 use App\Models\Wasit;
 use App\Services\KlasemenService;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -116,10 +115,7 @@ class KlasemenController extends Controller
     {
         $kategori = $this->kategori($request);
         $request->validate([
-            'grup_id' => 'required|integer',
-            'mulai'   => 'nullable|date',
-            'selang'  => 'nullable|integer|min:1|max:180',
-            'arena'   => 'nullable|string|max:30',
+            'grup_id'  => 'required|integer',
             'wasit_id' => 'nullable|integer',
         ]);
 
@@ -139,32 +135,23 @@ class KlasemenController extends Controller
             return $this->kembali($kategori, 'error', 'Tidak ada tim yang perlu laga penentu di Grup ' . $grup->nama . '.');
         }
 
-        // Jadwal otomatis: mulai pada jam yang diisi (WIB), tiap laga berselang $selang menit.
-        $mulai  = $this->waktuMulai($request);
-        $selang = (int) ($request->selang ?: ($kategori === 'Robot Sumo' ? 15 : 8));
-        $arena  = trim((string) $request->arena) ?: null;
-        $punyaArena = Schema::hasColumn('pertandingans', 'arena');
-
         $wasitId = $this->pilihWasit($grup, $kategori, $request->wasit_id ? (int) $request->wasit_id : null);
 
         $baru = 0;
-        DB::transaction(function () use ($d, $grup, $kategori, &$baru, $mulai, $selang, $arena, $punyaArena, $wasitId) {
+        DB::transaction(function () use ($d, $grup, $kategori, &$baru, $wasitId) {
             $ronde = (int) Pertandingan::where('grup_id', $grup->id)->max('ronde');
             foreach ($d['penentu'] as $p) {
                 if ($p['laga']) {
                     continue;   // sudah dibuat
                 }
-                $data = [
+                [$meja, $urutan] = Pertandingan::tempatBerikut($kategori);   // meja dengan antrean terpendek, di belakang antrean itu
+                Pertandingan::create([
                     'kategori' => $kategori, 'tahap' => 'grup', 'grup_id' => $grup->id, 'ronde' => ++$ronde,
                     'tim_a_id' => $p['a']['id'], 'tim_b_id' => $p['b']['id'],
                     'status'   => 'scheduled', 'penentu' => true,
-                    'jadwal'   => $mulai ? $mulai->copy()->addMinutes($baru * $selang) : null,
+                    'arena'    => $meja, 'urutan' => $urutan,
                     'wasit_id' => $wasitId,
-                ];
-                if ($punyaArena) {
-                    $data['arena'] = $arena;
-                }
-                Pertandingan::create($data);
+                ]);
                 $baru++;
             }
         });
@@ -172,43 +159,33 @@ class KlasemenController extends Controller
         $this->siarkan($kategori);
 
         return $this->kembali($kategori, 'success', $baru
-            ? $baru . ' laga penentu dibuat untuk Grup ' . $grup->nama . ', mulai ' . $mulai->copy()->timezone('Asia/Jakarta')->format('H.i') . ' WIB' . ($wasitId ? ', wasit ' . Wasit::find($wasitId)?->nama : '. PERHATIAN: belum ada akun wasit, buat dulu di menu Akun wasit lalu klik "Lengkapi jadwal & wasit"') . '.'
+            ? $baru . ' laga penentu dibuat untuk Grup ' . $grup->nama . ' (masuk antrean meja)' . ($wasitId ? ', wasit ' . Wasit::find($wasitId)?->nama : '. PERHATIAN: belum ada akun wasit, buat dulu di menu Akun wasit lalu klik "Lengkapi meja & wasit"') . '.'
             : 'Laga penentu sudah dibuat. Selesaikan dulu pertandingannya.');
     }
 
-    /** Lengkapi laga penentu yang sudah ada tapi belum punya jadwal atau wasit (agar bisa dimainkan wasit). */
+    /** Lengkapi laga penentu yang sudah ada tapi belum punya meja, urutan, atau wasit (agar bisa dimainkan wasit). */
     public function lengkapiPenentu(Request $request)
     {
         $kategori = $this->kategori($request);
-        $request->validate([
-            'grup_id' => 'required|integer', 'mulai' => 'nullable|date', 'selang' => 'nullable|integer|min:1|max:180',
-            'arena' => 'nullable|string|max:30', 'wasit_id' => 'nullable|integer',
-        ]);
+        $request->validate(['grup_id' => 'required|integer', 'wasit_id' => 'nullable|integer']);
 
         $grup = Grup::where('kategori', $kategori)->find($request->grup_id);
         if (! $grup) {
             return $this->kembali($kategori, 'error', 'Grup tidak ditemukan.');
         }
 
-        $mulai  = $this->waktuMulai($request);
-        $selang = (int) ($request->selang ?: ($kategori === 'Robot Sumo' ? 15 : 8));
-        $arena  = trim((string) $request->arena) ?: null;
         $wasitId = $this->pilihWasit($grup, $kategori, $request->wasit_id ? (int) $request->wasit_id : null);
-        $punyaArena = Schema::hasColumn('pertandingans', 'arena');
 
         $n = 0;
-        DB::transaction(function () use ($grup, $mulai, $selang, $arena, $wasitId, $punyaArena, &$n) {
+        DB::transaction(function () use ($grup, $kategori, $wasitId, &$n) {
             $laga = Pertandingan::where('grup_id', $grup->id)->where('penentu', true)->where('status', 'scheduled')->orderBy('ronde')->get();
-            foreach ($laga as $i => $m) {
+            foreach ($laga as $m) {
                 $isi = [];
-                if (! $m->jadwal) {
-                    $isi['jadwal'] = $mulai->copy()->addMinutes($i * $selang);
+                if (! $m->arena || ! $m->urutan) {
+                    [$isi['arena'], $isi['urutan']] = Pertandingan::tempatBerikut($kategori);
                 }
                 if (! $m->wasit_id && $wasitId) {
                     $isi['wasit_id'] = $wasitId;
-                }
-                if ($punyaArena && ! $m->arena && $arena) {
-                    $isi['arena'] = $arena;
                 }
                 if ($isi) {
                     $m->update($isi);
@@ -220,20 +197,8 @@ class KlasemenController extends Controller
         $this->siarkan($kategori);
 
         return $this->kembali($kategori, $n ? 'success' : 'error', $n
-            ? $n . ' laga penentu dilengkapi (jadwal / wasit / arena).'
+            ? $n . ' laga penentu dilengkapi (meja / urutan / wasit).'
             : 'Tidak ada laga penentu yang perlu dilengkapi, atau belum ada akun wasit.');
-    }
-
-    /** Jam mulai (WIB) dari formulir; bila kosong dipakai sekarang dibulatkan ke atas tiap 5 menit. */
-    private function waktuMulai(Request $request): Carbon
-    {
-        if ($request->filled('mulai')) {
-            return Carbon::parse($request->mulai, 'Asia/Jakarta')->setTimezone(config('app.timezone'));
-        }
-        $t = now('Asia/Jakarta')->second(0);
-        $t->addMinutes((5 - $t->minute % 5) % 5);
-
-        return $t->setTimezone(config('app.timezone'));
     }
 
     /**
@@ -242,13 +207,16 @@ class KlasemenController extends Controller
      */
     private function pilihWasit(Grup $grup, string $kategori, ?int $dipilih): ?int
     {
-        if ($dipilih && Wasit::whereKey($dipilih)->exists()) {
+        // Hanya wasit yang perannya cocok dengan kategori (peran kosong = akun lama, boleh keduanya)
+        $sah = Wasit::where(fn ($q) => $q->whereNull('kategori')->orWhere('kategori', $kategori))->pluck('id');
+
+        if ($dipilih && $sah->contains($dipilih)) {
             return $dipilih;
         }
 
-        return Pertandingan::where('grup_id', $grup->id)->where('penentu', false)->whereNotNull('wasit_id')->orderByDesc('ronde')->orderByDesc('id')->value('wasit_id')
-            ?? Pertandingan::where('kategori', $kategori)->whereNotNull('wasit_id')->select('wasit_id', DB::raw('count(*) as n'))->groupBy('wasit_id')->orderByDesc('n')->value('wasit_id')
-            ?? Wasit::orderBy('id')->value('id');
+        return Pertandingan::where('grup_id', $grup->id)->where('penentu', false)->whereIn('wasit_id', $sah)->orderByDesc('ronde')->orderByDesc('id')->value('wasit_id')
+            ?? Pertandingan::where('kategori', $kategori)->whereIn('wasit_id', $sah)->select('wasit_id', DB::raw('count(*) as n'))->groupBy('wasit_id')->orderByDesc('n')->value('wasit_id')
+            ?? $sah->sort()->first();
     }
 
     /** Hapus hasil undian satu grup (hanya bila babak gugur belum dibuat). */

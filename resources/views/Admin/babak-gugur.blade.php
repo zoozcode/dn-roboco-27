@@ -195,17 +195,7 @@
                     <form action="{{ url('babak-gugur/generate') }}" method="POST" class="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
                         @csrf
                         <input type="hidden" name="kategori" value="{{ $kategori }}">
-                        <label class="text-sm font-medium text-gray-600 sm:col-span-2">Waktu pertandingan pertama (WIB)
-                            <input type="datetime-local" name="mulai" class="mt-1.5 w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
-                            <span class="mt-1 block text-xs font-normal text-gray-400">Boleh dikosongkan, lalu diatur di halaman Penugasan.</span>
-                        </label>
-                        <label class="text-sm font-medium text-gray-600">Durasi per laga (menit)
-                            <input type="number" name="durasi" value="15" min="1" max="240" class="mt-1.5 w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
-                        </label>
-                        <label class="text-sm font-medium text-gray-600">Jeda antar laga (menit)
-                            <input type="number" name="jeda" value="5" min="0" max="240" class="mt-1.5 w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
-                        </label>
-                        <p class="text-sm text-gray-500 sm:col-span-2">Pertandingan perebutan juara 3 ikut dibuat otomatis.</p>
+                        <p class="text-sm text-gray-500 sm:col-span-2 lg:col-span-4">Semua pertandingan dibagi otomatis ke meja dengan nomor urutan, termasuk perebutan juara 3. Meja dan urutannya bisa diubah di halaman Meja &amp; Urutan.</p>
                         <div class="sm:col-span-2 lg:col-span-4">
                             <button type="submit" class="btn btn-amber"
                                 data-konfirmasi="Pasangan dibuat dari klasemen grup saat ini. Setelah dibuat, hasil babak grup tidak boleh diubah lagi."

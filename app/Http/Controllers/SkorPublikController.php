@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+// use App\Models\Pertandingan;
 use App\Models\Pertandingan;
 use App\Services\KlasemenService;
 use Illuminate\Http\Request;
@@ -13,9 +14,6 @@ class SkorPublikController extends Controller
 {
     private const KATEGORI = ['Robot Sumo', 'Robot Soccer'];
 
-    /** Berapa menit sebelum jadwal, tim mulai diumumkan "Bersiap" di layar skor. */
-    public const BERSIAP_MENIT = 10;   // isi 0 untuk mematikan antrean otomatis (hanya laga yang dipanggil operator yang tampil)
-
     /** Halaman: sudah membawa data awal, jadi tidak ada layar kosong saat dibuka. */
     public function index(Request $request, KlasemenService $klasemen)
     {
@@ -25,7 +23,6 @@ class SkorPublikController extends Controller
             'awal'       => $this->data($kategori, $klasemen) + ['ms' => now()->getTimestampMs()],
             'kategori'   => $kategori,
             'sumoMenang' => WasitController::SUMO_MENANG,
-            'bersiapMenit' => self::BERSIAP_MENIT,
             'reverb'     => $this->reverb(),
         ]);
     }
@@ -57,7 +54,7 @@ class SkorPublikController extends Controller
     /** JSON untuk polling. Di-cache 2 detik agar banyak penonton tidak membebani database. */
     public function json(Request $request, KlasemenService $klasemen)
     {
-        // 'ms' = jam server (milidetik), di luar cache, supaya hitung mundur jam pertandingan akurat di semua layar
+        // 'ms' = jam server (milidetik), di luar cache, supaya jam pertandingan Soccer akurat di semua layar
         return response()->json($this->data($this->kategori($request), $klasemen) + ['ms' => now()->getTimestampMs()])
             ->header('Cache-Control', 'no-store');
     }
@@ -77,8 +74,13 @@ class SkorPublikController extends Controller
 
             $live = $saring(Pertandingan::where('status', 'live')->with($muat))->orderBy('mulai_at')->get();
 
-            $berikut = $saring(Pertandingan::where('status', 'scheduled')->whereNotNull('jadwal')->with($muat))
-                ->orderBy('jadwal')->limit(6)->get();
+            // Antrean: urutan kecil lebih dulu; laga tanpa urutan di belakang
+            $urut   = fn ($q) => $q->orderByRaw('urutan is null')->orderBy('urutan')->orderBy('arena')->orderBy('id');
+            $berikut = $urut($saring(Pertandingan::where('status', 'scheduled')->with($muat)))->limit(8)->get();
+
+            // "Bersiap": satu laga berikutnya di tiap meja (urutan terkecil yang kedua timnya sudah pasti)
+            $bersiap = $urut($saring(Pertandingan::where('status', 'scheduled')->whereNotNull('arena')->whereNotNull('tim_a_id')->whereNotNull('tim_b_id')->with($muat)))
+                ->get()->groupBy(fn ($m) => $m->kategori . '|' . $m->arena)->map(fn ($g) => $g->first())->values();
 
             // Laga yang sedang dipanggil operator (pengeras suara), bisa di luar 6 laga berikutnya
             $dipanggil = Schema::hasColumn('pertandingans', 'dipanggil_at')
@@ -95,6 +97,7 @@ class SkorPublikController extends Controller
                 'live'     => $live->map(fn ($m) => $this->laga($m))->values(),
                 'panggil'  => $dipanggil->map(fn ($m) => $this->laga($m))->values(),
                 'berikut'  => $berikut->map(fn ($m) => $this->laga($m))->values(),
+                'bersiap'  => $bersiap->map(fn ($m) => $this->laga($m))->values(),
                 'hasil'    => $hasil->map(fn ($m) => $this->laga($m))->values(),
                 'bagan'    => collect($daftarKategori)->map(fn ($k) => $this->bagan($k))->filter()->values(),
                 'klasemen' => collect($daftarKategori)->map(fn ($k) => [
@@ -138,8 +141,6 @@ class SkorPublikController extends Controller
         }
 
         $ubah = function (Pertandingan $m) use ($sumber) {
-            $wib = $m->jadwal?->copy()->timezone('Asia/Jakarta');
-
             return [
                 'id'     => $m->id,
                 'kode'   => $m->kode(),
@@ -150,7 +151,7 @@ class SkorPublikController extends Controller
                 'sa'     => (int) $m->skor_a,
                 'sb'     => (int) $m->skor_b,
                 'status' => $m->status,
-                'jam'    => $wib?->format('H.i'),
+                'meja'   => $m->arena ?: null,
                 'tbp'    => $m->singkatTiebreak(),
                 'pen'    => $m->tb_jenis === 'penalti' ? [(int) $m->tb_a, (int) $m->tb_b] : null,   // skor adu penalti [a, b]
                 'menang' => ($m->status === 'finished' && $m->pemenang_id)
@@ -183,8 +184,6 @@ class SkorPublikController extends Controller
 
     private function laga(Pertandingan $m): array
     {
-        $wib = $m->jadwal?->copy()->timezone('Asia/Jakarta');
-
         return [
             'id'       => $m->id,
             'kategori' => $m->kategori,
@@ -201,12 +200,10 @@ class SkorPublikController extends Controller
                 'pen' => $m->tb_jenis === 'penalti' ? [(int) $m->tb_a, (int) $m->tb_b] : null, // skor adu penalti [a, b]
             ] : null,
             'status'   => $m->status,
-            'jam'      => $wib?->format('H.i'),
-            'tgl'      => $wib?->locale('id')->translatedFormat('d M'),
-            'iso'      => $wib?->toIso8601String(),
             'pemenang' => $m->pemenang_id ? ((int) $m->pemenang_id === (int) $m->tim_a_id ? 'a' : 'b') : null,
             'wasit'    => $m->wasit?->nama,
-            'arena'    => $m->arena ?: null,                                    // mis. "Arena 2" / "Meja 1"
+            'arena'    => $m->arena ?: null,                                    // meja: Sumo A1/A2, Soccer B1/B2
+            'urutan'   => $m->urutan ? (int) $m->urutan : null,                 // nomor antrean di mejanya
             'siap'     => $m->tim_a_id !== null && $m->tim_b_id !== null,       // kedua tim sudah pasti (layak diantrekan)
             'jm'       => $m->status === 'live' ? $m->jamData() : null,   // jam pertandingan Soccer: fase, sisa, jalan, akhir
         ];
